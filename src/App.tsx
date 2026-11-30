@@ -186,7 +186,7 @@ function getSecurityPaymentAccount(
   kitchenName: string,
   masterData: MakerMasterData | null
 ): BankAccountMapping | null {
-  return getOperationalMapping(kitchenName, masterData, 'gaji_security')
+  return getOperationalMapping(kitchenName, masterData, 'gaji_relawan')
 }
 
 function getDailyPaymentAccount(
