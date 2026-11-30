@@ -4277,19 +4277,19 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin' }: { fixed
                               : 'GAJI SECURITY'
                             return (
                               <div key={entry.id} className={!historyEnabled ? 'opacity-45' : ''}>
-                                <div className="mp-payment-row mp-salary-flex-row grid min-w-0 items-center gap-2">
-                                  <div className="mp-tag mp-tag--salary mp-payment-detail flex min-h-[84px] min-w-[245px] flex-col items-center justify-center gap-1.5 px-2 py-2 text-center text-[10px] font-extrabold uppercase">
-                                    <span>Gaji Security</span>
-                                    <div className="w-full normal-case font-normal">
-                                      <DateRangePicker
-                                        value={entry.workPeriod ?? { startDate: '', endDate: '' }}
-                                        onChange={(value) => updateDailyPaymentEntry(activeTransaction.id, entry.id, { workPeriod: value })}
-                                        placeholder="Pilih periode kerja"
-                                        active={Boolean(period)}
-                                      />
-                                    </div>
+                                <div className="mp-payment-row mp-security-flex-row min-w-0 items-center">
+                                  <div className="mp-tag mp-tag--salary mp-payment-detail mp-security-tag flex h-9 items-center justify-center px-2 text-center text-[10px] font-extrabold uppercase whitespace-nowrap">
+                                    Gaji Security
                                   </div>
-                                  <div className="mp-salary-account-details">
+                                  <div className="mp-security-period">
+                                    <DateRangePicker
+                                      value={entry.workPeriod ?? { startDate: '', endDate: '' }}
+                                      onChange={(value) => updateDailyPaymentEntry(activeTransaction.id, entry.id, { workPeriod: value })}
+                                      placeholder="Pilih periode kerja"
+                                      active={Boolean(period)}
+                                    />
+                                  </div>
+                                  <div className="mp-security-account">
                                     <div
                                       title={mapping?.ownerName ?? 'Mapping belum tersedia'}
                                       className="mp-static-field mp-payment-detail mp-salary-field flex h-10 min-w-0 items-center justify-center px-3 text-center text-sm font-semibold text-slate-100"
@@ -4303,7 +4303,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin' }: { fixed
                                       <span title={mapping?.accountNumber ?? '-'} className="truncate">{mapping?.accountNumber ?? '-'}</span>
                                     </div>
                                   </div>
-                                  <div className={"mp-payment-nominal " + (historyChangeActive ? "mp-revision-nominal " : "") + "flex min-w-0 items-center justify-end gap-1.5 " + (hasHistoryPreviousAmount('pencairan_harian:' + entry.id) ? "mp-has-history-previous" : "")}>
+                                  <div className={"mp-payment-nominal mp-security-nominal " + (historyChangeActive ? "mp-revision-nominal " : "") + "flex min-w-0 items-center justify-end gap-1.5 " + (hasHistoryPreviousAmount('pencairan_harian:' + entry.id) ? "mp-has-history-previous" : "")}>
                                     {renderHistoryPreviousAmount('pencairan_harian:' + entry.id)}
                                     <input
                                       type="text"

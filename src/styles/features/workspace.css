@@ -4528,3 +4528,149 @@ main .mp-form-stack .mp-salary-flex-row:has(.mp-revision-nominal){
   font-size: var(--type-control) !important;
   line-height: 1.25 !important;
 }
+
+
+/* Gaji Security uses the same compact category tag as the other payout rows.
+   The work-period picker is a separate field beside the tag, never nested in it. */
+:root .mp-app-shell main .mp-form-stack .mp-security-flex-row {
+  display: grid !important;
+  grid-template-columns: max-content minmax(168px, 196px) minmax(0, 1fr) 160px !important;
+  grid-template-areas: "tag period account amount" !important;
+  align-items: center !important;
+  column-gap: 10px !important;
+  row-gap: 8px !important;
+  min-width: 0 !important;
+}
+
+:root .mp-app-shell main .mp-form-stack .mp-security-flex-row > .mp-security-tag {
+  grid-area: tag;
+  justify-self: start;
+  min-width: 0 !important;
+  min-height: 36px !important;
+  height: 36px !important;
+  padding-inline: 12px !important;
+  white-space: nowrap !important;
+}
+
+:root .mp-app-shell main .mp-form-stack .mp-security-period {
+  grid-area: period;
+  width: 100%;
+  min-width: 0;
+  max-width: 196px;
+}
+
+:root .mp-app-shell main .mp-form-stack .mp-security-period .mp-date-range {
+  width: 100%;
+}
+
+:root .mp-app-shell main .mp-form-stack .mp-security-period .mp-date-range-trigger {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 40px !important;
+  height: 40px !important;
+  padding-inline: 10px !important;
+  border: 1px solid var(--color-border-strong) !important;
+  border-radius: var(--mp-radius-control) !important;
+  background: var(--color-field) !important;
+  box-shadow: none !important;
+}
+
+:root .mp-app-shell main .mp-form-stack .mp-security-account {
+  grid-area: account;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 80px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+:root .mp-app-shell main .mp-form-stack .mp-security-account > .mp-salary-field {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
+
+:root .mp-app-shell main .mp-form-stack .mp-security-nominal {
+  grid-area: amount;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  justify-self: end;
+  width: 160px;
+  min-width: 0;
+  max-width: 160px;
+}
+
+:root .mp-app-shell main .mp-form-stack .mp-security-nominal > input {
+  width: 160px !important;
+  min-width: 0 !important;
+  max-width: 160px !important;
+  flex: 1 1 auto !important;
+  text-align: center !important;
+}
+
+@media (max-width: 1023px) {
+  :root .mp-app-shell main .mp-form-stack .mp-security-flex-row {
+    grid-template-columns: max-content minmax(150px, 1fr) 120px !important;
+    grid-template-areas:
+      "tag period amount"
+      "account account account" !important;
+    column-gap: 10px !important;
+    row-gap: 10px !important;
+  }
+
+  :root .mp-app-shell main .mp-form-stack .mp-security-period {
+    max-width: none;
+  }
+
+  :root .mp-app-shell main .mp-form-stack .mp-security-nominal {
+    width: 120px;
+    max-width: 120px;
+  }
+
+  :root .mp-app-shell main .mp-form-stack .mp-security-nominal > input {
+    width: 120px !important;
+    max-width: 120px !important;
+  }
+}
+
+@media (max-width: 639px) {
+  :root .mp-app-shell main .mp-form-stack .mp-security-flex-row {
+    grid-template-columns: minmax(0, 1fr) minmax(145px, 1.15fr) !important;
+    grid-template-areas:
+      "tag period"
+      "account account"
+      "amount amount" !important;
+    column-gap: 8px !important;
+    row-gap: 9px !important;
+  }
+
+  :root .mp-app-shell main .mp-form-stack .mp-security-tag {
+    justify-self: stretch;
+    width: 100%;
+    padding-inline: 8px !important;
+  }
+
+  :root .mp-app-shell main .mp-form-stack .mp-security-account {
+    grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  :root .mp-app-shell main .mp-form-stack .mp-security-account > .mp-salary-field {
+    padding-inline: 6px !important;
+    font-size: var(--type-control) !important;
+  }
+
+  :root .mp-app-shell main .mp-form-stack .mp-security-nominal {
+    width: min(160px, 45vw);
+    max-width: min(160px, 45vw);
+    justify-self: end;
+  }
+
+  :root .mp-app-shell main .mp-form-stack .mp-security-nominal > input {
+    width: 100% !important;
+    max-width: 100% !important;
+    text-align: right !important;
+  }
+}
