@@ -4288,7 +4288,6 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin' }: { fixed
                                         active={Boolean(period)}
                                       />
                                     </div>
-                                    {period ? <span className="text-[10px]">{period.dayCount} HARI</span> : null}
                                   </div>
                                   <div className="mp-salary-account-details">
                                     <div
