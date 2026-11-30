@@ -69,20 +69,33 @@ function getMonthCells(month: Date) {
   return cells
 }
 
-function formatDateKey(value: string) {
-  if (!value) return ''
-  const date = parseDateKey(value)
-  return String(date.getUTCDate()).padStart(2, '0') +
-    '-' + MONTH_NAMES[date.getUTCMonth()] +
-    '-' + date.getUTCFullYear()
-}
-
 function formatRangeText(value: DateRangeValue, placeholder: string) {
   if (!value.startDate) return placeholder
-  const start = formatDateKey(value.startDate)
-  if (!value.endDate) return start + ' – Pilih tanggal akhir'
-  if (value.endDate === value.startDate) return start
-  return start + ' – ' + formatDateKey(value.endDate)
+
+  const start = parseDateKey(value.startDate)
+  const startDay = String(start.getUTCDate()).padStart(2, '0')
+  const startMonth = MONTH_NAMES[start.getUTCMonth()]
+  const startYear = start.getUTCFullYear()
+
+  if (!value.endDate) return startDay + ' ' + startMonth + ' ' + startYear + ' – Pilih tanggal akhir'
+
+  const end = parseDateKey(value.endDate)
+  const endDay = String(end.getUTCDate()).padStart(2, '0')
+  const endMonth = MONTH_NAMES[end.getUTCMonth()]
+  const endYear = end.getUTCFullYear()
+
+  if (value.endDate === value.startDate) return startDay + ' ' + startMonth + ' ' + startYear
+
+  if (startYear === endYear && start.getUTCMonth() === end.getUTCMonth()) {
+    return startDay + '-' + endDay + ' ' + endMonth + ' ' + endYear
+  }
+
+  if (startYear === endYear) {
+    return startDay + ' ' + startMonth + '-' + endDay + ' ' + endMonth + ' ' + endYear
+  }
+
+  return startDay + ' ' + startMonth + ' ' + startYear + '-' +
+    endDay + ' ' + endMonth + ' ' + endYear
 }
 
 export function DateRangePicker({
