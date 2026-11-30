@@ -1262,6 +1262,29 @@ function parseMakerOutputGroup(
       continue
     }
 
+    if (/^GAJI SECURITY \d+ HARI \(/i.test(prefix)) {
+      const periodText = prefix.replace(/^GAJI SECURITY \d+ HARI \((.+)\)$/i, '$1')
+      const securityPeriod = parseSecurityPeriodLabel(periodText)
+      if (!securityPeriod) throw new Error('periode Gaji Security pada output tidak valid')
+      const identity = parseMakerAccountIdentity(segments[0] ?? '')
+      const mapping = getSecurityPaymentAccount(kitchen.name, masterData)
+      if (!mapping || !makerIdentityMatches(identity, mapping)) {
+        throw new Error('rekening Gaji Security tidak cocok dengan mapping dapur')
+      }
+      let row = dailyPayments.find(entry => entry.category === 'security')
+      if (!row) {
+        row = createSecurityPayrollEntry(fallbackDailyId++, kitchen.name, masterData)
+        dailyPayments.push(row)
+      }
+      row.workPeriod = securityPeriod
+      row.amount = amount
+      row.ownerName = identity.ownerName
+      row.bank = identity.bank
+      row.accountNumber = normalizeImportAccountNumber(identity.accountNumber)
+      addCategory('Gaji Security', numericAmount)
+      continue
+    }
+
     if (prefix === 'INSENTIF FASILITAS SPPG') {
       const identity = parseMakerAccountIdentity(segments[0] ?? '')
       const rental = getSppgRental(kitchen.name, masterData)
@@ -2822,6 +2845,14 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin' }: { fixed
     const payrollEntries = activeTransaction.pencairan_harian.filter(
       (entry) => entry.category === 'gaji'
     )
+    const securityMapping = getSecurityPaymentAccount(kitchenName, masterData)
+    if (securityMapping) {
+      const securityEntry = activeTransaction.pencairan_harian.find(entry => entry.category === 'security')
+      outputChecks.push({
+        label: 'Gaji Security',
+        complete: Boolean(securityEntry && isCompleteAmount(securityEntry.amount) && getSecurityPayrollPeriod(securityEntry.workPeriod))
+      })
+    }
     if (kitchenName === 'Campakamulya') {
       const combinedMapping = getDailyPaymentMappingForKinds(
         kitchenName,
@@ -2906,6 +2937,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin' }: { fixed
       } else if (label === 'Insentif PIC Sekolah + Insentif PIC Posyandu') {
         displayLabels = ['PIC Kader + PIC Sekolah']
       } else if (label === 'Gaji Relawan') displayLabels = ['Gaji Relawan']
+      else if (label === 'Gaji Security') displayLabels = ['Gaji Security']
       else if (label === 'Insentif PIC Posyandu') displayLabels = ['PIC Kader']
       else if (label === 'Insentif PIC Sekolah') displayLabels = ['PIC Sekolah']
 
@@ -4225,6 +4257,62 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin' }: { fixed
                                     aria-label={'Nominal ' + label}
                                     className={`mp-nominal-input h-10 w-full min-w-0 px-3 text-center text-sm font-semibold text-slate-100 placeholder:text-slate-500 outline-none transition   disabled:opacity-50 ${hasOutputAmount(entry.kinds.join(', ').toLocaleUpperCase('id-ID') + ' : ', mapping?.accountNumber ?? entry.accountNumber ?? '', entry.amount) ? 'mp-field--has-output' : ''}`}
                                   />{renderHistoryAdditionalButton('pencairan_harian:' + entry.id, () => updateDailyPaymentEntry(activeTransaction.id, entry.id, { amount: '' }), () => updateDailyPaymentEntry(activeTransaction.id, entry.id, { amount: historyPreviousAmount('pencairan_harian:' + entry.id) }))}</div>
+                                </div>
+                              </div>
+                            )
+                          })}
+                        {activeTransaction.pencairan_harian
+                          .filter((entry) => entry.category === 'security' && isHistoryRowEnabled('pencairan_harian', entry.id))
+                          .map((entry) => {
+                            const historyEnabled = isHistoryRowEnabled('pencairan_harian', entry.id)
+                            const mapping = getSecurityPaymentAccount(selectedKitchen?.name ?? '', masterData)
+                            const period = getSecurityPayrollPeriod(entry.workPeriod)
+                            const outputLabel = period
+                              ? 'GAJI SECURITY ' + period.dayCount + ' HARI (' + period.label + ')'
+                              : 'GAJI SECURITY'
+                            return (
+                              <div key={entry.id} className={!historyEnabled ? 'opacity-45' : ''}>
+                                <div className="mp-payment-row mp-salary-flex-row grid min-w-0 items-center gap-2">
+                                  <div className="mp-tag mp-tag--salary mp-payment-detail flex min-h-[84px] min-w-[245px] flex-col items-center justify-center gap-1.5 px-2 py-2 text-center text-[10px] font-extrabold uppercase">
+                                    <span>Gaji Security</span>
+                                    <div className="w-full normal-case font-normal">
+                                      <DateRangePicker
+                                        value={entry.workPeriod ?? { startDate: '', endDate: '' }}
+                                        onChange={(value) => updateDailyPaymentEntry(activeTransaction.id, entry.id, { workPeriod: value })}
+                                        placeholder="Pilih periode kerja"
+                                        active={Boolean(period)}
+                                      />
+                                    </div>
+                                    {period ? <span className="text-[10px]">{period.dayCount} HARI</span> : null}
+                                  </div>
+                                  <div className="mp-salary-account-details">
+                                    <div
+                                      title={mapping?.ownerName ?? 'Mapping belum tersedia'}
+                                      className="mp-static-field mp-payment-detail mp-salary-field flex h-10 min-w-0 items-center justify-center px-3 text-center text-sm font-semibold text-slate-100"
+                                    >
+                                      <span title={mapping?.ownerName ?? 'Mapping belum tersedia'} className="truncate">{mapping?.ownerName ?? 'Mapping belum tersedia'}</span>
+                                    </div>
+                                    <div className="mp-static-field mp-payment-detail mp-salary-field flex h-10 min-w-0 items-center justify-center px-3 text-center text-sm font-semibold text-slate-100">
+                                      {mapping?.bank ?? '-'}
+                                    </div>
+                                    <div className="mp-static-field mp-payment-detail mp-salary-field flex h-10 min-w-0 items-center justify-center px-3 text-center text-sm font-semibold text-slate-100">
+                                      <span title={mapping?.accountNumber ?? '-'} className="truncate">{mapping?.accountNumber ?? '-'}</span>
+                                    </div>
+                                  </div>
+                                  <div className={"mp-payment-nominal " + (historyChangeActive ? "mp-revision-nominal " : "") + "flex min-w-0 items-center justify-end gap-1.5 " + (hasHistoryPreviousAmount('pencairan_harian:' + entry.id) ? "mp-has-history-previous" : "")}>
+                                    {renderHistoryPreviousAmount('pencairan_harian:' + entry.id)}
+                                    <input
+                                      type="text"
+                                      inputMode="numeric"
+                                      value={formatNumber(entry.amount)}
+                                      disabled={!historyEnabled || !mapping}
+                                      onChange={(event) => updateDailyPaymentEntry(activeTransaction.id, entry.id, { amount: event.target.value.replace(/\D/g, '') })}
+                                      placeholder="Nominal"
+                                      aria-label="Nominal Gaji Security"
+                                      className={"mp-nominal-input h-10 w-full min-w-0 px-3 text-center text-sm font-semibold text-slate-100 placeholder:text-slate-500 outline-none transition disabled:opacity-50 " + (hasOutputAmount(outputLabel + ' : ', mapping?.accountNumber ?? '', entry.amount) ? "mp-field--has-output" : "")}
+                                    />
+                                    {renderHistoryAdditionalButton('pencairan_harian:' + entry.id, () => updateDailyPaymentEntry(activeTransaction.id, entry.id, { amount: '' }), () => updateDailyPaymentEntry(activeTransaction.id, entry.id, { amount: historyPreviousAmount('pencairan_harian:' + entry.id) }))}
+                                  </div>
                                 </div>
                               </div>
                             )
