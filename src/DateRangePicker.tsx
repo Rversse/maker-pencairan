@@ -69,14 +69,6 @@ function getMonthCells(month: Date) {
   return cells
 }
 
-function formatDateKey(value: string) {
-  if (!value) return ''
-  const date = parseDateKey(value)
-  return String(date.getUTCDate()).padStart(2, '0') +
-    '-' + MONTH_NAMES[date.getUTCMonth()] +
-    '-' + date.getUTCFullYear()
-}
-
 function formatRangeText(value: DateRangeValue, placeholder: string) {
   if (!value.startDate) return placeholder
 
