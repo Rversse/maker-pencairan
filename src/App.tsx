@@ -9,6 +9,7 @@ import {
 import { supabase } from './lib/supabase'
 import HistoryPanel from './HistoryPanel'
 import { OpsRealModal } from './OpsReal'
+import { DateRangePicker, type DateRangeValue } from './DateRangePicker'
 
 type RabEntry = {
   accountId: string
@@ -50,7 +51,7 @@ function dailyPaymentKindDisplayLabel(kind: DailyPaymentKind): string {
   return kind === 'Sewa SPPG' ? 'Insentif SPPG' : kind
 }
 
-type DailyPaymentCategory = 'sewa' | 'gaji'
+type DailyPaymentCategory = 'sewa' | 'gaji' | 'security'
 
 type DailyPaymentEntry = {
   id: number
@@ -60,6 +61,7 @@ type DailyPaymentEntry = {
   accountNumber: string
   ownerName: string
   amount: string
+  workPeriod?: DateRangeValue
 }
 
 type ArutalaDateBucket = {
@@ -180,6 +182,13 @@ function getOperationalRules(
     
 }
 
+function getSecurityPaymentAccount(
+  kitchenName: string,
+  masterData: MakerMasterData | null
+): BankAccountMapping | null {
+  return getOperationalMapping(kitchenName, masterData, 'gaji_security')
+}
+
 function getDailyPaymentAccount(
   kitchenName: string,
   kind: DailyPaymentKind,
@@ -259,8 +268,75 @@ function formatDate(date: string) {
     'Des'
   ]
 
+
   const monthName = monthNames[Number(month) - 1]
-  return monthName ? `${day}-${monthName}-${year}` : ''
+  return monthName ? day + '-' + monthName + '-' + year : ''
+}
+
+const SECURITY_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
+
+function parseSecurityDateKey(value: string): Date | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null
+  const [year, month, day] = value.split('-').map(Number)
+  const date = new Date(Date.UTC(year, month - 1, day))
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+    ? date
+    : null
+}
+
+function getSecurityPayrollPeriod(value?: DateRangeValue): {
+  startDate: string
+  endDate: string
+  dayCount: number
+  label: string
+} | null {
+  if (!value?.startDate || !value.endDate) return null
+  const start = parseSecurityDateKey(value.startDate)
+  const end = parseSecurityDateKey(value.endDate)
+  if (!start || !end || end.getTime() < start.getTime()) return null
+  const dayCount = Math.floor((end.getTime() - start.getTime()) / 86400000) + 1
+  const startDay = start.getUTCDate()
+  const endDay = end.getUTCDate()
+  const startMonth = SECURITY_MONTHS[start.getUTCMonth()]
+  const endMonth = SECURITY_MONTHS[end.getUTCMonth()]
+  const startYear = start.getUTCFullYear()
+  const endYear = end.getUTCFullYear()
+  const label = startYear === endYear && start.getUTCMonth() === end.getUTCMonth()
+    ? String(startDay) + '-' + String(endDay) + ' ' + endMonth + ' ' + endYear
+    : startYear === endYear
+      ? String(startDay) + ' ' + startMonth + '-' + String(endDay) + ' ' + endMonth + ' ' + endYear
+      : String(startDay) + ' ' + startMonth + ' ' + startYear + '-' + String(endDay) + ' ' + endMonth + ' ' + endYear
+  return { startDate: value.startDate, endDate: value.endDate, dayCount, label }
+}
+
+function parseSecurityPeriodLabel(value: string): DateRangeValue | null {
+  const monthNumber = (month: string) => {
+    const index = SECURITY_MONTHS.findIndex(item => item.toLocaleLowerCase('id-ID') === month.toLocaleLowerCase('id-ID'))
+    return index < 0 ? '' : String(index + 1).padStart(2, '0')
+  }
+  const makeDate = (day: string, month: string, year: string) => {
+    const monthKey = monthNumber(month)
+    return monthKey ? year + '-' + monthKey + '-' + day.padStart(2, '0') : ''
+  }
+  let match = value.match(/^(\d{1,2})-(\d{1,2}) ([A-Za-z]{3}) (\d{4})$/)
+  if (match) {
+    const startDate = makeDate(match[1], match[3], match[4])
+    const endDate = makeDate(match[2], match[3], match[4])
+    return getSecurityPayrollPeriod({ startDate, endDate }) ? { startDate, endDate } : null
+  }
+  match = value.match(/^(\d{1,2}) ([A-Za-z]{3})-(\d{1,2}) ([A-Za-z]{3}) (\d{4})$/)
+  if (match) {
+    const startDate = makeDate(match[1], match[2], match[5])
+    const endDate = makeDate(match[3], match[4], match[5])
+    return getSecurityPayrollPeriod({ startDate, endDate }) ? { startDate, endDate } : null
+  }
+  match = value.match(/^(\d{1,2}) ([A-Za-z]{3}) (\d{4})-(\d{1,2}) ([A-Za-z]{3}) (\d{4})$/)
+  if (match) {
+    const startDate = makeDate(match[1], match[2], match[3])
+    const endDate = makeDate(match[4], match[5], match[6])
+    return getSecurityPayrollPeriod({ startDate, endDate }) ? { startDate, endDate } : null
+  }
+  return null
 }
 
 function formatNumber(value: string) {
@@ -537,6 +613,26 @@ function emptyDailyPaymentEntry(
   }
 }
 
+function createSecurityPayrollEntry(
+  id: number,
+  kitchenName: string,
+  masterData: MakerMasterData | null,
+  amount = '',
+  workPeriod?: DateRangeValue
+): DailyPaymentEntry {
+  const mapping = getSecurityPaymentAccount(kitchenName, masterData)
+  return {
+    id,
+    category: 'security',
+    kinds: [],
+    bank: mapping?.bank ?? '',
+    accountNumber: mapping?.accountNumber ?? '',
+    ownerName: mapping?.ownerName ?? '',
+    amount,
+    workPeriod
+  }
+}
+
 function createPayrollEntry(
   id: number,
   kitchenName: string,
@@ -561,22 +657,22 @@ function createPayrollRowsForKitchen(
   masterData: MakerMasterData | null,
   startId = 2
 ) {
+  let payrollRows: DailyPaymentEntry[]
   if (kitchenName === 'Campakamulya') {
-    return [
+    payrollRows = [
       createPayrollEntry(startId, kitchenName, masterData, [...DAILY_PAYMENT_GAJI_OPTIONS])
     ]
-  }
-
-  if (kitchenName === 'Cimanggu') {
-    return [
+  } else if (kitchenName === 'Cimanggu') {
+    payrollRows = [
       createPayrollEntry(startId, kitchenName, masterData, ['Gaji Relawan']),
       createPayrollEntry(startId + 1, kitchenName, masterData, [...DAILY_PAYMENT_PIC_OPTIONS])
     ]
+  } else {
+    payrollRows = DAILY_PAYMENT_GAJI_OPTIONS.map((kind, index) =>
+      createPayrollEntry(startId + index, kitchenName, masterData, [kind])
+    )
   }
-
-  return DAILY_PAYMENT_GAJI_OPTIONS.map((kind, index) =>
-    createPayrollEntry(startId + index, kitchenName, masterData, [kind])
-  )
+  return [...payrollRows, createSecurityPayrollEntry(startId + payrollRows.length, kitchenName, masterData)]
 }
 
 function getPayrollStructure(
@@ -587,6 +683,14 @@ function getPayrollStructure(
 ): { payments: DailyPaymentEntry[]; legacy: DailyPaymentEntry[] } {
   const sewaRows = currentPayments.filter((entry) => entry.category === 'sewa')
   const gajiRows = currentPayments.filter((entry) => entry.category === 'gaji')
+  const securityRows = currentPayments.filter((entry) => entry.category === 'security')
+  const normalizedSecurityRows = securityRows.length > 0
+    ? securityRows.slice(0, 1)
+    : [createSecurityPayrollEntry(
+        Math.max(0, ...currentPayments.map((entry) => entry.id), ...currentLegacy.map((entry) => entry.id)) + 1,
+        kitchenName,
+        masterData
+      )]
   const nextId =
     Math.max(1, ...currentPayments.map((entry) => entry.id), ...currentLegacy.map((entry) => entry.id)) + 1
 
@@ -609,7 +713,7 @@ function getPayrollStructure(
       combinedAmount
     )
     return {
-      payments: [...sewaRows, target],
+      payments: [...sewaRows, ...normalizedSecurityRows, target],
       legacy: []
     }
   }
@@ -665,7 +769,7 @@ function getPayrollStructure(
     )
 
     return {
-      payments: [...sewaRows, gajiEntry, picEntry],
+      payments: [...sewaRows, ...normalizedSecurityRows, gajiEntry, picEntry],
       legacy: [...legacyMap.values()]
     }
   }
@@ -699,7 +803,7 @@ function getPayrollStructure(
   })
 
   return {
-    payments: [...sewaRows, ...perKindRows],
+    payments: [...sewaRows, ...normalizedSecurityRows, ...perKindRows],
     legacy: [...legacyMap.values()]
   }
 }
@@ -909,7 +1013,7 @@ function normalizeTransaction(
     gas: normalizedGasEntries,
     operasional: operational,
     pencairan_harian: normalizedSewa.concat(
-      rawDailyPayments.filter((entry) => entry.category === 'gaji')
+      rawDailyPayments.filter((entry) => entry.category === 'gaji' || entry.category === 'security')
     ),
     lain_lain: lain_lain.length > 0 ? lain_lain : [emptySimpleEntry(1)],
     arutala_lain_lain: [],
@@ -1155,6 +1259,29 @@ function parseMakerOutputGroup(
         row.b3ProductTypes = products
       }
       addCategory(prefix, numericAmount)
+      continue
+    }
+
+    if (/^GAJI SECURITY \d+ HARI \(/i.test(prefix)) {
+      const periodText = prefix.replace(/^GAJI SECURITY \d+ HARI \((.+)\)$/i, '$1')
+      const securityPeriod = parseSecurityPeriodLabel(periodText)
+      if (!securityPeriod) throw new Error('periode Gaji Security pada output tidak valid')
+      const identity = parseMakerAccountIdentity(segments[0] ?? '')
+      const mapping = getSecurityPaymentAccount(kitchen.name, masterData)
+      if (!mapping || !makerIdentityMatches(identity, mapping)) {
+        throw new Error('rekening Gaji Security tidak cocok dengan mapping dapur')
+      }
+      let row = dailyPayments.find(entry => entry.category === 'security')
+      if (!row) {
+        row = createSecurityPayrollEntry(fallbackDailyId++, kitchen.name, masterData)
+        dailyPayments.push(row)
+      }
+      row.workPeriod = securityPeriod
+      row.amount = amount
+      row.ownerName = identity.ownerName
+      row.bank = identity.bank
+      row.accountNumber = normalizeImportAccountNumber(identity.accountNumber)
+      addCategory('Gaji Security', numericAmount)
       continue
     }
 
@@ -2434,6 +2561,24 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin' }: { fixed
         continue
       }
 
+      if (entry.category === 'security') {
+        const mapping = getSecurityPaymentAccount(kitchenName, masterData)
+        const period = getSecurityPayrollPeriod(entry.workPeriod)
+        if (!mapping || !period) continue
+        const outputBank = getOutputBank(mapping.bank) || '-'
+        const lineLabel = 'GAJI SECURITY ' + period.dayCount + ' HARI (' + period.label + ')'
+        items.push({
+          kind: 'pencairan_harian',
+          bank: outputBank,
+          line: lineLabel + ' : ' + capitalizeEachWord(mapping.ownerName) +
+            ' - ' + outputBank + ' / ' + mapping.accountNumber +
+            ' · ' + formatNumber(entry.amount),
+          index: items.length,
+          modeRank: 1
+        })
+        continue
+      }
+
       const kinds = entry.kinds ?? []
       if (kinds.length === 0) continue
       if (!areDailyPaymentKindsCompatible(kitchenName, kinds, masterData)) continue
@@ -2650,6 +2795,8 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin' }: { fixed
         label = note && note.toLocaleLowerCase('id-ID') !== 'ops harian'
           ? 'Ops: ' + note
           : 'Ops Harian'
+      } else if (/^GAJI SECURITY \d+ HARI \(/.test(line)) {
+        label = 'Gaji Security'
       } else if (line.startsWith('GAS : ')) {
         label = 'GAS'
       } else if (line.startsWith('LAIN-LAIN : ')) {
@@ -2698,6 +2845,14 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin' }: { fixed
     const payrollEntries = activeTransaction.pencairan_harian.filter(
       (entry) => entry.category === 'gaji'
     )
+    const securityMapping = getSecurityPaymentAccount(kitchenName, masterData)
+    if (securityMapping) {
+      const securityEntry = activeTransaction.pencairan_harian.find(entry => entry.category === 'security')
+      outputChecks.push({
+        label: 'Gaji Security',
+        complete: Boolean(securityEntry && isCompleteAmount(securityEntry.amount) && getSecurityPayrollPeriod(securityEntry.workPeriod))
+      })
+    }
     if (kitchenName === 'Campakamulya') {
       const combinedMapping = getDailyPaymentMappingForKinds(
         kitchenName,
@@ -2782,6 +2937,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin' }: { fixed
       } else if (label === 'Insentif PIC Sekolah + Insentif PIC Posyandu') {
         displayLabels = ['PIC Kader + PIC Sekolah']
       } else if (label === 'Gaji Relawan') displayLabels = ['Gaji Relawan']
+      else if (label === 'Gaji Security') displayLabels = ['Gaji Security']
       else if (label === 'Insentif PIC Posyandu') displayLabels = ['PIC Kader']
       else if (label === 'Insentif PIC Sekolah') displayLabels = ['PIC Sekolah']
 
@@ -4101,6 +4257,62 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin' }: { fixed
                                     aria-label={'Nominal ' + label}
                                     className={`mp-nominal-input h-10 w-full min-w-0 px-3 text-center text-sm font-semibold text-slate-100 placeholder:text-slate-500 outline-none transition   disabled:opacity-50 ${hasOutputAmount(entry.kinds.join(', ').toLocaleUpperCase('id-ID') + ' : ', mapping?.accountNumber ?? entry.accountNumber ?? '', entry.amount) ? 'mp-field--has-output' : ''}`}
                                   />{renderHistoryAdditionalButton('pencairan_harian:' + entry.id, () => updateDailyPaymentEntry(activeTransaction.id, entry.id, { amount: '' }), () => updateDailyPaymentEntry(activeTransaction.id, entry.id, { amount: historyPreviousAmount('pencairan_harian:' + entry.id) }))}</div>
+                                </div>
+                              </div>
+                            )
+                          })}
+                        {activeTransaction.pencairan_harian
+                          .filter((entry) => entry.category === 'security' && isHistoryRowEnabled('pencairan_harian', entry.id))
+                          .map((entry) => {
+                            const historyEnabled = isHistoryRowEnabled('pencairan_harian', entry.id)
+                            const mapping = getSecurityPaymentAccount(selectedKitchen?.name ?? '', masterData)
+                            const period = getSecurityPayrollPeriod(entry.workPeriod)
+                            const outputLabel = period
+                              ? 'GAJI SECURITY ' + period.dayCount + ' HARI (' + period.label + ')'
+                              : 'GAJI SECURITY'
+                            return (
+                              <div key={entry.id} className={!historyEnabled ? 'opacity-45' : ''}>
+                                <div className="mp-payment-row mp-salary-flex-row grid min-w-0 items-center gap-2">
+                                  <div className="mp-tag mp-tag--salary mp-payment-detail flex min-h-[84px] min-w-[245px] flex-col items-center justify-center gap-1.5 px-2 py-2 text-center text-[10px] font-extrabold uppercase">
+                                    <span>Gaji Security</span>
+                                    <div className="w-full normal-case font-normal">
+                                      <DateRangePicker
+                                        value={entry.workPeriod ?? { startDate: '', endDate: '' }}
+                                        onChange={(value) => updateDailyPaymentEntry(activeTransaction.id, entry.id, { workPeriod: value })}
+                                        placeholder="Pilih periode kerja"
+                                        active={Boolean(period)}
+                                      />
+                                    </div>
+                                    {period ? <span className="text-[10px]">{period.dayCount} HARI</span> : null}
+                                  </div>
+                                  <div className="mp-salary-account-details">
+                                    <div
+                                      title={mapping?.ownerName ?? 'Mapping belum tersedia'}
+                                      className="mp-static-field mp-payment-detail mp-salary-field flex h-10 min-w-0 items-center justify-center px-3 text-center text-sm font-semibold text-slate-100"
+                                    >
+                                      <span title={mapping?.ownerName ?? 'Mapping belum tersedia'} className="truncate">{mapping?.ownerName ?? 'Mapping belum tersedia'}</span>
+                                    </div>
+                                    <div className="mp-static-field mp-payment-detail mp-salary-field flex h-10 min-w-0 items-center justify-center px-3 text-center text-sm font-semibold text-slate-100">
+                                      {mapping?.bank ?? '-'}
+                                    </div>
+                                    <div className="mp-static-field mp-payment-detail mp-salary-field flex h-10 min-w-0 items-center justify-center px-3 text-center text-sm font-semibold text-slate-100">
+                                      <span title={mapping?.accountNumber ?? '-'} className="truncate">{mapping?.accountNumber ?? '-'}</span>
+                                    </div>
+                                  </div>
+                                  <div className={"mp-payment-nominal " + (historyChangeActive ? "mp-revision-nominal " : "") + "flex min-w-0 items-center justify-end gap-1.5 " + (hasHistoryPreviousAmount('pencairan_harian:' + entry.id) ? "mp-has-history-previous" : "")}>
+                                    {renderHistoryPreviousAmount('pencairan_harian:' + entry.id)}
+                                    <input
+                                      type="text"
+                                      inputMode="numeric"
+                                      value={formatNumber(entry.amount)}
+                                      disabled={!historyEnabled || !mapping}
+                                      onChange={(event) => updateDailyPaymentEntry(activeTransaction.id, entry.id, { amount: event.target.value.replace(/\D/g, '') })}
+                                      placeholder="Nominal"
+                                      aria-label="Nominal Gaji Security"
+                                      className={"mp-nominal-input h-10 w-full min-w-0 px-3 text-center text-sm font-semibold text-slate-100 placeholder:text-slate-500 outline-none transition disabled:opacity-50 " + (hasOutputAmount(outputLabel + ' : ', mapping?.accountNumber ?? '', entry.amount) ? "mp-field--has-output" : "")}
+                                    />
+                                    {renderHistoryAdditionalButton('pencairan_harian:' + entry.id, () => updateDailyPaymentEntry(activeTransaction.id, entry.id, { amount: '' }), () => updateDailyPaymentEntry(activeTransaction.id, entry.id, { amount: historyPreviousAmount('pencairan_harian:' + entry.id) }))}
+                                  </div>
                                 </div>
                               </div>
                             )
