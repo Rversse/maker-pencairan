@@ -692,7 +692,12 @@ function getPayrollStructure(
         masterData
       )]
   const nextId =
-    Math.max(1, ...currentPayments.map((entry) => entry.id), ...currentLegacy.map((entry) => entry.id)) + 1
+    Math.max(
+      1,
+      ...currentPayments.map((entry) => entry.id),
+      ...currentLegacy.map((entry) => entry.id),
+      ...normalizedSecurityRows.map((entry) => entry.id)
+    ) + 1
 
   if (kitchenName === 'Campakamulya') {
     const combined = gajiRows.find((entry) =>
