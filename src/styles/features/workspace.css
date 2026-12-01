@@ -1908,10 +1908,10 @@ aside.mp-card .text-lg{
 
 .mp-form-stack .mp-gas-quantity-stack{
   display: flex;
-  width: 68px !important;
-  min-width: 68px !important;
-  max-width: 68px !important;
-  flex: 0 0 68px !important;
+  width: 80px !important;
+  min-width: 80px !important;
+  max-width: 80px !important;
+  flex: 0 0 80px !important;
   flex-direction: column;
   align-items: stretch;
   gap: 2px;
@@ -1921,9 +1921,9 @@ aside.mp-card .text-lg{
 
 
 .mp-form-stack .mp-gas-quantity-input{
-  width: 68px !important;
-  min-width: 68px !important;
-  max-width: 68px !important;
+  width: 80px !important;
+  min-width: 80px !important;
+  max-width: 80px !important;
   text-align: center !important;
 }
 
@@ -1931,7 +1931,7 @@ aside.mp-card .text-lg{
 
 
 .mp-form-stack .mp-gas-flex-row{
-  grid-template-columns: max-content max-content max-content max-content 68px max-content minmax(0, 1fr) 36px !important;
+  grid-template-columns: max-content max-content max-content max-content 80px max-content minmax(0, 1fr) 36px !important;
 }
 
 
