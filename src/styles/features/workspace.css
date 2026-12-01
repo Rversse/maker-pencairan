@@ -3625,8 +3625,8 @@ main .mp-form-stack .mp-salary-flex-row:has(.mp-revision-nominal){
   /* GAS quantity and size are intentionally compact. */
   main .mp-form-stack .mp-gas-quantity-stack{
     flex: 0 1 auto !important;
-    width: 25px !important;
-    min-width: 25px !important;
+    width: 65px !important;
+    min-width: 65px !important;
     max-width: 80px !important;
   }
 
@@ -3634,8 +3634,8 @@ main .mp-form-stack .mp-salary-flex-row:has(.mp-revision-nominal){
 
 
   main .mp-form-stack .mp-gas-quantity-input{
-    width: 25px !important;
-    min-width: 25px !important;
+    width: 65px !important;
+    min-width: 65px !important;
     max-width: 80px !important;
     padding-inline: 2px !important;
     field-sizing: content;
@@ -3852,8 +3852,8 @@ main .mp-form-stack .mp-salary-flex-row:has(.mp-revision-nominal){
 
 
   main .mp-form-stack .mp-gas-quantity-stack, main .mp-form-stack .mp-gas-quantity-input{
-    width: 25px !important;
-    min-width: 25px !important;
+    width: 65px !important;
+    min-width: 65px !important;
     max-width: 80px !important;
   }
 
