@@ -3528,7 +3528,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin' }: { fixed
                   </div>
                 </div>
                 {!fixedKitchen && (
-                  <div className="w-[122px] shrink-0">
+                  <div className="w-[125.66px] shrink-0">
                     <label htmlFor="workspace-kitchen" className="mb-1 block text-xs font-medium leading-4 text-slate-300">Dapur</label>
                     <select id="workspace-kitchen" value={kitchenId} onChange={(event) => handleKitchenChange(event.target.value)} className="mp-kitchen-select mp-control-surface h-9 w-full px-2.5 text-xs font-semibold text-white">
                       <option value="">Pilih dapur</option>
