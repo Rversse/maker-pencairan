@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
 
@@ -81,10 +80,8 @@ export function OpsRealModal({ token, kitchenId, kitchenName, transactionDate, o
       setBusy(false)
     }
   }
-  return createPortal(
-    <div className="mp-ops-real-overlay fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto bg-black/75 p-3 sm:p-5">
-      <section role="dialog" aria-modal="true" aria-labelledby="mp-ops-real-title" className="mp-ops-real-dialog max-h-[calc(100dvh-1.5rem)] w-full max-w-sm overflow-y-auto overscroll-contain rounded-2xl border border-slate-700 bg-[#111b2a] p-4 shadow-2xl">
-        <div className="flex items-start justify-between gap-3">
+  return (
+      <section aria-labelledby="mp-ops-real-title" className="mp-ops-real-dialog w-full rounded-xl border border-slate-700 bg-[#111b2a] p-4">        <div className="flex items-start justify-between gap-3">
           <div>
             <h2 id="mp-ops-real-title" className="text-base font-bold text-slate-100">OPS Real</h2>
             <p className="mt-1 text-xs text-slate-400">{kitchenName} · {dateLabel(transactionDate)}</p>
@@ -121,8 +118,6 @@ export function OpsRealModal({ token, kitchenId, kitchenName, transactionDate, o
           <button type="button" data-button-kind="primary" disabled={busy} onClick={() => void save()} className="h-9 rounded-lg px-3 text-xs font-semibold disabled:opacity-40">{busy ? 'Menyimpan...' : 'Simpan'}</button>
         </div>
       </section>
-    </div>,
-    document.body
   )
 }
 
