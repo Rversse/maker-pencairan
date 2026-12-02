@@ -245,7 +245,7 @@ export default function AuthApp() {
     if (!result.access_token || !result.user) throw new Error('Respons login tidak lengkap.')
     window.sessionStorage.setItem(SESSION_KEY, result.access_token)
     setAuth({ token: result.access_token, user: result.user, mustChange: Boolean(result.must_change_credential) })
-    setView('workspace')
+    setView('dashboard')
   }, [])
 
   async function changePassword(password: string, confirmPassword: string) {
@@ -309,5 +309,4 @@ export default function AuthApp() {
       </div>
     </div>
   )
-}
 }
