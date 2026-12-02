@@ -136,7 +136,7 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
             rows={1}
             value={note}
             onChange={event => setNote(event.target.value)}
-            placeholder="Catatan..."
+            placeholder="Catatan wajib diisi"
             aria-label="Catatan OPS Real"
             className="mp-ops-real-note-control block min-h-[40px] w-full min-w-0 max-w-full box-border resize-none overflow-hidden rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm font-normal leading-relaxed text-white outline-none placeholder:text-slate-500 focus:border-cyan-500 [overflow-wrap:anywhere]"
           />
