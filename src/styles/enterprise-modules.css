@@ -27,16 +27,14 @@
   font-weight: 700 !important;
   letter-spacing: .035em;
 }
-.mp-maker-controls .mp-date-control,
-.mp-maker-controls .mp-kitchen-select {
+.mp-maker-controls .mp-date-control {
   min-height: 39px !important;
   border: 1px solid #344250 !important;
   border-radius: 6px !important;
   background: #0c131a !important;
   color: #e6edf3 !important;
 }
-.mp-maker-controls .mp-date-control:focus-within,
-.mp-maker-controls .mp-kitchen-select:focus {
+.mp-maker-controls .mp-date-control:focus-within {
   border-color: #548c7b !important;
   outline: 2px solid #548c7b22;
 }
@@ -1766,49 +1764,6 @@ body::before, body::after {
 /* Final UI polish — editable controls, quiet ledger rows, and consistent navigation.
    Presentation only: no transaction data, state, handlers, or output behavior changes. */
 
-/* Editable data-entry fields only. Pencairan nominal controls intentionally retain
-   their existing visual treatment. */
-:root .mp-app-shell main .mp-form-stack :is(
-  input:not(.mp-nominal-input):not([type="checkbox"]):not([type="radio"]):not([type="date"]):not([type="file"]),
-  select:not(.mp-tag--custom),
-  textarea
-):not(:disabled):not([readonly]) {
-  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
-}
-
-:root .mp-app-shell main .mp-form-stack :is(
-  input:not(.mp-nominal-input):not([type="checkbox"]):not([type="radio"]):not([type="date"]):not([type="file"]),
-  select:not(.mp-tag--custom),
-  textarea
-):not(:disabled):not([readonly])::placeholder {
-  color: var(--color-text-subtle) !important;
-  opacity: 1;
-}
-
-:root .mp-app-shell main .mp-form-stack :is(
-  input:not(.mp-nominal-input):not([type="checkbox"]):not([type="radio"]):not([type="date"]):not([type="file"]),
-  select:not(.mp-tag--custom),
-  textarea
-):not(:disabled):not([readonly]):focus {
-  border-bottom-color: var(--color-accent) !important;
-  background-color: rgb(var(--color-accent-rgb) / 4%) !important;
-  box-shadow: 0 1px 0 var(--color-accent) !important;
-  outline: none !important;
-}
-
-/* OPS Real: show the required-note error directly on the empty note field. */
-:root .mp-ops-real-dialog:has([role="alert"]) .mp-ops-real-note-control:placeholder-shown {
-  border-color: var(--color-danger) !important;
-  box-shadow: 0 0 0 1px var(--color-danger-border) !important;
-  animation: mp-field-shake 280ms ease-in-out both;
-}
-
-@keyframes mp-field-shake {
-  0%, 100% { transform: translateX(0); }
-  20%, 60% { transform: translateX(-3px); }
-  40%, 80% { transform: translateX(3px); }
-}
-
 /* Flat cards: retain clear boundaries without decorative glow layers. */
 :root .mp-app-shell .mp-card,
 :root .mp-app-shell .mp-maker-workspace .mp-card {
@@ -1875,180 +1830,7 @@ body::before, body::after {
   box-shadow: none !important;
 }
 
-/* Kitchen selector: clear, compact control aligned with the Import action. */
-:root .mp-maker-controls .mp-kitchen-select {
-  min-height: 36px !important;
-  border: 1px solid var(--color-border-strong) !important;
-  border-radius: 7px !important;
-  background: var(--color-page) !important;
-  color: var(--color-text) !important;
-  box-shadow: none !important;
-  text-overflow: ellipsis;
-}
-
-:root .mp-maker-controls .mp-kitchen-select:hover {
-  border-color: var(--color-accent-border) !important;
-}
-
-:root .mp-maker-controls .mp-kitchen-select:focus,
-:root .mp-maker-controls .mp-kitchen-select:focus-visible {
-  border-color: var(--color-accent) !important;
-  outline: 2px solid var(--color-focus-ring) !important;
-  outline-offset: 1px !important;
-  box-shadow: none !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :root .mp-ops-real-dialog:has([role="alert"]) .mp-ops-real-note-control:placeholder-shown {
-    animation: none !important;
-  }
-}
-
-
-/* Verified UI overrides — scoped to actual Maker-Pencairan workspace selectors. */
-/* Editable fields only: nominal inputs in Pencairan retain their existing styling. */
-:root .mp-app-shell .mp-form-stack input:not(.mp-nominal-input):not([type="checkbox"]):not([type="radio"]):not([type="date"]):not([type="file"]):not(:disabled):not([readonly]),
-:root .mp-app-shell .mp-form-stack select:not(:disabled),
-:root .mp-app-shell .mp-form-stack textarea:not(:disabled):not([readonly]) {
-  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease !important;
-}
-:root .mp-app-shell .mp-form-stack input:not(.mp-nominal-input):not([type="checkbox"]):not([type="radio"]):not([type="date"]):not([type="file"]):not(:disabled):not([readonly]):focus,
-:root .mp-app-shell .mp-form-stack select:not(:disabled):focus,
-:root .mp-app-shell .mp-form-stack textarea:not(:disabled):not([readonly]):focus {
-  border-color: var(--color-accent) !important;
-  background-color: var(--color-field) !important;
-  box-shadow: 0 0 0 2px var(--color-focus-ring) !important;
-  outline: none !important;
-}
-:root .mp-app-shell .mp-form-stack input:not(.mp-nominal-input)::placeholder,
-:root .mp-app-shell .mp-form-stack textarea::placeholder {
-  color: var(--color-text-subtle) !important;
-  opacity: 1 !important;
-}
-
-/* Note validation is signaled only for the required-note error, not amount errors. */
-:root .mp-ops-real-dialog.mp-ops-real-note-error .mp-ops-real-note-control {
-  border-color: var(--color-danger) !important;
-  box-shadow: 0 0 0 2px var(--color-danger-soft) !important;
-  animation: mp-field-shake 280ms ease-in-out both;
-}
-@keyframes mp-field-shake {
-  0%, 100% { transform: translateX(0); }
-  20%, 60% { transform: translateX(-3px); }
-  40%, 80% { transform: translateX(3px); }
-}
-
-/* Remove decorative card glow/rims while preserving a quiet neutral boundary. */
-:root .mp-app-shell .mp-card,
-:root .mp-app-shell .mp-card.mp-card--rgb-rim,
-:root .mp-app-shell .mp-form-stack > section.mp-card {
-  border-color: var(--color-border) !important;
-  background: var(--color-surface) !important;
-  background-image: none !important;
-  box-shadow: none !important;
-  filter: none !important;
-}
-:root .mp-app-shell .mp-card::before,
-:root .mp-app-shell .mp-card::after,
-:root .mp-app-shell .mp-card--rgb-rim::before,
-:root .mp-app-shell .mp-card--rgb-rim::after {
-  content: none !important;
-  display: none !important;
-  opacity: 0 !important;
-}
-
-/* Consistent lightweight ledger separators. */
-:root .mp-app-shell .mp-form-stack .mp-rab-row,
-:root .mp-app-shell .mp-form-stack .mp-ops-row,
-:root .mp-app-shell .mp-form-stack .mp-payment-row {
-  border-top: 0 !important;
-  border-right: 0 !important;
-  border-left: 0 !important;
-  border-bottom: 1px solid var(--color-divider) !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-:root .mp-app-shell .mp-form-stack .mp-rab-row:last-child,
-:root .mp-app-shell .mp-form-stack .mp-ops-row:last-child,
-:root .mp-app-shell .mp-form-stack .mp-payment-row:last-child {
-  border-bottom-color: transparent !important;
-}
-
-/* Unified button hover, excluding destructive/remove and brand controls. */
-:root .mp-app-shell button:not(.mp-command-brand-icon-only):not(.mp-row-remove):not(.mp-history-danger-button):not(:disabled):hover {
-  border-color: var(--color-button-hover-border) !important;
-  background-color: var(--color-button-hover-bg) !important;
-  color: var(--color-text) !important;
-  box-shadow: none !important;
-  filter: none !important;
-  transform: none !important;
-}
-
-/* Sidebar brand mark and kitchen selector. */
-:root .mp-app-shell .mp-command-sidebar .mp-command-brand,
-:root .mp-app-shell .mp-command-sidebar .mp-command-brand:hover,
-:root .mp-app-shell .mp-command-sidebar .mp-command-brand:focus-visible {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  border: 0 !important;
-  outline: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-:root .mp-app-shell .mp-command-sidebar .mp-command-brand::before,
-:root .mp-app-shell .mp-command-sidebar .mp-command-brand::after,
-:root .mp-app-shell .mp-command-sidebar .mp-command-brand-mark::before,
-:root .mp-app-shell .mp-command-sidebar .mp-command-brand-mark::after {
-  content: none !important;
-  display: none !important;
-}
-:root .mp-app-shell .mp-maker-controls .mp-kitchen-select {
-  border: 1px solid var(--color-border-strong) !important;
-  border-radius: 7px !important;
-  background: var(--color-field) !important;
-  color: var(--color-text) !important;
-  box-shadow: none !important;
-}
-:root .mp-app-shell .mp-maker-controls .mp-kitchen-select:focus-visible {
-  border-color: var(--color-accent) !important;
-  outline: 2px solid var(--color-focus-ring) !important;
-  outline-offset: 1px !important;
-}
-@media (prefers-reduced-motion: reduce) {
-  :root .mp-ops-real-dialog.mp-ops-real-note-error .mp-ops-real-note-control {
-    animation: none !important;
-  }
-}
-
-
 /* Final consolidated pass — eight requested UI corrections. */
-/* 1 + 3. Focus treatment belongs to editable data-entry controls.
-   Mapped/read-only fields and Pencairan nominal controls keep their existing treatment. */
-:root .mp-app-shell .mp-form-stack :is(
-  input:not(.mp-nominal-input):not(.mp-static-field):not(.mp-salary-field):not([type="checkbox"]):not([type="radio"]):not([type="date"]):not([type="file"]),
-  select:not(.mp-tag--custom),
-  textarea
-):not(:disabled):not([readonly]):focus {
-  border-color: var(--color-accent) !important;
-  outline: 1px solid var(--color-accent-border) !important;
-  outline-offset: 1px !important;
-  box-shadow: 0 0 0 2px var(--color-focus-ring) !important;
-  background-color: var(--color-field) !important;
-  caret-color: var(--color-accent) !important;
-}
-:root .mp-app-shell .mp-form-stack :is(.mp-rab-row, .mp-ops-row, .mp-payment-row):focus-within {
-  border-radius: 7px !important;
-  background: var(--color-accent-soft) !important;
-  box-shadow: inset 0 0 0 1px var(--color-accent-border) !important;
-}
-:root .mp-app-shell .mp-form-stack .mp-rab-row:focus-within,
-:root .mp-app-shell .mp-form-stack .mp-ops-row:focus-within,
-:root .mp-app-shell .mp-form-stack .mp-payment-row:focus-within {
-  transition: background-color 150ms ease, box-shadow 150ms ease;
-}
-
 /* 4. Insentif/Gaji rows have no divider lines. */
 :root .mp-app-shell .mp-form-stack .mp-payment-row,
 :root .mp-app-shell .mp-form-stack .mp-payment-row:hover,
@@ -2190,8 +1972,6 @@ body::before, body::after {
   filter: none !important;
 }
 :root .mp-app-shell .mp-ops-real-form-row > div:focus-within,
-:root .mp-app-shell .mp-maker-controls .mp-kitchen-select:focus,
-:root .mp-app-shell .mp-maker-controls .mp-kitchen-select:focus-visible,
 :root .mp-app-shell .mp-admin-panel .mp-global-filter-control:focus,
 :root .mp-app-shell .mp-admin-panel .mp-global-filter-control:focus-visible {
   border-color: var(--color-border-strong) !important;
@@ -2481,4 +2261,111 @@ html body #root .mp-app-shell .mp-ops-real-dialog button.mp-history-danger-butto
 html body #root .mp-app-shell button:hover:not(:disabled)::after {
   opacity: 0 !important;
   animation: none !important;
+}
+
+
+
+/* Final Pencairan controls: editable OPS fields match the Nominal field; focus belongs to the row. */
+/* Every editable control inside OPS Harian rows uses the same quiet, underline-only
+   geometry as .mp-nominal-input. This includes GAS quantity/size/note, custom
+   account fields, bank, and mapped Catatan fields even when they carry legacy
+   .mp-static-field or .mp-salary-field classes. Category tags and VA checkboxes
+   intentionally keep their own appearance. */
+html body #root .mp-app-shell main .mp-maker-workspace .mp-form-stack .mp-ops-row :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="date"]):not([type="file"]):not([type="hidden"]),
+  select:not(.mp-tag--custom),
+  textarea
+):not(:disabled):not([readonly]) {
+  border: 0 !important;
+  border-bottom: 1px solid var(--color-border) !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  color: var(--color-text) !important;
+  -webkit-text-fill-color: var(--color-text) !important;
+  box-shadow: none !important;
+  outline: none !important;
+  text-shadow: none !important;
+  font-weight: inherit !important;
+  caret-color: var(--color-text) !important;
+  transition: border-color 140ms ease, color 140ms ease !important;
+}
+html body #root .mp-app-shell main .mp-maker-workspace .mp-form-stack .mp-ops-row :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="date"]):not([type="file"]):not([type="hidden"]),
+  textarea
+):not(:disabled):not([readonly]) {
+  background-image: none !important;
+}
+html body #root .mp-app-shell main .mp-maker-workspace .mp-form-stack .mp-ops-row :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="date"]):not([type="file"]):not([type="hidden"]),
+  select:not(.mp-tag--custom),
+  textarea
+):not(:disabled):not([readonly]):is(:focus, :focus-visible) {
+  border: 0 !important;
+  border-bottom: 1px solid var(--color-border) !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  color: var(--color-text) !important;
+  -webkit-text-fill-color: var(--color-text) !important;
+  box-shadow: none !important;
+  outline: none !important;
+  text-shadow: none !important;
+  font-weight: inherit !important;
+  caret-color: var(--color-text) !important;
+}
+
+/* Keep the blue focus indicator on the entire active payout row, never as a
+   second box around the focused inner field. Applies only inside Pencairan. */
+html body #root .mp-app-shell main .mp-maker-workspace .mp-form-stack :is(
+  .mp-rab-row,
+  .mp-ops-row,
+  .mp-payment-row
+):has(:is(input, select, textarea):focus:not(:disabled):not([readonly])) {
+  position: relative !important;
+  border: 1px solid #30bced !important;
+  border-radius: 7px !important;
+  background: rgb(48 188 237 / 7%) !important;
+  box-shadow: inset 0 0 0 1px rgb(48 188 237 / 14%) !important;
+  outline: none !important;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease !important;
+}
+
+/* The workspace kitchen selector has a neutral surface and border in every
+   pointer/focus state. Date control and Admin filters are not affected. */
+html body #root .mp-app-shell main .mp-maker-controls select#workspace-kitchen.mp-kitchen-select.mp-control-surface,
+html body #root .mp-app-shell main .mp-maker-controls select#workspace-kitchen.mp-kitchen-select.mp-control-surface:hover,
+html body #root .mp-app-shell main .mp-maker-controls select#workspace-kitchen.mp-kitchen-select.mp-control-surface:focus,
+html body #root .mp-app-shell main .mp-maker-controls select#workspace-kitchen.mp-kitchen-select.mp-control-surface:focus-visible,
+html body #root .mp-app-shell main .mp-maker-controls select#workspace-kitchen.mp-kitchen-select.mp-control-surface:active {
+  min-height: 36px !important;
+  border: 1px solid var(--color-border-strong) !important;
+  border-radius: 8px !important;
+  background-color: var(--color-surface) !important;
+  color: var(--color-text) !important;
+  -webkit-text-fill-color: var(--color-text) !important;
+  outline: none !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+html body #root .mp-app-shell main .mp-maker-controls select#workspace-kitchen.mp-kitchen-select.mp-control-surface option,
+html body #root .mp-app-shell main .mp-maker-controls select#workspace-kitchen.mp-kitchen-select.mp-control-surface option:checked {
+  background: var(--color-surface) !important;
+  color: var(--color-text) !important;
+}
+
+/* Keep the required-note error animation precise and accessible. */
+:root .mp-ops-real-dialog.mp-ops-real-note-error .mp-ops-real-note-control {
+  border-color: var(--color-danger) !important;
+  box-shadow: 0 0 0 2px var(--color-danger-soft) !important;
+  animation: mp-field-shake 280ms ease-in-out both;
+}
+@keyframes mp-field-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-3px); }
+  40%, 80% { transform: translateX(3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root .mp-ops-real-dialog.mp-ops-real-note-error .mp-ops-real-note-control {
+    animation: none !important;
+  }
 }
