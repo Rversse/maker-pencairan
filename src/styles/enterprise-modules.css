@@ -477,8 +477,7 @@
 @media (max-width: 640px) {
   .mp-command-main,
   .mp-command-workspace,
-  .mp-command-admin,
-  .mp-command-dashboard {
+  .mp-command-admin {
     min-width: 0;
     max-width: 100%;
   }
@@ -507,19 +506,9 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .mp-command-dashboard,
   .mp-command-admin {
     width: 100%;
     overflow-x: clip;
-  }
-  .mp-command-welcome,
-  .mp-command-module-card {
-    min-width: 0;
-  }
-  .mp-command-welcome button {
-    max-width: 100%;
-    white-space: normal;
-    text-align: left;
   }
 }
 @media (max-width: 380px) {
@@ -540,10 +529,6 @@
   .mp-command-nav button {
     padding-inline: 7px;
     font-size: 9px;
-  }
-  .mp-command-dashboard {
-    padding-right: 11px;
-    padding-left: 11px;
   }
 }
 
@@ -727,57 +712,6 @@ body::before, body::after {
   background: #252a31 !important;
   color: #ffffff !important;
 }
-
-/* Dashboard: restrained hierarchy, no decorative hero gradients */
-:root .mp-command-dashboard { max-width: 1360px; padding: 34px clamp(18px, 3vw, 42px) 48px; }
-:root .mp-command-eyebrow,
-:root .mp-command-kicker {
-  color: #30bced !important;
-  font-size: 10px !important;
-  letter-spacing: .12em !important;
-}
-:root .mp-command-page-heading h1 {
-  color: #f1f3f5 !important;
-  font-size: 27px !important;
-  font-weight: 700 !important;
-}
-:root .mp-command-page-heading p:not(.mp-command-eyebrow),
-:root .mp-command-date { color: #a5adb7 !important; }
-:root .mp-command-welcome {
-  border: 1px solid #3b4651 !important;
-  border-radius: 9px !important;
-  background: #202329 !important;
-  box-shadow: none !important;
-}
-:root .mp-command-welcome h2 { color: #f1f3f5 !important; }
-:root .mp-command-welcome p { color: #a5adb7 !important; }
-:root .mp-command-welcome button {
-  border: 1px solid #30bced !important;
-  border-radius: 7px !important;
-  background: #30bced !important;
-  color: #101419 !important;
-}
-:root .mp-command-welcome button:hover { background: #63cff3 !important; }
-:root .mp-command-section-heading h2 { color: #e5e9ed !important; }
-:root .mp-command-section-heading span { color: #89929e !important; }
-:root .mp-command-module-card {
-  min-height: 172px;
-  border: 1px solid #343b45 !important;
-  border-radius: 9px !important;
-  background: #202329 !important;
-  box-shadow: none !important;
-  transition: border-color 140ms ease, background-color 140ms ease !important;
-}
-:root .mp-command-module-card:hover {
-  transform: none !important;
-  border-color: #30bced !important;
-  background: #252a31 !important;
-}
-:root .mp-command-module-index { color: #89929e !important; }
-:root .mp-command-module-card strong { color: #f1f3f5 !important; }
-:root .mp-command-module-card p { color: #a5adb7 !important; }
-:root .mp-command-module-link { color: #30bced !important; }
-:root .mp-command-dashboard-note { color: #78828e !important; }
 
 /* Maker workspace: solid panels, consistent controls and ledger rows */
 :root .mp-maker-workspace {
@@ -1032,7 +966,6 @@ body::before, body::after {
 :root .mp-app-shell :is(input, select, textarea) { color-scheme: dark; }
 @media (max-width: 900px) {
   :root .mp-command-sidebar { width: 205px; min-width: 205px; }
-  :root .mp-command-dashboard { padding: 26px 20px 38px; }
 }
 @media (max-width: 640px) {
   :root .mp-command-shell { display: block; }
@@ -1048,10 +981,6 @@ body::before, body::after {
     border-right: 0 !important;
     border-bottom: 1px solid #343b45 !important;
   }
-  :root .mp-command-dashboard { padding: 22px 14px 32px; }
-  :root .mp-command-welcome { align-items: flex-start; flex-direction: column; padding: 18px; }
-  :root .mp-command-module-grid { grid-template-columns: 1fr; }
-  :root .mp-command-module-card { min-height: 145px; }
   :root .mp-command-topbar { padding-inline: 13px; }
   :root .mp-maker-workspace { padding: 12px 10px 26px !important; }
   :root .mp-maker-workspace .mp-form-stack > .mp-card { padding: 13px !important; }
@@ -1076,7 +1005,6 @@ body::before, body::after {
   margin-inline: auto;
   padding-inline: 16px;
 }
-:root .mp-command-page-container .mp-command-dashboard,
 :root .mp-command-page-container .mp-command-admin {
   width: 100%;
   max-width: none !important;
@@ -1226,4 +1154,39 @@ body::before, body::after {
 :root .mp-app-shell .mp-global-filter-control option {
   background: #1a1e24;
   color: #f1f3f5;
+}
+
+
+/* Active navigation and history selector states. */
+:root .mp-command-nav button[data-active="true"] {
+  border-color: rgb(48 188 237 / 62%) !important;
+  background: rgb(48 188 237 / 12%) !important;
+  color: #e5f8ff !important;
+  box-shadow: 0 0 0 1px rgb(48 188 237 / 18%), 0 0 14px rgb(48 188 237 / 12%) !important;
+}
+:root .mp-history-section-tab {
+  border-color: #3a414b !important;
+  background: #1a1e24 !important;
+  color: #a5adb7 !important;
+}
+:root .mp-history-section-tab[data-active="true"] {
+  border-color: rgb(48 188 237 / 75%) !important;
+  background: rgb(48 188 237 / 12%) !important;
+  color: #e5f8ff !important;
+  box-shadow: 0 0 0 1px rgb(48 188 237 / 20%), 0 0 15px rgb(48 188 237 / 14%) !important;
+}
+:root .mp-maker-output-date {
+  width: 90px !important;
+  min-width: 90px !important;
+  padding-inline: 6px !important;
+  gap: 4px !important;
+}
+:root .mp-maker-output-date > svg {
+  width: 12px !important;
+  height: 12px !important;
+}
+:root .mp-maker-output-date > span {
+  font-size: 9px !important;
+  letter-spacing: -.025em;
+  text-align: center;
 }
