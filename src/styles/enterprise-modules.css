@@ -2105,13 +2105,24 @@ html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-form-row > div:ha
 }
 html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-note-control:focus,
 html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-note-control:focus-visible {
-  border-color: #3a414b !important;
+  border-color: #30bced !important;
+  outline: 2px solid rgb(48 188 237 / 18%) !important;
+  outline-offset: 2px !important;
   background: #1a1e24 !important;
   background-color: #1a1e24 !important;
+  box-shadow: none !important;
+  transition: none !important;
 }
 
 /* Admin Panel > Daftar Akun: make the Dapur selector 30% narrower. */
 html body #root .mp-app-shell .mp-admin-panel label:has(> select[aria-label="Dapur untuk melihat akun"]) > select[aria-label="Dapur untuk melihat akun"] {
   width: 70% !important;
+}
+
+/* Pencairan Operasional Harian: slightly widen the two compact selectors. */
+html body #root .mp-app-shell main .mp-ops-row select.mp-gas-size,
+html body #root .mp-app-shell main .mp-ops-row .mp-ops-bank {
+  width: 104% !important;
+  max-width: none !important;
 }
 
