@@ -61,6 +61,10 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
       setError('Masukkan nominal lebih dari Rp 0.')
       return
     }
+    if (Number(value) > 999999999) {
+      setError('Maksimum nominal OPS Real Rp999.999.999.')
+      return
+    }
     if (!note.trim()) {
       setError('Catatan wajib diisi.')
       return
@@ -86,7 +90,7 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
   }
   return (
       <section aria-label="Form OPS Real" className="mp-ops-real-dialog w-full !max-w-none !shadow-none rounded-xl border border-slate-700 bg-[#111b2a] p-4">
-        <div className="mb-4 grid min-w-0 grid-cols-[minmax(170px,220px)_minmax(0,1fr)_36px] items-end gap-3">
+        <div className="mb-4 grid min-w-0 grid-cols-[minmax(140px,170px)_minmax(180px,240px)_36px] items-end gap-3">
           <DateField
             value={transactionDate}
             onChange={value => onTransactionDateChange?.(value)}
@@ -103,7 +107,17 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
                 autoFocus
                 inputMode="numeric"
                 value={amount ? money(digits(amount)) : ''}
-                onChange={event => setAmount(digits(event.target.value))}
+                onChange={event => {
+                  const next = digits(event.target.value)
+                  if (next.length > 9) {
+                    setAmount(next.slice(0, 9))
+                    setError('Maksimum nominal OPS Real Rp999.999.999.')
+                    return
+                  }
+                  setAmount(next)
+                  setError('')
+                }}
+                maxLength={9}
                 onKeyDown={event => { if (event.key === 'Enter') void save() }}
                 placeholder="0"
                 aria-label="Nominal OPS Real"
