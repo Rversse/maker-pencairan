@@ -292,7 +292,7 @@ export default function AuthApp() {
       </aside>
       <div className="mp-command-main">
         <header className="mp-command-topbar">
-          <div className="mp-command-user">
+          <div className={`mp-command-user ${isAdmin ? "mp-command-user--admin" : ""}`}>
             <span className="mp-command-avatar" aria-hidden="true">
               {isAdmin ? (
                 <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3 19 6v5c0 4.7-3 8-7 10-4-2-7-5.3-7-10V6l7-3Z" /><path d="m9 12 2 2 4-4" /></svg>
