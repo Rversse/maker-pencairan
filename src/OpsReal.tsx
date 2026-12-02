@@ -32,7 +32,7 @@ async function request(token: string, body: Record<string, unknown>) {
 
 type OpsRealModalMode = 'create' | 'edit'
 
-export function OpsRealModal({ token, kitchenId, kitchenName, transactionDate, onClose, onSaved, initialAmount = '', initialNote = '', initialVersion = 0, transactionId, mode = 'create' }: BaseProps & {
+export function OpsRealModal({ token, kitchenId, transactionDate, onClose, onSaved, initialAmount = '', initialNote = '', initialVersion = 0, transactionId, mode = 'create' }: BaseProps & {
   onClose: () => void
   onSaved: () => void
   initialAmount?: string
@@ -83,7 +83,7 @@ export function OpsRealModal({ token, kitchenId, kitchenName, transactionDate, o
     }
   }
   return (
-      <section aria-labelledby="mp-ops-real-title" className="mp-ops-real-dialog w-full !max-w-none !shadow-none rounded-xl border border-slate-700 bg-[#111b2a] p-4">
+      <section aria-label="Form OPS Real" className="mp-ops-real-dialog w-full !max-w-none !shadow-none rounded-xl border border-slate-700 bg-[#111b2a] p-4">
         <div className="flex justify-end">
           <button type="button" onClick={onClose} disabled={busy} aria-label="Tutup" className="grid h-8 w-8 place-items-center rounded-lg border border-slate-700 bg-slate-900 text-base text-slate-300 transition hover:border-slate-500 hover:text-white disabled:opacity-50">×</button>
         </div>
