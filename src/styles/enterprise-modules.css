@@ -1065,3 +1065,45 @@ body::before, body::after {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Shared authenticated page frame: one width standard for current and future modules. */
+:root .mp-command-page-container {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1080px;
+  min-width: 0;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+:root .mp-command-page-container .mp-command-dashboard,
+:root .mp-command-page-container .mp-command-admin {
+  width: 100%;
+  max-width: none !important;
+  margin-inline: 0 !important;
+}
+:root .mp-command-page-container .mp-admin-panel,
+:root .mp-command-page-container .mp-maker-content,
+:root .mp-command-page-container > .mp-command-workspace > .mp-maker-workspace > div {
+  width: 100%;
+  max-width: none !important;
+}
+:root .mp-command-topbar {
+  display: flex;
+  justify-content: flex-start;
+}
+:root .mp-command-user {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+}
+:root .mp-command-logout {
+  flex: 0 0 auto;
+  margin-left: auto !important;
+}
+@media (max-width: 640px) {
+  :root .mp-command-page-container {
+    padding-inline: 10px;
+  }
+}
