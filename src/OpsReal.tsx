@@ -33,9 +33,10 @@ async function request(token: string, body: Record<string, unknown>) {
 
 type OpsRealModalMode = 'create' | 'edit'
 
-export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionDateChange, onClose, onSaved, initialAmount = '', initialNote = '', initialVersion = 0, transactionId, mode = 'create' }: BaseProps & {
-  onClose: () => void
+export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionDateChange, onClose, onSaved, initialAmount = '', initialNote = '', initialVersion = 0, transactionId, mode = 'create', showClose = mode === 'edit' }: BaseProps & {
+  onClose?: () => void
   onSaved: () => void
+  showClose?: boolean
   onTransactionDateChange?: (value: string) => void
   initialAmount?: string
   initialNote?: string
@@ -48,6 +49,7 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
   const noteRef = useRef<HTMLTextAreaElement>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
 
   useEffect(() => {
     const field = noteRef.current
@@ -71,6 +73,7 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
     }
     setBusy(true)
     setError('')
+    setSuccess('')
     try {
       await request(token, {
         action: mode === 'create' ? 'ops_real_create' : 'ops_real_update',
@@ -81,6 +84,11 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
         note,
         expected_version: initialVersion
       })
+      if (mode === 'create') {
+        setAmount('')
+        setNote('')
+        setSuccess('Transaksi OPS Real berhasil disimpan.')
+      }
       onSaved()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'OPS REAL gagal disimpan.')
@@ -90,7 +98,7 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
   }
   return (
       <section aria-label="Form OPS Real" className="mp-ops-real-dialog w-full !max-w-none !shadow-none rounded-xl border border-slate-700 bg-[#111b2a] p-4">
-        <div className="mb-4 grid min-w-0 grid-cols-[minmax(140px,170px)_minmax(180px,240px)_36px] items-end gap-3">
+        <div className={`mb-4 grid min-w-0 items-end gap-3 ${showClose ? "grid-cols-[minmax(140px,170px)_minmax(180px,240px)_36px]" : "grid-cols-[minmax(140px,170px)_minmax(180px,240px)]"}`}>
           <DateField
             value={transactionDate}
             onChange={value => onTransactionDateChange?.(value)}
@@ -125,7 +133,7 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
               />
             </div>
           </div>
-          <button type="button" onClick={onClose} disabled={busy} aria-label="Tutup" className="mb-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-700 bg-slate-900 text-base text-slate-300 transition hover:border-slate-500 hover:text-white disabled:opacity-50">×</button>
+          {showClose && <button type="button" onClick={onClose} disabled={busy} aria-label="Tutup" className="mb-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-700 bg-slate-900 text-base text-slate-300 transition hover:border-slate-500 hover:text-white disabled:opacity-50">×</button>}
         </div>
         <label htmlFor="mp-ops-real-note" className="mt-4 mb-1.5 block text-xs font-semibold text-slate-300">
           Catatan <span className="text-rose-400">*</span>
@@ -140,6 +148,7 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
           className="block min-h-[88px] w-full max-w-full box-border resize-none overflow-hidden rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm font-normal leading-relaxed text-white outline-none placeholder:text-slate-500 focus:border-cyan-500 [overflow-wrap:anywhere]"
         />
         {error && <p role="alert" className="mt-2 text-xs text-rose-300">{error}</p>}
+        {success && <p role="status" className="mt-2 text-xs text-emerald-300">{success}</p>}
         <div className="mt-5 flex justify-end gap-2">
           <button type="button" data-button-kind="primary" disabled={busy} onClick={() => void save()} className="h-9 rounded-lg px-3 text-xs font-semibold disabled:opacity-40">{busy ? 'Menyimpan...' : 'Simpan'}</button>
         </div>
