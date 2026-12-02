@@ -3518,11 +3518,11 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
             <button type="button" onClick={() => onNavigate?.('workspace')} className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-200">Kembali ke Maker</button>
           </header>
           <section className="rounded-xl border border-slate-800 bg-slate-900/40 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-sm font-semibold text-slate-100">Input OPS - Pencairan Real</h2><p className="mt-1 text-xs text-slate-400">Catat transaksi real untuk tanggal aktif.</p></div><button type="button" onClick={() => setOpsRealOpen(true)} className="rounded-lg border border-sky-500 bg-sky-500 px-3 py-2 text-xs font-semibold text-slate-950">Tambah Transaksi</button></div>
+            <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-sm font-semibold text-slate-100">Input OPS - Pencairan Real</h2><p className="mt-1 text-xs text-slate-400">Catat transaksi real untuk tanggal aktif.</p></div><button type="button" onClick={() => setOpsRealOpen((open) => !open)} className="rounded-lg border border-sky-500 bg-sky-500 px-3 py-2 text-xs font-semibold text-slate-950">{opsRealOpen ? 'Tutup Form' : 'Tambah Transaksi'}</button></div>
           </section>
+          {opsRealOpen && <OpsRealModal token={token} kitchenId={kitchenId} kitchenName={selectedKitchen.name} transactionDate={activeDate} onClose={() => setOpsRealOpen(false)} onSaved={() => setOpsRealOpen(false)} />}
           <section className="space-y-3"><h2 className="text-sm font-semibold text-slate-100">Transaksi OPS Real</h2><OpsRealHistoryItem token={token} kitchenId={kitchenId} kitchenName={selectedKitchen.name} transactionDate={activeDate} /></section>
         </div>
-        {opsRealOpen && <OpsRealModal token={token} kitchenId={kitchenId} kitchenName={selectedKitchen.name} transactionDate={activeDate} onClose={() => setOpsRealOpen(false)} onSaved={() => setOpsRealOpen(false)} />}
       </main>
     )
   }
