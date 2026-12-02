@@ -81,7 +81,8 @@ export function OpsRealModal({ token, kitchenId, kitchenName, transactionDate, o
     }
   }
   return (
-      <section aria-labelledby="mp-ops-real-title" className="mp-ops-real-dialog w-full rounded-xl border border-slate-700 bg-[#111b2a] p-4">        <div className="flex items-start justify-between gap-3">
+      <section aria-labelledby="mp-ops-real-title" className="mp-ops-real-dialog w-full !max-w-none !shadow-none rounded-xl border border-slate-700 bg-[#111b2a] p-4">
+        <div className="flex items-start justify-between gap-3">
           <div>
             <h2 id="mp-ops-real-title" className="text-base font-bold text-slate-100">OPS Real</h2>
             <p className="mt-1 text-xs text-slate-400">{kitchenName} · {dateLabel(transactionDate)}</p>
