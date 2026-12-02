@@ -3506,8 +3506,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
           </div>
           {opsRealOpen && (
             <div className="space-y-3">
-              <DateField value={opsRealEntryDate} onChange={setOpsRealEntryDate} ariaLabel="Tanggal input OPS Real" className="w-full max-w-[220px]" />
-              <OpsRealModal token={token} kitchenId={kitchenId} kitchenName={selectedKitchen.name} transactionDate={opsRealEntryDate} onClose={() => setOpsRealOpen(false)} onSaved={() => { setOpsRealOpen(false); setOpsRealDateRange({ startDate: opsRealEntryDate, endDate: opsRealEntryDate }) }} />
+              <OpsRealModal token={token} kitchenId={kitchenId} kitchenName={selectedKitchen.name} transactionDate={opsRealEntryDate} onTransactionDateChange={setOpsRealEntryDate} onClose={() => setOpsRealOpen(false)} onSaved={() => { setOpsRealOpen(false); setOpsRealDateRange({ startDate: opsRealEntryDate, endDate: opsRealEntryDate }) }} />
             </div>
           )}
           <section className="space-y-3">
