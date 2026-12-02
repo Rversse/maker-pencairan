@@ -53,7 +53,7 @@ const getTotals = (row: HistoryRow) => {
 }
 
 export default function Dashboard({ token }: { token: string }) {
-  const today = useMemo(todayIso, [])
+  const today = useMemo(() => todayIso(), [])
   const [range, setRange] = useState<DashboardRange>({ from: today, to: today })
   const [customRange, setCustomRange] = useState(false)
   const [rows, setRows] = useState<HistoryRow[]>([])
@@ -91,7 +91,10 @@ export default function Dashboard({ token }: { token: string }) {
     }
   }, [token, range.from, range.to, refreshKey])
 
-  useEffect(() => { void load() }, [load])
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void load() }, 0)
+    return () => window.clearTimeout(timer)
+  }, [load])
 
   const totals = useMemo(() => rows.reduce((sum, row) => {
     const value = getTotals(row)
