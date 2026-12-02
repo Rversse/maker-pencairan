@@ -2122,3 +2122,22 @@ html body #root .mp-app-shell .mp-admin-panel label:has(> select[aria-label="Dap
   width: 70% !important;
 }
 
+/* Operational row close: neutral white by default; red glyph only on hover. */
+html body #root .mp-app-shell main .mp-form-stack button.mp-row-remove {
+  border: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  color: #f1f5f3 !important;
+  -webkit-text-fill-color: #f1f5f3 !important;
+  box-shadow: none !important;
+}
+
+html body #root .mp-app-shell main .mp-form-stack button.mp-row-remove:not(:disabled):hover {
+  border: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  color: #fc5130 !important;
+  -webkit-text-fill-color: #fc5130 !important;
+  box-shadow: none !important;
+}
+
