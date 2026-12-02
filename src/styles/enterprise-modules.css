@@ -1133,3 +1133,46 @@ body::before, body::after {
   box-shadow: none !important;
   outline: none !important;
 }
+
+
+/* Unified date controls across every authenticated module. */
+:root .mp-app-shell .mp-date-field,
+:root .mp-app-shell .mp-date-range-trigger {
+  box-sizing: border-box;
+  min-height: 40px;
+  border: 1px solid #3a414b !important;
+  border-radius: 7px !important;
+  background: #1a1e24 !important;
+  color: #f1f3f5 !important;
+  box-shadow: none !important;
+}
+:root .mp-app-shell .mp-date-field { color: #30bced !important; }
+:root .mp-app-shell .mp-date-field span { color: #f1f3f5 !important; }
+:root .mp-app-shell .mp-date-field:focus-within,
+:root .mp-app-shell .mp-date-range-trigger:focus-visible {
+  border-color: #30bced !important;
+  outline: 2px solid rgb(48 188 237 / 18%) !important;
+  outline-offset: 1px !important;
+}
+:root .mp-app-shell .mp-date-field-input {
+  min-height: 0 !important;
+  height: 100% !important;
+  border: 0 !important;
+  padding: 0 !important;
+  opacity: 0 !important;
+  background: transparent !important;
+  cursor: pointer !important;
+}
+:root .mp-app-shell input[type="date"]:not(.mp-date-field-input) {
+  min-height: 40px !important;
+  border: 1px solid #3a414b !important;
+  border-radius: 7px !important;
+  background: #1a1e24 !important;
+  color: #f1f3f5 !important;
+  color-scheme: dark;
+  box-shadow: none !important;
+}
+:root .mp-app-shell .mp-date-range-trigger:hover,
+:root .mp-app-shell .mp-date-field:hover {
+  border-color: #526170 !important;
+}
