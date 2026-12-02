@@ -2347,3 +2347,81 @@ body::before, body::after {
   opacity: 0 !important;
   animation: none !important;
 }
+
+
+/* Unified final button contract: normal actions blue/white; destructive actions red/black. */
+/* One authoritative hover contract.
+   Normal clickable actions: blue fill + white text.
+   Destructive actions: red fill + near-black text.
+   Keep default, active, disabled and keyboard-focus states unchanged. */
+:root .mp-app-shell button:not(.mp-command-brand-icon-only):not(.mp-row-remove):not(.mp-history-danger-button):hover:not(:disabled),
+:root .mp-app-shell :is(
+  .mp-command-sidebar,
+  .mp-command-topbar,
+  .mp-maker-workspace,
+  .mp-enterprise-history,
+  .mp-history-dialog,
+  .mp-ops-real-dialog,
+  .mp-admin-panel,
+  .mp-auth-screen
+) button:not(.mp-command-brand-icon-only):not(.mp-row-remove):not(.mp-history-danger-button):hover:not(:disabled) {
+  border-color: #1682a8 !important;
+  background: #1682a8 !important;
+  background-color: #1682a8 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  transform: none !important;
+  filter: none !important;
+  opacity: 1 !important;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease !important;
+}
+
+/* Destructive actions only: delete transaction/history and row removal. */
+:root .mp-app-shell button:is(.mp-history-danger-button, .mp-row-remove):hover:not(:disabled),
+:root .mp-app-shell .mp-enterprise-history button:is(.mp-history-danger-button, .mp-row-remove):hover:not(:disabled),
+:root .mp-app-shell .mp-ops-real-dialog button.mp-history-danger-button:hover:not(:disabled) {
+  border: 1px solid #fc5130 !important;
+  border-color: #fc5130 !important;
+  background: #fc5130 !important;
+  background-color: #fc5130 !important;
+  background-image: none !important;
+  color: #050401 !important;
+  -webkit-text-fill-color: #050401 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  transform: none !important;
+  filter: none !important;
+  opacity: 1 !important;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease !important;
+}
+
+/* Disable only the decorative animated border while pointer-hovering.
+   Keyboard focus rings and all non-hover focus behavior remain as defined. */
+:root .mp-app-shell button:hover:not(:disabled)::after {
+  opacity: 0 !important;
+  animation: none !important;
+}
+
+/* OPS Real amount: the outer wrapper owns the border. Keep the caret neutral/white
+   on focus; do not change the separate Catatan focus treatment. */
+:root .mp-app-shell .mp-ops-real-dialog input.mp-ops-real-amount-control:focus,
+:root .mp-app-shell .mp-ops-real-dialog input.mp-ops-real-amount-control:focus-visible {
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff !important;
+  font-weight: inherit !important;
+  text-shadow: none !important;
+}
+:root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-form-row > div:has(> input.mp-ops-real-amount-control):focus-within {
+  border-color: #3a414b !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
