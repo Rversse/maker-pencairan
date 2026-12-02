@@ -1665,16 +1665,19 @@ body::before, body::after {
   display: none !important;
 }
 
-/* Ledger rows use one restrained divider instead of nested card outlines. */
+/* Ledger rows: keep dividers for RAB and Insentif/Gaji, not OPS Harian. */
 :root .mp-app-shell .mp-maker-workspace :is(.mp-rab-row, .mp-ops-row, .mp-payment-row) {
   border: 0 !important;
-  border-bottom: 1px solid var(--color-divider) !important;
   border-radius: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
 }
 
-:root .mp-app-shell .mp-maker-workspace :is(.mp-rab-row, .mp-ops-row, .mp-payment-row):last-child {
+:root .mp-app-shell .mp-maker-workspace :is(.mp-rab-row, .mp-payment-row) {
+  border-bottom: 1px solid var(--color-divider) !important;
+}
+
+:root .mp-app-shell .mp-maker-workspace :is(.mp-rab-row, .mp-payment-row):last-child {
   border-bottom-color: transparent !important;
 }
 
