@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
+import { DateField } from './DateRangePicker'
 
 type BaseProps = {
   token: string
@@ -32,9 +33,10 @@ async function request(token: string, body: Record<string, unknown>) {
 
 type OpsRealModalMode = 'create' | 'edit'
 
-export function OpsRealModal({ token, kitchenId, transactionDate, onClose, onSaved, initialAmount = '', initialNote = '', initialVersion = 0, transactionId, mode = 'create' }: BaseProps & {
+export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionDateChange, onClose, onSaved, initialAmount = '', initialNote = '', initialVersion = 0, transactionId, mode = 'create' }: BaseProps & {
   onClose: () => void
   onSaved: () => void
+  onTransactionDateChange?: (value: string) => void
   initialAmount?: string
   initialNote?: string
   initialVersion?: number
@@ -84,10 +86,17 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onClose, onSav
   }
   return (
       <section aria-label="Form OPS Real" className="mp-ops-real-dialog w-full !max-w-none !shadow-none rounded-xl border border-slate-700 bg-[#111b2a] p-4">
-        <div className="flex justify-end">
-          <button type="button" onClick={onClose} disabled={busy} aria-label="Tutup" className="grid h-8 w-8 place-items-center rounded-lg border border-slate-700 bg-slate-900 text-base text-slate-300 transition hover:border-slate-500 hover:text-white disabled:opacity-50">×</button>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <DateField
+            value={transactionDate}
+            onChange={value => onTransactionDateChange?.(value)}
+            ariaLabel="Tanggal input OPS Real"
+            disabled={!onTransactionDateChange || busy}
+            className="w-[220px] max-w-[calc(100%-44px)]"
+          />
+          <button type="button" onClick={onClose} disabled={busy} aria-label="Tutup" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-slate-700 bg-slate-900 text-base text-slate-300 transition hover:border-slate-500 hover:text-white disabled:opacity-50">×</button>
         </div>
-        <label htmlFor="mp-ops-real-amount" className="mt-5 mb-1.5 block text-xs font-semibold text-slate-300">Nominal</label>
+        <label htmlFor="mp-ops-real-amount" className="mb-1.5 block text-xs font-semibold text-slate-300">Nominal</label>
         <div className="flex h-11 items-center gap-3 rounded-lg border border-slate-700 bg-slate-950 px-3 transition focus-within:border-cyan-500">
           <span className="shrink-0 text-xs font-semibold text-slate-500">Rp</span>
           <input
