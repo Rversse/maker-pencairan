@@ -2093,6 +2093,15 @@ html body #root .mp-app-shell main :is(
   color: #202124 !important;
 }
 
+
+/* Keep the requested OPS Real note placeholder behavior without styling its
+   focus border or adding a focus ring. */
+html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-note-control:focus::placeholder,
+html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-note-control:focus-visible::placeholder {
+  opacity: 0 !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
 /* The only enhanced field focus ring belongs to editable fields on the
    Pencairan workspace (.mp-form-stack). OPS Real is a separate page. */
 
