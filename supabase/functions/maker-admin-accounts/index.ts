@@ -178,6 +178,14 @@ Deno.serve(async (request: Request) => {
       if (accountantNameSource === "manual" && (accountantName.length < 2 || accountantName.length > 80)) return reply(request, { error: "Nama Akuntan wajib 2–80 karakter untuk mode Manual" }, 400);
       if (! /^(?=.*[A-Za-z])(?=.*\d)[\x21-\x7E]{8,16}$/.test(password)) return reply(request, { error: "Password harus 8–16 karakter tanpa spasi" }, 400);
 
+      if (accountantNameSource === "sim_sppg") {
+        const { data: sourceName, error: sourceNameError } = await db.from("kitchen_operational_account_rules")
+          .select("owner_name").eq("kitchen_id", kitchenId).eq("rule_type", "gaji_akuntan")
+          .eq("is_active", true).order("updated_at", { ascending: false }).limit(1).maybeSingle();
+        if (sourceNameError) return reply(request, { error: "Nama Akuntan dari Data Rekening gagal diperiksa" }, 503);
+        if (!sourceName?.owner_name?.trim()) return reply(request, { error: "Nama Gaji Akuntan di SIM-SPPG belum tersedia. Pilih sumber Manual dan isi Nama Akuntan." }, 409);
+      }
+
       const { data: kitchen, error: kitchenError } = await db.from("kitchens")
         .select("id,name,is_active").eq("id", kitchenId).eq("is_active", true).maybeSingle();
       if (kitchenError) return reply(request, { error: "Unable to validate kitchen" }, 503);
@@ -249,6 +257,17 @@ Deno.serve(async (request: Request) => {
         .select("user_id,role,accountant_name").eq("user_id", userId).maybeSingle();
       if (targetError) return reply(request, { error: "Unable to load account" }, 503);
       if (!target || target.role !== "accountant") return reply(request, { error: "Accountant tidak ditemukan" }, 404);
+      if (accountantNameSource === "sim_sppg") {
+        const { data: assignment, error: assignmentError } = await db.from("maker_assignments")
+          .select("kitchen_id").eq("maker_user_id", userId).maybeSingle();
+        if (assignmentError) return reply(request, { error: "Assignment akun tidak dapat diperiksa" }, 503);
+        if (!assignment?.kitchen_id) return reply(request, { error: "Akun belum memiliki dapur" }, 409);
+        const { data: sourceName, error: sourceNameError } = await db.from("kitchen_operational_account_rules")
+          .select("owner_name").eq("kitchen_id", assignment.kitchen_id).eq("rule_type", "gaji_akuntan")
+          .eq("is_active", true).order("updated_at", { ascending: false }).limit(1).maybeSingle();
+        if (sourceNameError) return reply(request, { error: "Nama Akuntan dari Data Rekening gagal diperiksa" }, 503);
+        if (!sourceName?.owner_name?.trim()) return reply(request, { error: "Nama Gaji Akuntan di SIM-SPPG belum tersedia. Pilih sumber Manual dan isi Nama Akuntan." }, 409);
+      }
       const { error: updateError } = await db.from("maker_profiles").update({
         accountant_name: accountantNameSource === "manual" ? accountantName : (target.accountant_name ?? null),
         accountant_name_source: accountantNameSource,
