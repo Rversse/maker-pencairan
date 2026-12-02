@@ -109,10 +109,12 @@ type DateFieldProps = {
   value: string
   onChange: (value: string) => void
   ariaLabel: string
+  min?: string
+  max?: string
   className?: string
 }
 
-export function DateField({ value, onChange, ariaLabel, className = '' }: DateFieldProps) {
+export function DateField({ value, onChange, ariaLabel, min, max, className = '' }: DateFieldProps) {
   return (
     <div className={['mp-date-field relative flex h-10 min-w-0 items-center gap-2 overflow-hidden rounded-lg border px-3', className].join(' ')}>
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4 shrink-0">
@@ -124,6 +126,8 @@ export function DateField({ value, onChange, ariaLabel, className = '' }: DateFi
         type="date"
         value={value}
         aria-label={ariaLabel}
+        min={min}
+        max={max}
         onChange={event => onChange(event.target.value)}
         className="mp-date-field-input absolute inset-0 h-full w-full cursor-pointer opacity-0"
       />
