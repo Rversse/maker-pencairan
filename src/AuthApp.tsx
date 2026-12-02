@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import MakerWorkspace from './App'
 import AdminPanel from './AdminPanel'
-import Dashboard from './Dashboard'
 import { supabase } from './lib/supabase'
 
 type MakerUser = { id: string; role: 'admin' | 'accountant'; display_name: string }
@@ -219,7 +218,7 @@ function ChangePasswordScreen({ onSave }: { onSave: (password: string, confirmPa
 export default function AuthApp() {
   const [auth, setAuth] = useState<AuthState | null>(null)
   const [checking, setChecking] = useState(true)
-  const [view, setView] = useState<'dashboard' | 'workspace' | 'ops-real' | 'history' | 'admin'>('dashboard')
+  const [view, setView] = useState<'workspace' | 'ops-real' | 'history' | 'admin'>('workspace')
 
   useEffect(() => {
     let active = true
@@ -231,7 +230,7 @@ export default function AuthApp() {
         if (!active) return
         if (!result.user) throw new Error('Sesi tidak valid.')
         setAuth({ token, user: result.user, mustChange: Boolean(result.must_change_credential) })
-        setView(result.user.role === 'admin' ? 'dashboard' : 'workspace')
+        setView('workspace')
       } catch {
         window.sessionStorage.removeItem(SESSION_KEY)
       } finally {
@@ -247,7 +246,7 @@ export default function AuthApp() {
     if (!result.access_token || !result.user) throw new Error('Respons login tidak lengkap.')
     window.sessionStorage.setItem(SESSION_KEY, result.access_token)
     setAuth({ token: result.access_token, user: result.user, mustChange: Boolean(result.must_change_credential) })
-    setView(role === 'admin' ? 'dashboard' : 'workspace')
+    setView('workspace')
   }, [])
 
   async function changePassword(password: string, confirmPassword: string) {
@@ -276,13 +275,12 @@ export default function AuthApp() {
   return (
     <div className="mp-app-shell mp-command-shell min-h-screen bg-slate-950 text-white">
       <aside className="mp-command-sidebar">
-        <button type="button" className="mp-command-brand" onClick={() => setView(isAdmin ? 'dashboard' : 'workspace')} aria-label={isAdmin ? 'Ke Dashboard' : 'Ke Maker Pencairan'}>
+        <button type="button" className="mp-command-brand" onClick={() => setView('workspace')} aria-label="Ke Pencairan">
           <span className="mp-command-brand-mark">MP</span>
           <span><strong>MAKER</strong><small>PENCAIRAN</small></span>
         </button>
         <div className="mp-command-nav-label">WORKSPACE</div>
         <nav className="mp-command-nav" aria-label="Navigasi utama">
-          {isAdmin && <button type="button" data-active={view === 'dashboard'} onClick={() => setView('dashboard')}>Dashboard</button>}
           <button type="button" data-active={view === 'workspace'} onClick={() => setView('workspace')}>Pencairan</button>
           <button type="button" data-active={view === 'ops-real'} onClick={() => setView('ops-real')}>Pencairan Ops Real</button>
           <button type="button" data-active={view === 'history'} onClick={() => setView('history')}>Riwayat Transaksi</button>
@@ -294,7 +292,6 @@ export default function AuthApp() {
         <header className="mp-command-topbar">
           <div className="mp-command-user"><span className="mp-command-avatar">{isAdmin ? 'AD' : 'AK'}</span><span className="mp-command-user-copy"><strong>{displayName}</strong><small>{isAdmin ? 'ADMINISTRATOR' : 'AKUNTAN'}</small></span><button type="button" onClick={() => void logout()} className="mp-command-logout">Keluar</button></div>
         </header>
-        {isAdmin && view === 'dashboard' && <div className="mp-command-page-container"><Dashboard token={auth.token} /></div>}
         {(view === 'workspace' || view === 'ops-real' || view === 'history') && <div className="mp-command-page-container mp-command-workspace">{isAdmin ? <MakerWorkspace token={auth.token} role="admin" page={view} onNavigate={(page) => setView(page)} /> : <MakerWorkspace fixedKitchen token={auth.token} role="accountant" page={view} onNavigate={setView} />}</div>}
         {view === 'admin' && isAdmin && <div className="mp-command-page-container mp-command-admin"><AdminPanel token={auth.token} /></div>}
       </div>
