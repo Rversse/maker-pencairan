@@ -3511,7 +3511,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
   if (page === 'ops-real' && selectedKitchen) {
     return (
       <main className="mp-maker-workspace min-h-screen bg-slate-950 p-3 text-white sm:p-5">
-        <div className="mx-auto w-full max-w-4xl space-y-4">
+        <div className="mx-auto w-full max-w-none space-y-4">
           <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
             <div><p className="text-[10px] font-semibold uppercase tracking-widest text-sky-400">OPERASIONAL</p><h1 className="mt-1 text-xl font-bold text-slate-100">Pencairan Real</h1><p className="mt-1 text-xs text-slate-400">{selectedKitchen.name} · {formatDate(activeDate)}</p></div>
             <button type="button" onClick={() => onNavigate?.('workspace')} className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-200">Kembali ke Maker</button>
@@ -3528,7 +3528,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
   if (page === 'history' && selectedKitchen) {
     return (
       <main className="mp-maker-workspace min-h-screen bg-slate-950 p-3 text-white sm:p-5">
-        <div className="mx-auto w-full max-w-5xl">
+        <div className="mx-auto w-full max-w-none">
           <div className="mb-3 flex items-center justify-between gap-3"><div><p className="text-[10px] font-semibold uppercase tracking-widest text-sky-400">AUDIT & VALIDASI</p><h1 className="mt-1 text-xl font-bold text-slate-100">Riwayat Transaksi</h1></div><button type="button" onClick={() => onNavigate?.('workspace')} className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-200">Kembali ke Maker</button></div>
         </div>
         <HistoryPanel token={token} role={role} kitchenId={kitchenId} kitchenName={selectedKitchen.name} transactionDate={activeDate}
@@ -3573,7 +3573,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
 
   return (
     <main className="mp-maker-workspace min-h-screen overflow-x-clip bg-slate-950 p-2 text-white sm:p-3 md:p-4">
-      <div className="mp-maker-content mx-auto w-full max-w-[1040px]">
+      <div className="mp-maker-content mx-auto w-full max-w-none">
         <>
           {masterData && !masterLoading && !masterError && (
             <div className="mp-maker-controls mt-3 mb-2 w-full min-w-0">
