@@ -296,7 +296,9 @@ export default function AuthApp() {
             <span className="mp-command-avatar" aria-hidden="true">
               {isAdmin ? (
                 <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3 19 6v5c0 4.7-3 8-7 10-4-2-7-5.3-7-10V6l7-3Z" /><path d="m9 12 2 2 4-4" /></svg>
-              ) : 'AK'}
+              ) : (
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="3.25" /><path d="M5 20c.7-3.4 3.2-5.2 7-5.2s6.3 1.8 7 5.2" /></svg>
+              )}
             </span>
             <span className="mp-command-user-copy"><strong>{displayName}</strong>{!isAdmin && <small>AKUNTAN</small>}</span>
             <button type="button" onClick={() => void logout()} className="mp-command-logout">Keluar</button>
