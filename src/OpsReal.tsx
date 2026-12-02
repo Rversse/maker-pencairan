@@ -50,6 +50,28 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [frequentAmounts, setFrequentAmounts] = useState<Array<{ amount: number; frequency: number }>>([])
+  const [frequentAmountsError, setFrequentAmountsError] = useState('')
+
+  const loadFrequentAmounts = useCallback(async () => {
+    if (mode !== 'create') return
+    try {
+      const data = await request(token, {
+        action: 'ops_real_frequent_amounts',
+        kitchen_id: kitchenId,
+        transaction_date: transactionDate,
+        min_frequency: 5
+      })
+      setFrequentAmounts(Array.isArray(data.amounts) ? data.amounts : [])
+      setFrequentAmountsError('')
+    } catch (err) {
+      setFrequentAmountsError(err instanceof Error ? err.message : 'Rekomendasi nominal gagal dimuat.')
+    }
+  }, [token, kitchenId, transactionDate, mode])
+
+  useEffect(() => {
+    void loadFrequentAmounts()
+  }, [loadFrequentAmounts])
 
   useEffect(() => {
     const field = noteRef.current
@@ -89,6 +111,7 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
         setNote('')
         setSuccess('Transaksi OPS Real berhasil disimpan.')
       }
+      if (mode === 'create') void loadFrequentAmounts()
       onSaved()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'OPS REAL gagal disimpan.')
@@ -139,6 +162,23 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
           />
           {showClose && <button type="button" onClick={onClose} disabled={busy} aria-label="Tutup" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-700 bg-slate-900 text-base text-slate-300 transition hover:border-slate-500 hover:text-white disabled:opacity-50">×</button>}
         </div>
+        {mode === 'create' && frequentAmounts.length > 0 && (
+          <div className="mt-2 flex min-w-0 flex-wrap items-center gap-2" aria-label="Nominal OPS Real yang sering digunakan">
+            <span className="text-[11px] font-medium text-slate-400">Sering digunakan:</span>
+            {frequentAmounts.map(item => (
+              <button
+                key={item.amount}
+                type="button"
+                onClick={() => { setAmount(String(item.amount)); setError('') }}
+                title={item.frequency + ' kali tersimpan'}
+                className="rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold tabular-nums text-slate-200 transition hover:border-sky-600 hover:text-white"
+              >
+                Rp {money(item.amount)}
+              </button>
+            ))}
+          </div>
+        )}
+        {frequentAmountsError && mode === 'create' && <p role="status" className="mt-1 text-[10px] text-slate-500">{frequentAmountsError}</p>}
         {error && <p role="alert" className="mt-2 text-xs text-rose-300">{error}</p>}
         {success && <p role="status" className="mt-2 text-xs text-emerald-300">{success}</p>}
         <div className="mt-3 flex justify-end gap-2">
