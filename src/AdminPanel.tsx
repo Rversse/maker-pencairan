@@ -362,10 +362,11 @@ export default function AdminPanel({ token }: { token: string }) {
                 <input type="text" maxLength={80} value={initialAccountantName} onChange={(e) => setInitialAccountantName(e.target.value.slice(0, 80))} placeholder="Nama lengkap Akuntan" className="mt-1.5 h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-white placeholder:text-slate-500" />
               </label>
             ) : (
-              <div className="min-w-0 rounded-lg border border-slate-700/70 bg-slate-950/60 px-3 py-2.5 text-xs">
-                <p className="text-slate-500">Nama dari SIM-SPPG</p>
-                <p className="mt-1 truncate font-semibold text-slate-200">{data.available_kitchens.find(k => k.id === kitchenId)?.sim_sppg_accountant_name ?? 'Belum tersedia · dapat diisi Manual'}</p>
-              </div>
+              <label className="block min-w-0 text-xs font-medium text-slate-300">Nama dari SIM-SPPG
+                <div className="mt-1.5 flex h-11 min-w-0 items-center rounded-lg border border-slate-700 bg-slate-950 px-3">
+                  <span className="truncate text-sm font-semibold text-slate-200">{data.available_kitchens.find(k => k.id === kitchenId)?.sim_sppg_accountant_name ?? 'Belum tersedia · dapat diisi Manual'}</span>
+                </div>
+              </label>
             )}
             <label className="block text-xs font-medium text-slate-300">Password
               <div className="mt-1.5 flex gap-2"><div className="relative min-w-0 flex-1"><input type={showInitialPassword ? 'text' : 'password'} autoComplete="new-password" maxLength={16} value={initialPassword} onChange={(e) => setInitialPassword(e.target.value.replace(/\s/g, '').slice(0, 16))} placeholder="Password (16 karakter)" className="h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 pr-12 text-sm text-white placeholder:text-slate-500 outline-none" /><button type="button" onClick={() => setShowInitialPassword((value) => !value)} aria-label={showInitialPassword ? 'Sembunyikan password' : 'Tampilkan password'} className="absolute inset-y-1 right-1 grid w-10 place-items-center rounded-md border-0 text-slate-300 shadow-none"><EyeIcon visible={showInitialPassword} /></button></div><button type="button" onClick={() => setInitialPassword(generatePassword(includeSymbols))} className="h-11 shrink-0 rounded-lg border border-emerald-700/70 px-3 text-xs font-semibold text-emerald-200">Acak</button></div>
@@ -388,8 +389,8 @@ export default function AdminPanel({ token }: { token: string }) {
           <p className="mt-4 rounded-lg border border-slate-700 bg-slate-950/60 p-3 text-sm text-slate-400">Belum ada akun Akuntan. Buat akun dari dapur aktif di atas.</p>
         ) : (
           <div className="mt-4 space-y-3">
-            <label className="block max-w-sm text-xs font-medium text-slate-300">Pilih dapur
-              <select value={accountKitchenSelection} onChange={event => setAccountKitchenSelection(event.target.value)} aria-label="Pilih dapur untuk melihat akun" className="mp-global-filter-control mt-1.5 w-full">
+            <label className="block max-w-sm text-xs font-medium text-slate-300">Dapur
+              <select value={accountKitchenSelection} onChange={event => setAccountKitchenSelection(event.target.value)} aria-label="Dapur untuk melihat akun" className="mp-global-filter-control mt-1.5 w-full">
                 {accountKitchenOptions.map(kitchen => <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>)}
               </select>
             </label>
@@ -399,7 +400,6 @@ export default function AdminPanel({ token }: { token: string }) {
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <h4 className="font-semibold text-white">{account.resolved_accountant_name || 'Nama Akuntan belum diatur'}</h4>
-                    <p className="mt-0.5 break-all font-mono text-xs text-slate-400">{account.kitchen?.name ?? 'Dapur belum ditetapkan'}</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className={account.is_active ? 'rounded-full border border-emerald-700/60 bg-emerald-950/40 px-2.5 py-1 text-[10px] text-emerald-300' : 'rounded-full border border-rose-700/60 bg-rose-950/40 px-2.5 py-1 text-[10px] text-rose-300'}>{account.is_active ? 'Aktif' : 'Nonaktif'}</span>
@@ -420,12 +420,15 @@ export default function AdminPanel({ token }: { token: string }) {
                       <input type="text" maxLength={80} value={accountantNameEdits[account.user_id] ?? ''} onChange={(e) => setAccountantNameEdits(current => ({ ...current, [account.user_id]: e.target.value.slice(0, 80) }))} placeholder="Masukkan nama Akuntan" className="mt-1.5 h-10 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 text-xs text-white placeholder:text-slate-500" />
                     </label>
                   ) : (
-                    <div className="min-w-0 rounded-lg border border-slate-700/70 bg-slate-900/60 px-3 py-2">
-                      <p className="text-[10px] text-slate-500">Nama dari SIM-SPPG</p>
-                      <p className="mt-1 truncate text-xs font-semibold text-slate-200">{account.sim_sppg_accountant_name || 'Belum tersedia di Data Rekening'}</p>
-                    </div>
+                    <label className="block min-w-0 text-xs font-medium text-slate-300">Nama dari SIM-SPPG
+                      <div className="mt-1.5 flex h-10 min-w-0 items-center rounded-lg border border-slate-700 bg-slate-900 px-3">
+                        <span className="truncate text-xs font-semibold text-slate-200">{account.sim_sppg_accountant_name || 'Belum tersedia di Data Rekening'}</span>
+                      </div>
+                    </label>
                   )}
-                  <button type="button" disabled={Boolean(busy) || ((accountantNameSourceEdits[account.user_id] ?? account.accountant_name_source ?? 'sim_sppg') === 'sim_sppg' && !account.sim_sppg_accountant_name) || ((accountantNameSourceEdits[account.user_id] ?? account.accountant_name_source ?? 'sim_sppg') === account.accountant_name_source && ((accountantNameSourceEdits[account.user_id] ?? account.accountant_name_source) === 'sim_sppg' || (accountantNameEdits[account.user_id] ?? '').trim() === (account.accountant_name ?? ''))) || ((accountantNameSourceEdits[account.user_id] ?? account.accountant_name_source ?? 'sim_sppg') === 'manual' && (accountantNameEdits[account.user_id] ?? '').trim().length < 2)} onClick={() => void updateAccountantName(account)} className="self-end rounded-lg border border-cyan-700/70 px-3 py-2 text-xs font-semibold text-cyan-200 disabled:opacity-40">{busy === account.user_id ? 'Menyimpan...' : 'Simpan Sumber'}</button>
+                  <button type="button" disabled={Boolean(busy) || ((accountantNameSourceEdits[account.user_id] ?? account.accountant_name_source ?? 'sim_sppg') === 'sim_sppg' && !account.sim_sppg_accountant_name) || ((accountantNameSourceEdits[account.user_id] ?? account.accountant_name_source ?? 'sim_sppg') === account.accountant_name_source && ((accountantNameSourceEdits[account.user_id] ?? account.accountant_name_source) === 'sim_sppg' || (accountantNameEdits[account.user_id] ?? '').trim() === (account.accountant_name ?? ''))) || ((accountantNameSourceEdits[account.user_id] ?? account.accountant_name_source ?? 'sim_sppg') === 'manual' && (accountantNameEdits[account.user_id] ?? '').trim().length < 2)} onClick={() => void updateAccountantName(account)} aria-label={busy === account.user_id ? 'Menyimpan sumber nama' : 'Simpan sumber nama'} title={busy === account.user_id ? 'Menyimpan...' : 'Simpan sumber'} className="grid h-10 w-10 shrink-0 place-items-center self-end rounded-lg border border-cyan-700/70 text-cyan-200 transition hover:bg-cyan-950/40 disabled:opacity-40">
+                    {busy === account.user_id ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent" /> : <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 3h12l4 4v14H3V3h2Z" /><path d="M7 3v6h10V3M7 21v-8h10v8" /></svg>}
+                  </button>
                 </div>
                 <div className="mt-3 grid gap-2 sm:grid-cols-[minmax(220px,1fr)_auto_auto]">
                   <div className="flex min-w-0 gap-1.5"><div className="relative min-w-0 flex-1"><input type={showResetPasswords[account.user_id] ? 'text' : 'password'} autoComplete="new-password" maxLength={16} value={resetPasswords[account.user_id] ?? ''} onChange={(e) => setResetPasswords((current) => ({ ...current, [account.user_id]: e.target.value.replace(/\s/g, '').slice(0, 16) }))} placeholder="Password baru" className="h-10 w-full min-w-0 rounded-lg border border-slate-700 bg-slate-900 px-3 pr-12 text-xs text-white placeholder:text-slate-500 outline-none" /><button type="button" onClick={() => setShowResetPasswords((current) => ({ ...current, [account.user_id]: !current[account.user_id] }))} aria-label={showResetPasswords[account.user_id] ? 'Sembunyikan password' : 'Tampilkan password'} className="mp-admin-password-toggle absolute inset-y-1 right-1 z-10 grid w-9 place-items-center rounded-md border-0 text-slate-300 shadow-none"><EyeIcon visible={Boolean(showResetPasswords[account.user_id])} /></button></div><button type="button" onClick={() => setResetPasswords((current) => ({ ...current, [account.user_id]: generatePassword(true) }))} className="rounded-lg border border-emerald-700/70 px-2.5 text-[10px] font-semibold text-emerald-200">Acak</button></div>
