@@ -3949,7 +3949,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
                                         b3Enabled: true,
                                         b3Amount: event.target.value.replace(/\D/g, '')
                                       })}
-                                      placeholder="Nominal B3"
+                                      
                                       aria-label="Nominal RAB B3 Toko Arumikata"
                                       className="mp-nominal-input mp-rab-amount h-10 w-full min-w-0 px-2.5 text-center text-sm font-semibold text-white placeholder:text-slate-500"
                                     />{renderHistoryAdditionalButton('rab_b3:' + rule.account_id, () => updateRabEntry(activeTransaction.id, rule.account_id, { b3Amount: '' }), () => updateRabEntry(activeTransaction.id, rule.account_id, { b3Amount: historyPreviousAmount('rab_b3:' + rule.account_id) }))}</div>
