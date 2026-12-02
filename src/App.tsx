@@ -345,6 +345,10 @@ function formatNumber(value: string) {
   return new Intl.NumberFormat('id-ID').format(numeric)
 }
 
+function limitNominalDigits(value: string) {
+  return value.replace(/\D/g, '').slice(0, 9)
+}
+
 function isCompleteAmount(value: string) {
   return Number(value.replace(/\D/g, '')) > 0
 }
@@ -3885,7 +3889,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
                                   activeTransaction.id,
                                   rule.account_id,
                                   {
-                                    amount: event.target.value.replace(/\D/g, '')
+                                    amount: limitNominalDigits(event.target.value)
                                   }
                                 )
                               }
@@ -3947,7 +3951,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
                                       disabled={!b3HistoryEnabled}
                                       onChange={(event) => updateRabEntry(activeTransaction.id, rule.account_id, {
                                         b3Enabled: true,
-                                        b3Amount: event.target.value.replace(/\D/g, '')
+                                        b3Amount: limitNominalDigits(event.target.value)
                                       })}
                                       
                                       aria-label="Nominal RAB B3 Toko Arumikata"
@@ -4028,7 +4032,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
                                     <input type="text" value={(entry.gasNote ?? '').slice(0, gasNoteMaxLength)} maxLength={gasNoteMaxLength} disabled={!historyEnabled} onChange={(event) => updateSimpleEntry(activeTransaction.id, 'gas', entry.id, { gasNote: event.target.value.slice(0, gasNoteMaxLength) })} placeholder="Catatan" aria-label="Catatan tambahan GAS (mengikuti sisa batas 109 karakter)" className="mp-ops-field mp-payment-detail mp-gas-note h-10 min-w-0 px-2 text-center text-xs text-slate-100" />
                                     <div className={`mp-payment-nominal ${historyChangeActive ? 'mp-revision-nominal' : ''} flex min-w-0 items-center justify-end gap-1.5 ${hasHistoryPreviousAmount('gas:' + entry.id) ? 'mp-has-history-previous' : ''}`}>
                                     {renderHistoryPreviousAmount('gas:' + entry.id)}
-<input type="text" inputMode="numeric" value={formatNumber(entry.amount)} disabled={!historyEnabled} onChange={(event) => updateSimpleEntry(activeTransaction.id, 'gas', entry.id, { amount: event.target.value.replace(/\D/g, '') })}  aria-label="Nominal GAS" className="mp-ops-field mp-nominal-input h-10 w-full min-w-0 px-2 text-center text-sm font-semibold text-white" />{renderHistoryAdditionalButton('gas:' + entry.id, () => updateSimpleEntry(activeTransaction.id, 'gas', entry.id, { amount: '' }), () => updateSimpleEntry(activeTransaction.id, 'gas', entry.id, { amount: historyPreviousAmount('gas:' + entry.id) }))}</div>
+<input type="text" inputMode="numeric" value={formatNumber(entry.amount)} disabled={!historyEnabled} onChange={(event) => updateSimpleEntry(activeTransaction.id, 'gas', entry.id, { amount: limitNominalDigits(event.target.value) })}  aria-label="Nominal GAS" className="mp-ops-field mp-nominal-input h-10 w-full min-w-0 px-2 text-center text-sm font-semibold text-white" />{renderHistoryAdditionalButton('gas:' + entry.id, () => updateSimpleEntry(activeTransaction.id, 'gas', entry.id, { amount: '' }), () => updateSimpleEntry(activeTransaction.id, 'gas', entry.id, { amount: historyPreviousAmount('gas:' + entry.id) }))}</div>
                                   </div>
                                 </div>
                               )
@@ -4204,7 +4208,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
                                     inputMode="numeric"
                                     value={formatNumber(entry.amount)}
                                     disabled={!historyEnabled}
-                                    onChange={(event) => updateSimpleEntry(activeTransaction.id, 'operasional', entry.id, { amount: event.target.value.replace(/\D/g, '') })}
+                                    onChange={(event) => updateSimpleEntry(activeTransaction.id, 'operasional', entry.id, { amount: limitNominalDigits(event.target.value) })}
                                     aria-label="Nominal Ops Harian"
                                     
                                     
@@ -4261,7 +4265,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
                                       updateDailyPaymentEntry(
                                         activeTransaction.id,
                                         entry.id,
-                                        { amount: event.target.value.replace(/\D/g, '') }
+                                        { amount: limitNominalDigits(event.target.value) }
                                       )
                                     }
                                     
@@ -4333,7 +4337,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
                                       updateDailyPaymentEntry(
                                         activeTransaction.id,
                                         entry.id,
-                                        { amount: event.target.value.replace(/\D/g, '') }
+                                        { amount: limitNominalDigits(event.target.value) }
                                       )
                                     }
                                     
@@ -4388,7 +4392,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
                                       inputMode="numeric"
                                       value={formatNumber(entry.amount)}
                                       disabled={!historyEnabled || !mapping}
-                                      onChange={(event) => updateDailyPaymentEntry(activeTransaction.id, entry.id, { amount: event.target.value.replace(/\D/g, '') })}
+                                      onChange={(event) => updateDailyPaymentEntry(activeTransaction.id, entry.id, { amount: limitNominalDigits(event.target.value) })}
                                       
                                       aria-label="Nominal Gaji Security"
                                       className={"mp-nominal-input h-10 w-full min-w-0 px-3 text-center text-sm font-semibold text-slate-100 placeholder:text-slate-500 outline-none transition disabled:opacity-50 " + (hasOutputAmount(outputLabel + ' : ', mapping?.accountNumber ?? '', entry.amount) ? "mp-field--has-output" : "")}
