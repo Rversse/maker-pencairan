@@ -722,7 +722,6 @@ body::before, body::after {
 :root .mp-maker-workspace .mp-form-stack > .mp-card p { color: #a5adb7 !important; }
 :root .mp-maker-controls label { color: #a5adb7 !important; }
 :root .mp-maker-controls .mp-date-control,
-:root .mp-maker-controls .mp-kitchen-select,
 :root .mp-maker-workspace .mp-form-stack input:not([type="checkbox"]):not([type="radio"]),
 :root .mp-maker-workspace .mp-form-stack select,
 :root .mp-maker-workspace .mp-form-stack textarea {
