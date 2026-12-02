@@ -498,7 +498,7 @@ export function DateRangePicker({
                 Boolean(rangeEnd) &&
                 compareDateKeys(dateKey, rangeStart) >= 0 &&
                 compareDateKeys(dateKey, rangeEnd) <= 0
-              const beforePending = (Boolean(pendingStart) && compareDateKeys(dateKey, pendingStart) < 0) || (Boolean(minDate) && compareDateKeys(dateKey, minDate) < 0) || (Boolean(maxDate) && compareDateKeys(dateKey, maxDate) > 0)
+              const beforePending = Boolean(pendingStart && compareDateKeys(dateKey, pendingStart) < 0) || Boolean(minDate && compareDateKeys(dateKey, minDate) < 0) || Boolean(maxDate && compareDateKeys(dateKey, maxDate) > 0)
 
               return (
                 <button
