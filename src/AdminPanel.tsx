@@ -390,7 +390,7 @@ export default function AdminPanel({ token }: { token: string }) {
         ) : (
           <div className="mt-4 space-y-3">
             <label className="block max-w-sm text-xs font-medium text-slate-300">
-              <select value={accountKitchenSelection} onChange={event => setAccountKitchenSelection(event.target.value)} aria-label="Dapur untuk melihat akun" className="mp-global-filter-control mt-1.5 w-full">
+              <select value={accountKitchenSelection} onChange={event => setAccountKitchenSelection(event.target.value)} aria-label="Dapur untuk melihat akun" className="mp-global-filter-control mp-admin-account-kitchen-select mt-1.5 w-full">
                 {accountKitchenOptions.map(kitchen => <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>)}
               </select>
             </label>
