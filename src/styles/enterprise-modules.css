@@ -2000,7 +2000,7 @@ html body #root .mp-app-shell button:hover:not(:disabled)::after {
 
 
 
-/* Final Pencairan controls: editable OPS fields match the Nominal field; focus belongs to the row. */
+/* Final control contract: quiet fields, visible focus ring, and consistent kitchen selectors. */
 /* Every editable control inside OPS Harian rows uses the same quiet, underline-only
    geometry as .mp-nominal-input. This includes GAS quantity/size/note, custom
    account fields, bank, and mapped Catatan fields even when they carry legacy
@@ -2048,46 +2048,6 @@ html body #root .mp-app-shell main .mp-maker-workspace .mp-form-stack .mp-ops-ro
   caret-color: var(--color-text) !important;
 }
 
-/* All editable fields inside Pencairan rows keep the Nominal underline geometry.
-   Focus is drawn only on the parent row. Category type tags remain untouched. */
-html body #root .mp-app-shell main .mp-maker-workspace .mp-form-stack :is(
-  .mp-rab-row,
-  .mp-ops-row,
-  .mp-payment-row
-) :is(
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="date"]):not([type="file"]):not([type="hidden"]),
-  select:not(.mp-tag--custom),
-  textarea
-):not(:disabled):not([readonly]):is(:focus, :focus-visible) {
-  border: 0 !important;
-  border-bottom: 1px solid var(--color-border) !important;
-  border-radius: 0 !important;
-  background-color: transparent !important;
-  color: var(--color-text) !important;
-  -webkit-text-fill-color: var(--color-text) !important;
-  box-shadow: none !important;
-  outline: none !important;
-  text-shadow: none !important;
-  font-weight: inherit !important;
-  caret-color: var(--color-text) !important;
-}
-
-/* Keep the blue focus indicator on the entire active payout row, never as a
-   second box around the focused inner field. Applies only inside Pencairan. */
-html body #root .mp-app-shell main .mp-maker-workspace .mp-form-stack :is(
-  .mp-rab-row,
-  .mp-ops-row,
-  .mp-payment-row
-):has(:is(input, select, textarea):focus:not(:disabled):not([readonly])) {
-  position: relative !important;
-  border: 1px solid #30bced !important;
-  border-radius: 7px !important;
-  background: rgb(48 188 237 / 7%) !important;
-  box-shadow: inset 0 0 0 1px rgb(48 188 237 / 14%) !important;
-  outline: none !important;
-  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease !important;
-}
-
 /* The workspace kitchen selector has a neutral surface and border in every
    pointer/focus state. Date control and Admin filters are not affected. */
 html body #root .mp-app-shell main .mp-maker-controls select#workspace-kitchen.mp-kitchen-select.mp-control-surface,
@@ -2128,3 +2088,121 @@ html body #root .mp-app-shell main .mp-maker-controls select#workspace-kitchen.m
     animation: none !important;
   }
 }
+
+/* 1. GAS size and custom bank selects keep the same underline geometry as
+   Nominal. Native option lists receive the dark theme where the browser allows it. */
+html body #root .mp-app-shell main .mp-maker-workspace .mp-form-stack :is(
+  select.mp-gas-size,
+  .mp-custom-field-wrap.mp-ops-bank > select.mp-custom-field-control
+) {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--color-field-border) !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23938f95' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 5px center !important;
+  background-size: 12px 12px !important;
+  color: var(--color-text) !important;
+  -webkit-text-fill-color: var(--color-text) !important;
+  box-shadow: none !important;
+}
+html body #root .mp-app-shell main .mp-maker-workspace .mp-form-stack :is(
+  select.mp-gas-size,
+  .mp-custom-field-wrap.mp-ops-bank > select.mp-custom-field-control
+) option,
+html body #root .mp-app-shell main .mp-maker-workspace .mp-form-stack :is(
+  select.mp-gas-size,
+  .mp-custom-field-wrap.mp-ops-bank > select.mp-custom-field-control
+) option:checked {
+  background-color: var(--color-surface) !important;
+  color: var(--color-text) !important;
+}
+
+/* 2. Focus uses the same two-pixel outline language as buttons.
+   No focus fill, no row-wide fill, and no layout shift. */
+html body #root .mp-app-shell main .mp-maker-workspace .mp-form-stack :is(
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='hidden']):not([type='date']),
+  select:not(.mp-tag--custom),
+  textarea
+):not(:disabled):not([readonly]):is(:focus, :focus-visible) {
+  outline: 2px solid var(--color-focus-ring) !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+  border-color: var(--color-field-border) !important;
+  color: var(--color-text) !important;
+  -webkit-text-fill-color: var(--color-text) !important;
+  font-weight: inherit !important;
+}
+
+/* OPS Real uses a boxed note field; retain its resting surface while showing
+   the same focus ring and hiding its placeholder as soon as it receives focus. */
+html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-note-control:focus,
+html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-note-control:focus-visible {
+  outline: 2px solid var(--color-focus-ring) !important;
+  outline-offset: 2px !important;
+  border-color: var(--color-border-strong) !important;
+  background-color: var(--color-field) !important;
+  box-shadow: none !important;
+}
+html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-note-control:focus::placeholder,
+html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-note-control:focus-visible::placeholder {
+  opacity: 0 !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+/* 3. Dapur selectors share the same compact, neutral control skin in both
+   Pencairan and Riwayat Transaksi. Keep the surface unchanged on focus. */
+html body #root .mp-app-shell main select.mp-kitchen-select,
+html body #root .mp-app-shell main select.mp-global-filter-control,
+html body #root .mp-app-shell main .mp-enterprise-history select.mp-global-filter-control {
+  box-sizing: border-box !important;
+  min-height: 40px !important;
+  height: 40px !important;
+  border: 1px solid var(--color-border-strong) !important;
+  border-radius: 8px !important;
+  background-color: var(--color-surface) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23c4cbd4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 10px center !important;
+  background-size: 12px 12px !important;
+  color: var(--color-text) !important;
+  -webkit-text-fill-color: var(--color-text) !important;
+  color-scheme: dark;
+  box-shadow: none !important;
+  outline: none !important;
+  padding-right: 30px !important;
+}
+html body #root .mp-app-shell main select.mp-kitchen-select:hover,
+html body #root .mp-app-shell main select.mp-global-filter-control:hover,
+html body #root .mp-app-shell main select.mp-kitchen-select:focus,
+html body #root .mp-app-shell main select.mp-global-filter-control:focus,
+html body #root .mp-app-shell main select.mp-kitchen-select:focus-visible,
+html body #root .mp-app-shell main select.mp-global-filter-control:focus-visible,
+html body #root .mp-app-shell main select.mp-kitchen-select:active,
+html body #root .mp-app-shell main select.mp-global-filter-control:active {
+  border: 1px solid var(--color-border-strong) !important;
+  background-color: var(--color-surface) !important;
+  color: var(--color-text) !important;
+  -webkit-text-fill-color: var(--color-text) !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+html body #root .mp-app-shell main :is(
+  select.mp-kitchen-select,
+  select.mp-global-filter-control
+) option,
+html body #root .mp-app-shell main :is(
+  select.mp-kitchen-select,
+  select.mp-global-filter-control
+) option:checked {
+  background-color: var(--color-surface) !important;
+  color: var(--color-text) !important;
+}
+
+/* All Pencairan nominal controls accept at most nine digits; the formatter
+   may add separators, so the limit is enforced on the digit-only value in TSX. */
+
