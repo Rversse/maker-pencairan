@@ -2119,7 +2119,7 @@ html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-note-control:focu
 
 /* Admin Panel > Daftar Akun: fixed compact width; override the earlier percentage rule. */
 html body #root .mp-app-shell .mp-admin-panel label:has(> select[aria-label="Dapur untuk melihat akun"]) > select[aria-label="Dapur untuk melihat akun"] {
-  width: 100px !important;
+  width: 120px !important;
 }
 
 /* Operational row close: neutral white by default; red glyph only on hover. */
