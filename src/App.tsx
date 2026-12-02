@@ -8,7 +8,7 @@ import {
 } from './services/master-data'
 import { supabase } from './lib/supabase'
 import HistoryPanel from './HistoryPanel'
-import { OpsRealModal } from './OpsReal'
+import { OpsRealModal, OpsRealHistoryItem } from './OpsReal'
 import { DateRangePicker, type DateRangeValue } from './DateRangePicker'
 
 type RabEntry = {
@@ -1547,7 +1547,7 @@ function parseMakerOutputText(raw: string, masterData: MakerMasterData | null): 
   return { groups, errors }
 }
 
-function MakerWorkspace({ fixedKitchen = false, token, role = 'admin' }: { fixedKitchen?: boolean; token: string; role: 'admin' | 'accountant' }) {
+function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'workspace', onNavigate }: { fixedKitchen?: boolean; token: string; role: 'admin' | 'accountant'; page?: 'workspace' | 'ops-real' | 'history'; onNavigate?: (page: 'workspace' | 'ops-real' | 'history') => void }) {
   const saved = useMemo(() => readSavedWorkspace(), [])
   const today = useMemo(() => toIsoDate(new Date()), [])
   const savedTransaction = useMemo(() => {
@@ -3506,6 +3506,63 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin' }: { fixed
     }
   }
 
+  if (page === 'ops-real' && selectedKitchen) {
+    return (
+      <main className="mp-maker-workspace min-h-screen bg-slate-950 p-3 text-white sm:p-5">
+        <div className="mx-auto w-full max-w-4xl space-y-4">
+          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+            <div><p className="text-[10px] font-semibold uppercase tracking-widest text-sky-400">OPERASIONAL</p><h1 className="mt-1 text-xl font-bold text-slate-100">Pencairan Real</h1><p className="mt-1 text-xs text-slate-400">{selectedKitchen.name} · {formatDate(activeDate)}</p></div>
+            <button type="button" onClick={() => onNavigate?.('workspace')} className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-200">Kembali ke Maker</button>
+          </header>
+          <section className="rounded-xl border border-slate-800 bg-slate-900/40 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-sm font-semibold text-slate-100">Input OPS - Pencairan Real</h2><p className="mt-1 text-xs text-slate-400">Catat transaksi real untuk tanggal aktif.</p></div><button type="button" onClick={() => setOpsRealOpen(true)} className="rounded-lg border border-sky-500 bg-sky-500 px-3 py-2 text-xs font-semibold text-slate-950">Tambah Transaksi</button></div>
+          </section>
+          <section className="space-y-3"><h2 className="text-sm font-semibold text-slate-100">Transaksi OPS Real</h2><OpsRealHistoryItem token={token} kitchenId={kitchenId} kitchenName={selectedKitchen.name} transactionDate={activeDate} /></section>
+        </div>
+        {opsRealOpen && <OpsRealModal token={token} kitchenId={kitchenId} kitchenName={selectedKitchen.name} transactionDate={activeDate} onClose={() => setOpsRealOpen(false)} onSaved={() => setOpsRealOpen(false)} />}
+      </main>
+    )
+  }
+  if (page === 'history' && selectedKitchen && activeTransaction) {
+    return (
+      <main className="mp-maker-workspace min-h-screen bg-slate-950 p-3 text-white sm:p-5">
+        <div className="mx-auto w-full max-w-5xl">
+          <div className="mb-3 flex items-center justify-between gap-3"><div><p className="text-[10px] font-semibold uppercase tracking-widest text-sky-400">AUDIT & VALIDASI</p><h1 className="mt-1 text-xl font-bold text-slate-100">Riwayat Transaksi</h1></div><button type="button" onClick={() => onNavigate?.('workspace')} className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-200">Kembali ke Maker</button></div>
+        </div>
+        <HistoryPanel token={token} role={role} kitchenId={kitchenId} kitchenName={selectedKitchen.name} transactionDate={activeDate}
+          onStartChange={(payload) => {
+            const source = payload.transaction as TransactionGroup | undefined
+            if (!source || !Array.isArray(source.rab) || !Array.isArray(source.pencairan_harian)) return
+            const restored = normalizeTransaction({ ...source, id: 1 }, String(payload.transactionDate ?? source.date ?? today))
+            const restoredKitchenId = String(payload.kitchenId ?? kitchenId)
+            setHistoryChangeBase(payload); setHistoryEntryKeys(getHistoryEntryKeys(restored)); setHistoryAdditionalKeys([])
+            setKitchenId(restoredKitchenId); setTransactions([restored]); setActiveTransactionId(1)
+            persistWorkspace({ kitchenId: restoredKitchenId, activeTransactionId: 1, transactions: [restored] })
+            setHistoryMessage('Seluruh snapshot dimuat ke Form Utama. Revisi nominal, aktifkan Tambahan pada baris terkait, atau tambahkan transaksi baru di Form.')
+            onNavigate?.('workspace')
+          }}
+          onLoadSnapshot={(payload) => {
+            const source = payload.transaction as TransactionGroup | undefined
+            if (!source || !Array.isArray(source.rab) || !Array.isArray(source.pencairan_harian)) return
+            const restored = normalizeTransaction({ ...source, id: 1 }, String(payload.transactionDate ?? source.date ?? today))
+            const restoredKitchenId = String(payload.kitchenId ?? kitchenId)
+            setKitchenId(restoredKitchenId); setTransactions([restored]); setActiveTransactionId(1)
+            persistWorkspace({ kitchenId: restoredKitchenId, activeTransactionId: 1, transactions: [restored] })
+            setHistoryMessage('Snapshot Riwayat berhasil dimuat ke Form Utama.')
+            onNavigate?.('workspace')
+          }}
+          onRefreshSnapshot={(payload) => {
+            const source = payload.transaction as TransactionGroup | undefined
+            if (!source || !Array.isArray(source.rab) || !Array.isArray(source.pencairan_harian)) return
+            const refreshed = normalizeTransaction({ ...source, id: 1 }, String(payload.transactionDate ?? source.date ?? today))
+            const refreshedKitchenId = String(payload.kitchenId ?? kitchenId)
+            setKitchenId(refreshedKitchenId); setTransactions([refreshed]); setActiveTransactionId(1)
+            persistWorkspace({ kitchenId: refreshedKitchenId, activeTransactionId: 1, transactions: [refreshed] })
+          }}
+          onClose={() => onNavigate?.('workspace')} />
+      </main>
+    )
+  }
   const activeRabMap: Map<string, RabEntry> = new Map(
     (activeTransaction?.rab ?? []).map(
       (entry) => [entry.accountId, entry] as [string, RabEntry]
