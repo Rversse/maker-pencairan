@@ -32,6 +32,7 @@ type Props = {
   token: string
   role: 'admin' | 'accountant'
   kitchenId: string
+  kitchenName: string
   kitchens?: Array<{ id: string; name: string }>
   showKitchenSelector?: boolean
   onKitchenChange?: (kitchenId: string) => void
@@ -371,20 +372,21 @@ export default function HistoryPanel({ token, role, kitchenId, kitchens = [], sh
         className="mp-enterprise-history mp-history-dialog mx-auto flex min-w-0 w-full !max-w-none !max-h-none flex-col overflow-hidden rounded-xl border border-slate-700/80 bg-[#0b1422]"
       >
         <header className="mp-history-header flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-800/90 px-4 py-3.5 sm:px-5">
-          <div className="min-w-0">
-            <h2 id="mp-history-title" className="text-base font-bold tracking-tight text-slate-50 sm:text-lg">Riwayat Pencairan</h2>
-          </div>
-          <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
-            {!detail && showKitchenSelector && kitchens.length > 0 && onKitchenChange && (
-              <label className="block w-[190px] min-w-0">
+          <div className="min-w-0 flex items-center">
+            {!detail && showKitchenSelector && kitchens.length > 0 && onKitchenChange ? (
+              <label className="block w-[200px] min-w-0">
                 <span className="sr-only">Pilih dapur</span>
                 <select value={kitchenId} onChange={event => onKitchenChange(event.target.value)} aria-label="Pilih dapur riwayat pencairan" className="mp-global-filter-control w-full">
                   {kitchens.map(kitchen => <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>)}
                 </select>
               </label>
+            ) : (
+              <strong className="truncate text-sm font-semibold text-slate-100">{kitchenName}</strong>
             )}
+          </div>
+          <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
             {!detail && (
-              <div className="w-full min-w-0 max-w-[230px]">
+              <div className="w-[200px] min-w-0">
                 <DateRangePicker
                   value={{ startDate: dateFrom, endDate: dateTo }}
                   onChange={(range: DateRangeValue) => {
