@@ -3616,24 +3616,18 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
         <>
           {!fixedKitchen && masterData && !masterLoading && !masterError && (
             <div className="mp-maker-controls mt-3 mb-2 w-full min-w-0">
-              <div className="mp-maker-toolbar flex w-full min-w-0 flex-nowrap items-end gap-2 overflow-x-auto pb-1">
+              <div className="mp-maker-toolbar flex w-full min-w-0 flex-nowrap items-center gap-2 overflow-x-auto pb-1">
                 {!fixedKitchen && (
                   <div className="w-[125.66px] shrink-0">
-                    <label htmlFor="workspace-kitchen" className="mb-1 block text-xs font-medium leading-4 text-slate-300">Dapur</label>
-                    <select id="workspace-kitchen" value={kitchenId} onChange={(event) => handleKitchenChange(event.target.value)} className="mp-kitchen-select mp-control-surface h-9 w-full px-2.5 text-xs font-semibold text-white">
+                    <select id="workspace-kitchen" aria-label="Pilih dapur" value={kitchenId} onChange={(event) => handleKitchenChange(event.target.value)} className="mp-kitchen-select mp-control-surface h-9 w-full px-2.5 text-xs font-semibold text-white">
                       <option value="">Pilih dapur</option>
                       {masterData?.kitchens.map((kitchen) => <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>)}
                     </select>
                   </div>
                 )}
-                {kitchenId && activeTransaction && (
-                  <div className="flex min-w-[360px] flex-1 items-end">
-                    <div className="flex h-[34px] w-full items-stretch gap-1.5">
-                      {role === 'admin' && (
-                        <button type="button" onClick={() => { setImportOpen(true); setImportMessage(''); setImportConfirmOpen(false) }} className="shrink-0 whitespace-nowrap rounded-lg border border-slate-700 bg-slate-900 px-2.5 text-[10px] font-semibold text-slate-200 shadow-sm transition">Import</button>
-                      )}
-
-                    </div>
+                {kitchenId && activeTransaction && role === 'admin' && (
+                  <div className="flex h-9 shrink-0 items-center">
+                    <button type="button" onClick={() => { setImportOpen(true); setImportMessage(''); setImportConfirmOpen(false) }} className="h-9 whitespace-nowrap rounded-lg border border-slate-700 bg-slate-900 px-3 text-[10px] font-semibold text-slate-200 shadow-sm transition">Import</button>
                   </div>
                 )}
               </div>
