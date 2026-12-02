@@ -306,7 +306,7 @@ export default function AuthApp() {
             <p className="mp-command-dashboard-note">Dashboard ini merupakan pintu masuk modul. Ringkasan angka transaksi tidak ditampilkan karena belum tersedia sebagai data dashboard khusus.</p>
           </main>
         )}
-        {(view === 'workspace' || view === 'ops-real' || view === 'history') && <div className="mp-command-workspace">{isAdmin ? <MakerWorkspace token={auth.token} role="admin" page={view} onNavigate={setView} /> : <MakerWorkspace fixedKitchen token={auth.token} role="accountant" page={view} onNavigate={setView} />}</div>}
+        {(view === 'workspace' || view === 'ops-real' || view === 'history') && <div className="mp-command-workspace">{isAdmin ? <MakerWorkspace token={auth.token} role="admin" page={view} onNavigate={(page) => setView(page)} /> : <MakerWorkspace fixedKitchen token={auth.token} role="accountant" page={view} onNavigate={setView} />}</div>}
         {view === 'admin' && isAdmin && <div className="mp-command-admin"><AdminPanel token={auth.token} /></div>}
       </div>
     </div>
