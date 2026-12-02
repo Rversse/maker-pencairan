@@ -2119,10 +2119,10 @@ html body #root .mp-app-shell .mp-admin-panel label:has(> select[aria-label="Dap
   width: 70% !important;
 }
 
-/* Pencairan Operasional Harian: slightly widen the two compact selectors. */
+/* Pencairan Operasional Harian: add a fixed 20px to both selectors. */
 html body #root .mp-app-shell main .mp-ops-row select.mp-gas-size,
 html body #root .mp-app-shell main .mp-ops-row .mp-ops-bank {
-  width: 104% !important;
+  width: calc(100% + 20px) !important;
   max-width: none !important;
 }
 
