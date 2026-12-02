@@ -82,8 +82,8 @@ export function OpsRealModal({ token, kitchenId, kitchenName, transactionDate, o
     }
   }
   return createPortal(
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto bg-black/75 p-3 sm:p-5">
-      <section role="dialog" aria-modal="true" aria-labelledby="mp-ops-real-title" className="max-h-[calc(100dvh-1.5rem)] w-full max-w-sm overflow-y-auto overscroll-contain rounded-2xl border border-slate-700 bg-[#111b2a] p-4 shadow-2xl">
+    <div className="mp-ops-real-overlay fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto bg-black/75 p-3 sm:p-5">
+      <section role="dialog" aria-modal="true" aria-labelledby="mp-ops-real-title" className="mp-ops-real-dialog max-h-[calc(100dvh-1.5rem)] w-full max-w-sm overflow-y-auto overscroll-contain rounded-2xl border border-slate-700 bg-[#111b2a] p-4 shadow-2xl">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 id="mp-ops-real-title" className="text-base font-bold text-slate-100">OPS Real</h2>

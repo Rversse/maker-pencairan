@@ -258,9 +258,9 @@ export default function AdminPanel({ token }: { token: string }) {
         </div>
       )}
 
-      <div className="mp-admin-card rounded-2xl border border-slate-700/70 bg-slate-900/55 p-4 sm:p-5">
+      <div className="mp-admin-card mp-admin-management-card rounded-2xl border border-slate-700/70 bg-slate-900/55 p-4 sm:p-5">
         <div className="mb-4 flex items-center justify-between gap-3"><div><h3 className="font-semibold text-white">Manajemen Akuntan</h3><p className="mt-1 text-xs text-slate-400">Buat akun baru dan kelola kredensial dapur.</p></div><button type="button" onClick={() => void load()} disabled={loading || Boolean(busy)} aria-label="Muat ulang daftar akun" title="Muat ulang" className="grid h-9 w-9 place-items-center rounded-lg border border-slate-600 bg-slate-800/70 text-slate-200">↻</button></div>
-        <div className="mb-5 rounded-xl border border-slate-700/75 bg-slate-950/45 p-3 sm:p-4">
+        <div className="mp-admin-status-card mb-5 rounded-xl border border-slate-700/75 bg-slate-950/45 p-3 sm:p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
               <h4 className="text-sm font-semibold text-white">Status Input Hari Ini</h4>
@@ -320,7 +320,7 @@ export default function AdminPanel({ token }: { token: string }) {
         
       </div>
 
-      <div className="rounded-2xl border border-slate-700/80 bg-slate-900/70 p-4 sm:p-5">
+      <div className="mp-admin-card mp-admin-list-card rounded-2xl border border-slate-700/80 bg-slate-900/70 p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="font-semibold text-white">Daftar Akun</h3>
