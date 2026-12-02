@@ -671,9 +671,10 @@ body::before, body::after {
   color: #f1f3f5 !important;
 }
 :root .mp-command-nav button[data-active="true"] {
-  border-color: rgb(48 188 237 / 24%) !important;
-  background: rgb(48 188 237 / 9%) !important;
+  border-color: rgb(48 188 237 / 68%) !important;
+  background: rgb(48 188 237 / 11%) !important;
   color: #dff6fd !important;
+  box-shadow: inset 0 0 0 1px rgb(48 188 237 / 12%), 0 0 12px rgb(48 188 237 / 13%) !important;
 }
 :root .mp-command-nav-icon,
 :root .mp-command-nav button[data-active="true"] .mp-command-nav-icon {
@@ -1205,8 +1206,28 @@ body::before, body::after {
   color: #a5adb7 !important;
 }
 :root .mp-history-section-tab[data-active="true"] {
-  border-color: rgb(48 188 237 / 75%) !important;
-  background: rgb(48 188 237 / 12%) !important;
+  border-color: rgb(48 188 237 / 82%) !important;
+  background: rgb(48 188 237 / 13%) !important;
   color: #e5f8ff !important;
-  box-shadow: 0 0 0 1px rgb(48 188 237 / 20%), 0 0 15px rgb(48 188 237 / 14%) !important;
+  box-shadow: inset 0 0 0 1px rgb(48 188 237 / 13%), 0 0 0 1px rgb(48 188 237 / 20%), 0 0 14px rgb(48 188 237 / 18%) !important;
+}
+:root .mp-history-section-tab:focus-visible,
+:root .mp-command-nav button:focus-visible,
+:root .mp-enterprise-history .mp-history-secondary-button:focus-visible,
+:root .mp-enterprise-history .mp-history-danger-button:focus-visible {
+  outline: 2px solid #30bced !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 2px rgb(48 188 237 / 16%), 0 0 13px rgb(48 188 237 / 24%) !important;
+}
+:root .mp-enterprise-history .mp-history-secondary-button:hover:not(:disabled) {
+  border-color: rgb(48 188 237 / 70%) !important;
+  background: rgb(48 188 237 / 9%) !important;
+  color: #e5f8ff !important;
+  box-shadow: 0 0 9px rgb(48 188 237 / 12%) !important;
+}
+:root .mp-enterprise-history .mp-history-danger-button:hover:not(:disabled) {
+  border-color: rgb(248 113 113 / 75%) !important;
+  background: rgb(248 113 113 / 9%) !important;
+  color: #fecaca !important;
+  box-shadow: 0 0 9px rgb(248 113 113 / 12%) !important;
 }
