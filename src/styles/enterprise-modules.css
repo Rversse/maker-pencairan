@@ -1244,29 +1244,29 @@ body::before, body::after {
 @keyframes mp-button-border-rotation {
   to { --mp-button-angle: 360deg; }
 }
-:root .mp-command-sidebar button,
-:root .mp-command-topbar button,
-:root .mp-maker-workspace button:not(.mp-date-range-popover button),
-:root .mp-enterprise-history button:not(.mp-date-range-popover button),
-:root .mp-admin-panel button,
-:root .mp-auth-screen button {
+:root .mp-command-sidebar button:not(.mp-admin-password-toggle),
+:root .mp-command-topbar button:not(.mp-admin-password-toggle),
+:root .mp-maker-workspace button:not(.mp-date-range-popover button):not(.mp-admin-password-toggle),
+:root .mp-enterprise-history button:not(.mp-date-range-popover button):not(.mp-admin-password-toggle),
+:root .mp-admin-panel button:not(.mp-admin-password-toggle),
+:root .mp-auth-screen button:not(.mp-auth-eye-button):not(.mp-admin-password-toggle) {
   position: relative;
   isolation: isolate;
   transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease, box-shadow 160ms ease !important;
 }
-:root .mp-command-sidebar button::after,
-:root .mp-command-topbar button::after,
-:root .mp-maker-workspace button:not(.mp-date-range-popover button)::after,
-:root .mp-enterprise-history button:not(.mp-date-range-popover button)::after,
-:root .mp-admin-panel button::after,
-:root .mp-auth-screen button::after {
+:root .mp-command-sidebar button:not(.mp-admin-password-toggle)::after,
+:root .mp-command-topbar button:not(.mp-admin-password-toggle)::after,
+:root .mp-maker-workspace button:not(.mp-date-range-popover button):not(.mp-admin-password-toggle)::after,
+:root .mp-enterprise-history button:not(.mp-date-range-popover button):not(.mp-admin-password-toggle)::after,
+:root .mp-admin-panel button:not(.mp-admin-password-toggle)::after,
+:root .mp-auth-screen button:not(.mp-auth-eye-button):not(.mp-admin-password-toggle)::after {
   content: "";
   position: absolute;
   inset: -1px;
   z-index: 2;
   padding: 1px;
   border-radius: inherit;
-  background: conic-gradient(from var(--mp-button-angle), transparent 0deg 250deg, rgb(48 188 237 / 95%) 292deg, rgb(151 225 249 / 85%) 315deg, transparent 350deg 360deg);
+  background: conic-gradient(from var(--mp-button-angle), transparent 0deg 238deg, rgb(48 188 237 / 0%) 238deg, rgb(48 188 237 / 98%) 276deg, rgb(151 225 249 / 95%) 296deg, rgb(48 188 237 / 0%) 330deg, transparent 360deg);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -1354,4 +1354,32 @@ body::before, body::after {
   border-color: rgb(48 188 237 / 55%) !important;
   background: rgb(48 188 237 / 7%) !important;
   color: #e5f8ff !important;
+}
+
+
+/* Password visibility controls stay anchored inside their input wrappers.
+   The global button animation deliberately excludes these icon-only controls. */
+:root .mp-admin-panel .mp-admin-password-toggle,
+:root .mp-auth-screen .mp-auth-eye-button {
+  position: absolute !important;
+  inset-block: 4px !important;
+  inset-inline-end: 4px !important;
+  z-index: 5 !important;
+  min-width: 34px !important;
+  width: 34px !important;
+  height: auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+:root .mp-admin-panel .mp-admin-password-toggle:hover,
+:root .mp-auth-screen .mp-auth-eye-button:hover {
+  color: #e5f8ff !important;
+  background: rgb(48 188 237 / 9%) !important;
+}
+:root .mp-admin-panel .mp-admin-password-toggle::after,
+:root .mp-auth-screen .mp-auth-eye-button::after {
+  content: none !important;
 }
