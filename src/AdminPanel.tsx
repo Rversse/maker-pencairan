@@ -399,7 +399,7 @@ export default function AdminPanel({ token }: { token: string }) {
               <article key={account.user_id} className="rounded-xl border border-slate-700/80 bg-slate-950/55 p-3 sm:p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <h4 className="font-semibold text-white">{account.resolved_accountant_name || 'Nama Akuntan belum diatur'}</h4>
+                    <h4 className="font-semibold text-white">{account.resolved_accountant_name || 'Akuntan'}</h4>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className={account.is_active ? 'rounded-full border border-emerald-700/60 bg-emerald-950/40 px-2.5 py-1 text-[10px] text-emerald-300' : 'rounded-full border border-rose-700/60 bg-rose-950/40 px-2.5 py-1 text-[10px] text-rose-300'}>{account.is_active ? 'Aktif' : 'Nonaktif'}</span>
