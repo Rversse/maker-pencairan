@@ -100,7 +100,7 @@ export function OpsRealModal({ token, kitchenId, kitchenName, transactionDate, o
             onChange={event => setAmount(digits(event.target.value))}
             onKeyDown={event => { if (event.key === 'Enter') void save() }}
             placeholder="0"
-            className="h-full min-w-0 w-full bg-transparent text-right text-sm font-semibold tabular-nums text-white outline-none placeholder:text-slate-600"
+            className="mp-ops-real-amount-control h-full min-h-0 min-w-0 w-full border-0 bg-transparent p-0 text-right text-sm font-semibold tabular-nums text-white outline-none shadow-none placeholder:text-slate-600"
           />
         </div>
         <label htmlFor="mp-ops-real-note" className="mt-4 mb-1.5 block text-xs font-semibold text-slate-300">
