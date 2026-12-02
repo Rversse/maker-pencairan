@@ -382,7 +382,7 @@ export function DateRangePicker({
         <div
           ref={popoverRef}
           className={[
-            'mp-date-range-popover fixed z-[9999] w-[min(280px,calc(100vw-24px))] overflow-hidden rounded-xl border border-slate-700 bg-slate-900 text-slate-100 shadow-xl',
+            'mp-date-range-popover fixed z-[9999] w-[min(256px,calc(100vw-24px))] overflow-hidden rounded-xl border border-slate-700 bg-slate-900 text-slate-100 shadow-xl',
             density === 'normal' ? '' : density === 'compact' ? 'text-[12px]' : 'text-[11px]'
           ].join(' ')}
           style={{
@@ -395,15 +395,15 @@ export function DateRangePicker({
           aria-label={singleDate ? "Pilih tanggal" : "Pilih rentang tanggal"}
         >
           <div className={[
-            'grid grid-cols-[30px_minmax(0,1fr)_30px] items-center gap-2 border-b border-slate-700 px-2',
+            'grid grid-cols-[26px_minmax(0,1fr)_26px] items-center gap-1.5 border-b border-slate-700 px-2',
             density === 'normal' ? 'py-2' : density === 'compact' ? 'py-1.5' : 'py-1'
           ].join(' ')}>
             <button
               type="button"
               aria-label="Bulan sebelumnya"
               className={[
-                'grid w-7 place-items-center rounded-md border border-slate-600 bg-slate-900 text-slate-300 ',
-                density === 'normal' ? 'h-7' : density === 'compact' ? 'h-6' : 'h-5'
+                'grid w-6 place-items-center rounded-md border border-slate-600 bg-slate-900 text-slate-300 ',
+                density === 'normal' ? 'h-6' : density === 'compact' ? 'h-5' : 'h-5'
               ].join(' ')}
               onClick={() => { setShowMonthYearPicker(false); setViewMonth((current) => addMonths(current, -1)) }}
             >‹</button>
@@ -413,7 +413,7 @@ export function DateRangePicker({
               aria-label="Pilih bulan dan tahun"
               className={[
                 'flex min-w-0 items-center justify-center gap-1 px-2 font-bold text-teal-200 ',
-                density === 'normal' ? 'rounded-md py-1 text-xs' : density === 'compact' ? 'rounded-md py-0.5 text-[11px]' : 'rounded py-0 text-[10px]'
+                density === 'normal' ? 'rounded-md py-0.5 text-[11px]' : density === 'compact' ? 'rounded-md py-0 text-[10px]' : 'rounded py-0 text-[10px]'
               ].join(' ')}
               onClick={() => setShowMonthYearPicker((current) => !current)}
             >
@@ -433,7 +433,7 @@ export function DateRangePicker({
           {showMonthYearPicker && (
             <div className={[
               'grid grid-cols-[1.2fr_.8fr] gap-2 border-b border-slate-700 bg-slate-900/70',
-              density === 'normal' ? 'p-3' : density === 'compact' ? 'p-2' : 'p-1.5'
+              density === 'normal' ? 'p-2' : density === 'compact' ? 'p-1.5' : 'p-1'
             ].join(' ')}>
               <label className="grid min-w-0 gap-1 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
                 Bulan
@@ -442,7 +442,7 @@ export function DateRangePicker({
                   onChange={(event) => setViewMonth(new Date(Date.UTC(selectedYear, Number(event.target.value), 1)))}
                   className={[
                     'min-w-0 rounded-md border border-slate-600 bg-slate-800 px-2 font-medium text-white',
-                    density === 'normal' ? 'h-8 text-xs' : density === 'compact' ? 'h-7 text-[11px]' : 'h-6 text-[10px]'
+                    density === 'normal' ? 'h-7 text-[11px]' : density === 'compact' ? 'h-6 text-[10px]' : 'h-6 text-[10px]'
                   ].join(' ')}
                 >
                   {MONTH_LONG_NAMES.map((name, index) => <option value={index} key={name}>{name}</option>)}
@@ -466,7 +466,7 @@ export function DateRangePicker({
 
           <div className={[
             'grid grid-cols-7',
-            density === 'normal' ? 'gap-1 p-3' : density === 'compact' ? 'gap-0.5 p-2' : 'gap-0.5 p-1.5'
+            density === 'normal' ? 'gap-0.5 p-2' : density === 'compact' ? 'gap-0.5 p-1.5' : 'gap-0.5 p-1'
           ].join(' ')}>
             {WEEK_DAYS.map((day, index) => (
               <span
@@ -482,7 +482,7 @@ export function DateRangePicker({
               if (!dateKey) return (
                 <span
                   key={`empty-${index}`}
-                  className={density === 'normal' ? 'h-8' : density === 'compact' ? 'h-7' : 'h-6'}
+                  className={density === 'normal' ? 'h-7' : density === 'compact' ? 'h-6' : 'h-5'}
                 />
               )
               const isStart = dateKey === (pendingStart || value.startDate)
@@ -516,7 +516,7 @@ export function DateRangePicker({
                   className={[
                     'grid w-full place-items-center rounded-md border font-bold transition',
                     density === 'normal'
-                      ? 'h-8 text-[11px]'
+                      ? 'h-6 text-[10px]'
                       : density === 'compact'
                         ? 'h-7 text-[10px]'
                         : 'h-6 text-[10px]',
