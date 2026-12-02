@@ -1195,7 +1195,8 @@ body::before, body::after {
 }
 @media (max-width: 520px) {
   :root .mp-ops-real-dialog > div:first-child {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 34px;
+    grid-template-columns: minmax(125px, 1fr) minmax(130px, 1fr) 34px;
     gap: 7px;
   }
+  :root .mp-ops-real-dialog { padding: 13px !important; }
 }
