@@ -137,6 +137,7 @@ Deno.serve(async (request: Request) => {
     if (
       action === "ops_real_get" ||
       action === "ops_real_list" ||
+      action === "ops_real_frequent_amounts" ||
       action === "ops_real_create" ||
       action === "ops_real_update" ||
       action === "ops_real_delete"
@@ -157,6 +158,24 @@ Deno.serve(async (request: Request) => {
       }
       if (!(await canAccessKitchen(kitchenId))) {
         return json(request, { error: "Akses dapur ditolak" }, 403);
+      }
+
+      if (action === "ops_real_frequent_amounts") {
+        const requestedMinimum = Number(body?.min_frequency ?? 5);
+        const minFrequency = Number.isInteger(requestedMinimum) ? Math.max(5, requestedMinimum) : 5;
+        const { data, error } = await db.rpc("maker_ops_real_frequent_amounts", {
+          p_kitchen_id: kitchenId,
+          p_min_frequency: minFrequency,
+        });
+        if (error) return json(request, { error: "Rekomendasi nominal OPS Real gagal dimuat" }, 503);
+        return json(request, {
+          ok: true,
+          min_frequency: minFrequency,
+          amounts: (data ?? []).map((row: { amount: number | string; frequency: number | string }) => ({
+            amount: Number(row.amount),
+            frequency: Number(row.frequency),
+          })),
+        });
       }
 
       const selectColumns = "id,source_system,source_record_id,transaction_date,kitchen_id,amount,note,version,created_at,created_by,source_created_by,source_created_role,edited_by,edited_role,edited_source,edited_at";
