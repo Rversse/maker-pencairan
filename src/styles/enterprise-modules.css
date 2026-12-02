@@ -1084,7 +1084,7 @@ body::before, body::after {
 }
 :root .mp-command-page-container .mp-admin-panel,
 :root .mp-command-page-container .mp-maker-content,
-:root .mp-command-page-container > .mp-command-workspace > .mp-maker-workspace > div {
+:root .mp-command-page-container.mp-command-workspace > .mp-maker-workspace > div {
   width: 100%;
   max-width: none !important;
 }
