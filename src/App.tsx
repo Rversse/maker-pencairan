@@ -3561,7 +3561,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
             setKitchenId(refreshedKitchenId); setTransactions([refreshed]); setActiveTransactionId(1)
             persistWorkspace({ kitchenId: refreshedKitchenId, activeTransactionId: 1, transactions: [refreshed] })
           }}
-          onClose={() => onNavigate?.('workspace')} />
+          />
       </main>
     )
   }
