@@ -159,7 +159,7 @@ Deno.serve(async (request: Request) => {
         return json(request, { error: "Akses dapur ditolak" }, 403);
       }
 
-      const selectColumns = "id,source_system,source_record_id,transaction_date,kitchen_id,amount,note,version,created_at,created_by,source_created_by,source_created_role,source_created_name,edited_by,edited_role,edited_name,edited_source,edited_at";
+      const selectColumns = "id,source_system,source_record_id,transaction_date,kitchen_id,amount,note,version,created_at,created_by,source_created_by,source_created_role,edited_by,edited_role,edited_source,edited_at";
       const findSharedRecords = async () => {
         const { data, error } = await db.from("transactions")
           .select(selectColumns)
@@ -172,9 +172,34 @@ Deno.serve(async (request: Request) => {
         return data ?? [];
       };
 
+      const withAuditActorNames = async <T extends { id: string }>(records: T[]) => {
+        if (!records.length) return records.map(record => ({ ...record, source_created_name: null, edited_name: null }));
+        const ids = records.map(record => record.id);
+        const { data: auditRows, error: auditError } = await db.from("ops_real_audit")
+          .select("transaction_id,action,actor_name,occurred_at")
+          .in("transaction_id", ids)
+          .order("occurred_at", { ascending: true });
+        if (auditError) throw new Error("Snapshot nama aktor OPS Real gagal dimuat");
+        const namesByTransaction = new Map<string, { created: string | null; edited: string | null }>();
+        for (const row of auditRows ?? []) {
+          const names = namesByTransaction.get(row.transaction_id) ?? { created: null, edited: null };
+          if (row.action === "INSERT" && !names.created) names.created = row.actor_name;
+          if (row.action === "UPDATE") names.edited = row.actor_name;
+          namesByTransaction.set(row.transaction_id, names);
+        }
+        return records.map(record => {
+          const names = namesByTransaction.get(record.id);
+          return {
+            ...record,
+            source_created_name: names?.created ?? null,
+            edited_name: names?.edited ?? null,
+          };
+        });
+      };
+
       if (action === "ops_real_get") {
         try {
-          const records = await findSharedRecords();
+          const records = await withAuditActorNames(await findSharedRecords());
           return json(request, { ok: true, records, record: records[0] ?? null });
         } catch (error) {
           return json(request, { error: error instanceof Error ? error.message : "Data OPS Real gagal dimuat" }, 503);
@@ -193,7 +218,8 @@ Deno.serve(async (request: Request) => {
             .order("transaction_date", { ascending: false })
             .order("created_at", { ascending: false });
           if (error) throw new Error("Data OPS Real gagal diperiksa");
-          return json(request, { ok: true, records: data ?? [] });
+          const records = await withAuditActorNames(data ?? []);
+          return json(request, { ok: true, records });
         } catch (error) {
           return json(request, { error: error instanceof Error ? error.message : "Data OPS Real gagal dimuat" }, 503);
         }
@@ -234,7 +260,8 @@ Deno.serve(async (request: Request) => {
         }).select(selectColumns).single();
         if (error?.code === "23505") return json(request, { error: "Transaksi OPS - Pencairan Real dengan nominal dan catatan yang sama sudah ada untuk dapur dan tanggal ini." }, 409);
         if (error) return json(request, { error: "OPS - Pencairan Real gagal disimpan" }, 503);
-        return json(request, { ok: true, record: created });
+        const [record] = await withAuditActorNames([created]);
+        return json(request, { ok: true, record });
       }
 
       const transactionId = body?.transaction_id;
@@ -288,7 +315,8 @@ Deno.serve(async (request: Request) => {
       if (updateError?.code === "23505") return json(request, { error: "Transaksi OPS - Pencairan Real dengan nominal dan catatan yang sama sudah ada untuk dapur dan tanggal ini." }, 409);
       if (updateError) return json(request, { error: "OPS - Pencairan Real gagal diperbarui" }, 503);
       if (!updated) return json(request, { error: "Transaksi OPS Real berubah di aplikasi lain. Muat ulang sebelum menyimpan lagi." }, 409);
-      return json(request, { ok: true, record: updated });
+      const [recordWithActorNames] = await withAuditActorNames([updated]);
+      return json(request, { ok: true, record: recordWithActorNames });
     }
 
     if (action === "list") {
