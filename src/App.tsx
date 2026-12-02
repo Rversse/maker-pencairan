@@ -3583,8 +3583,8 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
                     </label>
                   ) : <strong className="truncate text-sm font-semibold text-slate-100">{historySelectedKitchen.name}</strong>}
                 </div>
-                <div className="ml-auto w-[200px] min-w-0">
-                  <DateRangePicker value={historyOpsRealDateRange} onChange={setHistoryOpsRealDateRange} placeholder="Pilih rentang tanggal" active={Boolean(historyOpsRealDateRange.startDate && historyOpsRealDateRange.endDate)} />
+                <div className="ml-auto min-w-0">
+                  <DateRangePicker className="mp-date-width-200" value={historyOpsRealDateRange} onChange={setHistoryOpsRealDateRange} placeholder="Pilih rentang tanggal" active={Boolean(historyOpsRealDateRange.startDate && historyOpsRealDateRange.endDate)} />
                 </div>
               </header>
               <div className="mp-history-body min-w-0 px-4 py-4 sm:px-5">
@@ -3675,7 +3675,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
                     <>
                       <div className="mp-output-header mt-0 flex min-h-10 min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
                         <div className="flex min-w-0 shrink-0 items-center gap-3">
-                          <DateField value={activeDate} onChange={changeActiveDate} ariaLabel="Pilih tanggal transaksi" className="mp-maker-output-date h-8 w-[90px] shrink-0" />
+                          <DateField value={activeDate} onChange={changeActiveDate} ariaLabel="Pilih tanggal transaksi" className="mp-date-width-170 shrink-0" />
                           <h2 className="text-sm font-semibold">Output</h2>
                         </div>
                         <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1">
