@@ -141,12 +141,7 @@
   color: #e7edf4 !important;
   box-shadow: none !important;
 }
-.mp-maker-workspace .mp-form-stack input:focus,
-.mp-maker-workspace .mp-form-stack select:focus,
-.mp-maker-workspace .mp-form-stack textarea:focus {
-  border-color: #5b9985 !important;
-  outline: 2px solid #5b998522;
-}
+/* Removed legacy green inner-field focus; Pencairan now draws focus on the containing row. */
 .mp-maker-workspace .mp-form-stack input::placeholder,
 .mp-maker-workspace .mp-form-stack textarea::placeholder {
   color: #647382 !important;
