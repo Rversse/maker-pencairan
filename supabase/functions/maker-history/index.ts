@@ -208,8 +208,8 @@ Deno.serve(async (request: Request) => {
 
       if (action === "ops_real_create") {
         const amount = String(body?.amount ?? "");
-        if (!/^\d{1,15}$/.test(amount) || Number(amount) <= 0 || !Number.isSafeInteger(Number(amount))) {
-          return json(request, { error: "Nominal OPS Real harus berupa angka positif yang valid" }, 400);
+        if (!/^\d{1,9}$/.test(amount) || Number(amount) <= 0 || Number(amount) > 999999999 || !Number.isSafeInteger(Number(amount))) {
+          return json(request, { error: "Nominal OPS Real harus lebih dari Rp0 dan maksimal Rp999.999.999" }, 400);
         }
         const note = typeof body?.note === "string" ? body.note : "";
         if (!note.trim()) return json(request, { error: "Catatan OPS Real wajib diisi" }, 400);
@@ -276,8 +276,8 @@ Deno.serve(async (request: Request) => {
 
       if (action !== "ops_real_update") return json(request, { error: "Aksi OPS Real tidak dikenal" }, 400);
       const amount = String(body?.amount ?? "");
-      if (!/^\d{1,15}$/.test(amount) || Number(amount) <= 0 || !Number.isSafeInteger(Number(amount))) {
-        return json(request, { error: "Nominal OPS Real harus berupa angka positif yang valid" }, 400);
+      if (!/^\d{1,9}$/.test(amount) || Number(amount) <= 0 || Number(amount) > 999999999 || !Number.isSafeInteger(Number(amount))) {
+        return json(request, { error: "Nominal OPS Real harus lebih dari Rp0 dan maksimal Rp999.999.999" }, 400);
       }
       const note = typeof body?.note === "string" ? body.note : "";
       if (!note.trim()) return json(request, { error: "Catatan OPS Real wajib diisi" }, 400);
