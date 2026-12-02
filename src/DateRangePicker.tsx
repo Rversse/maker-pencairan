@@ -16,8 +16,8 @@ type DateRangePickerProps = {
 const WEEK_DAYS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab']
 const WEEK_DAY_LONG = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']
 const MONTH_NAMES = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+  'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+  'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'
 ]
 const MONTH_LONG_NAMES = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -96,6 +96,39 @@ function formatRangeText(value: DateRangeValue, placeholder: string) {
 
   return startDay + ' ' + startMonth + ' ' + startYear + '-' +
     endDay + ' ' + endMonth + ' ' + endYear
+}
+
+
+function formatSingleDate(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return value
+  const [year, month, day] = value.split('-')
+  return day + '-' + MONTH_NAMES[Number(month) - 1] + '-' + year
+}
+
+type DateFieldProps = {
+  value: string
+  onChange: (value: string) => void
+  ariaLabel: string
+  className?: string
+}
+
+export function DateField({ value, onChange, ariaLabel, className = '' }: DateFieldProps) {
+  return (
+    <div className={['mp-date-field relative flex h-10 min-w-0 items-center gap-2 overflow-hidden rounded-lg border px-3', className].join(' ')}>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4 shrink-0">
+        <rect x="3" y="5" width="18" height="16" rx="2" />
+        <path d="M16 3v4M8 3v4M3 10h18" />
+      </svg>
+      <span className="min-w-0 flex-1 truncate text-xs font-semibold tabular-nums">{formatSingleDate(value)}</span>
+      <input
+        type="date"
+        value={value}
+        aria-label={ariaLabel}
+        onChange={event => onChange(event.target.value)}
+        className="mp-date-field-input absolute inset-0 h-full w-full cursor-pointer opacity-0"
+      />
+    </div>
+  )
 }
 
 export function DateRangePicker({
