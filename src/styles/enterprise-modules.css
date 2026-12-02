@@ -2181,3 +2181,9 @@ html body #root .mp-app-shell .mp-enterprise-history .mp-history-status {
   cursor: default !important;
 }
 
+/* Admin Panel > Daftar Akun: compact kitchen selector width. */
+html body #root .mp-app-shell .mp-admin-panel select.mp-admin-account-kitchen-select {
+  width: 220px !important;
+  max-width: 100% !important;
+}
+
