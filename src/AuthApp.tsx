@@ -230,6 +230,7 @@ export default function AuthApp() {
         if (!active) return
         if (!result.user) throw new Error('Sesi tidak valid.')
         setAuth({ token, user: result.user, mustChange: Boolean(result.must_change_credential) })
+        setView(result.user.role === 'admin' ? 'dashboard' : 'workspace')
       } catch {
         window.sessionStorage.removeItem(SESSION_KEY)
       } finally {
@@ -245,7 +246,7 @@ export default function AuthApp() {
     if (!result.access_token || !result.user) throw new Error('Respons login tidak lengkap.')
     window.sessionStorage.setItem(SESSION_KEY, result.access_token)
     setAuth({ token: result.access_token, user: result.user, mustChange: Boolean(result.must_change_credential) })
-    setView('dashboard')
+    setView(role === 'admin' ? 'dashboard' : 'workspace')
   }, [])
 
   async function changePassword(password: string, confirmPassword: string) {
@@ -274,13 +275,13 @@ export default function AuthApp() {
   return (
     <div className="mp-app-shell mp-command-shell min-h-screen bg-slate-950 text-white">
       <aside className="mp-command-sidebar">
-        <button type="button" className="mp-command-brand" onClick={() => setView('dashboard')} aria-label="Ke Dashboard">
+        <button type="button" className="mp-command-brand" onClick={() => setView(isAdmin ? 'dashboard' : 'workspace')} aria-label={isAdmin ? 'Ke Dashboard' : 'Ke Maker Pencairan'}>
           <span className="mp-command-brand-mark">MP</span>
           <span><strong>MAKER</strong><small>PENCAIRAN</small></span>
         </button>
         <div className="mp-command-nav-label">WORKSPACE</div>
         <nav className="mp-command-nav" aria-label="Navigasi utama">
-          <button type="button" data-active={view === 'dashboard'} onClick={() => setView('dashboard')}><span className="mp-command-nav-icon">01</span><span>Dashboard</span></button>
+          {isAdmin && <button type="button" data-active={view === 'dashboard'} onClick={() => setView('dashboard')}><span className="mp-command-nav-icon">01</span><span>Dashboard</span></button>}
           <button type="button" data-active={view === 'workspace'} onClick={() => setView('workspace')}><span className="mp-command-nav-icon">02</span><span>Pencairan</span></button>
           <button type="button" data-active={view === 'ops-real'} onClick={() => setView('ops-real')}><span className="mp-command-nav-icon">03</span><span>Pencairan Real</span></button>
           <button type="button" data-active={view === 'history'} onClick={() => setView('history')}><span className="mp-command-nav-icon">04</span><span>Riwayat Transaksi</span></button>
@@ -293,7 +294,7 @@ export default function AuthApp() {
           <div className="mp-command-breadcrumb"><span>MAKER-PENCAIRAN</span><span className="mp-command-separator">/</span><strong>{view === 'dashboard' ? 'Dashboard' : view === 'workspace' ? 'Pencairan' : view === 'ops-real' ? 'Pencairan Real' : view === 'history' ? 'Riwayat Transaksi' : 'Admin Panel'}</strong></div>
           <div className="mp-command-user"><span className="mp-command-avatar">{isAdmin ? 'AD' : 'AK'}</span><span className="mp-command-user-copy"><strong>{displayName}</strong><small>{isAdmin ? 'ADMINISTRATOR' : 'AKUNTAN'}</small></span><button type="button" onClick={() => void logout()} className="mp-command-logout">Keluar</button></div>
         </header>
-        {view === 'dashboard' && (
+        {isAdmin && view === 'dashboard' && (
           <main className="mp-command-dashboard">
             <div className="mp-command-page-heading"><div><p className="mp-command-eyebrow">OPERATIONAL OVERVIEW</p><h1>Dashboard</h1><p>Selamat datang, {displayName}. Pilih modul untuk melanjutkan pekerjaan.</p></div><span className="mp-command-date">{new Intl.DateTimeFormat('id-ID', { dateStyle: 'full' }).format(new Date())}</span></div>
             <section className="mp-command-welcome"><div><span className="mp-command-kicker">WORKSPACE</span><h2>Kelola pencairan dalam satu tempat.</h2><p>Akses form pencairan, OPS Real, riwayat transaksi, dan fitur sesuai hak akses akun.</p></div><button type="button" onClick={() => setView('workspace')}>Buka Maker Pencairan <span aria-hidden="true">→</span></button></section>
