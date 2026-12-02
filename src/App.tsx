@@ -3571,7 +3571,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
               }}
             />
           ) : (
-            <section aria-label="Riwayat Ops Real" className="mp-enterprise-history mx-auto flex min-w-0 w-full flex-col overflow-hidden rounded-xl border border-slate-700/80 bg-[#0b1422]">
+            <section aria-label="Riwayat Ops Real" className="mp-enterprise-history mp-history-dialog mx-auto flex min-w-0 w-full !max-w-none !max-h-none flex-col overflow-hidden rounded-xl border border-slate-700/80 bg-[#0b1422]">
               <header className="mp-history-header flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-800/90 px-4 py-3.5 sm:px-5">
                 <div className="min-w-0">
                   {role === 'admin' ? (
