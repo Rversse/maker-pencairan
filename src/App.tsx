@@ -3513,8 +3513,8 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin' }: { fixed
   )
 
   return (
-    <main className="min-h-screen overflow-x-clip bg-slate-950 p-2 text-white sm:p-3 md:p-4">
-      <div className="mx-auto w-full max-w-[1040px]">
+    <main className="mp-maker-workspace min-h-screen overflow-x-clip bg-slate-950 p-2 text-white sm:p-3 md:p-4">
+      <div className="mp-maker-content mx-auto w-full max-w-[1040px]">
         <>
           {masterData && !masterLoading && !masterError && (
             <div className="mt-3 mb-2 w-full min-w-0">
