@@ -84,11 +84,7 @@ export function OpsRealModal({ token, kitchenId, kitchenName, transactionDate, o
   }
   return (
       <section aria-labelledby="mp-ops-real-title" className="mp-ops-real-dialog w-full !max-w-none !shadow-none rounded-xl border border-slate-700 bg-[#111b2a] p-4">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h2 id="mp-ops-real-title" className="text-base font-bold text-slate-100">OPS Real</h2>
-            <p className="mt-1 text-xs text-slate-400">{kitchenName} · {dateLabel(transactionDate)}</p>
-          </div>
+        <div className="flex justify-end">
           <button type="button" onClick={onClose} disabled={busy} aria-label="Tutup" className="grid h-8 w-8 place-items-center rounded-lg border border-slate-700 bg-slate-900 text-base text-slate-300 transition hover:border-slate-500 hover:text-white disabled:opacity-50">×</button>
         </div>
         <label htmlFor="mp-ops-real-amount" className="mt-5 mb-1.5 block text-xs font-semibold text-slate-300">Nominal</label>
@@ -234,7 +230,7 @@ export function OpsRealHistoryItem(props: BaseProps) {
       {records.map((record) => (
         <div key={record.id} className="mp-history-list-item flex w-full min-w-0 flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800/90 bg-slate-900/55 px-3.5 py-3 text-left sm:px-4">
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-slate-100">OPS Real · Rp {money(record.amount)}</p>
+            <p className="text-sm font-semibold text-slate-100">Operasional Real · Rp {money(record.amount)}</p>
             <p className="mt-1 text-[10px] font-semibold text-sky-300">{dateLabel(record.transaction_date)}</p>
             <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-slate-300 [overflow-wrap:anywhere]">
               <span className="font-semibold text-slate-400">Catatan:</span> {record.note?.trim() || '-'}
