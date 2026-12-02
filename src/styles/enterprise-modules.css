@@ -652,9 +652,10 @@ body::before, body::after {
 }
 :root .mp-command-brand { color: #f1f3f5 !important; }
 :root .mp-command-brand-mark {
-  border: 1px solid #3b4651;
-  border-radius: 8px !important;
-  background: #252c34 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
   color: #30bced !important;
 }
 :root .mp-command-brand small { color: #89929e !important; }
@@ -1244,7 +1245,7 @@ body::before, body::after {
 @keyframes mp-button-border-rotation {
   to { --mp-button-angle: 360deg; }
 }
-:root .mp-command-sidebar button:not(.mp-admin-password-toggle),
+:root .mp-command-sidebar button:not(.mp-admin-password-toggle):not(.mp-command-brand-icon-only),
 :root .mp-command-topbar button:not(.mp-admin-password-toggle),
 :root .mp-maker-workspace button:not(.mp-date-range-popover button):not(.mp-admin-password-toggle),
 :root .mp-enterprise-history button:not(.mp-date-range-popover button):not(.mp-admin-password-toggle),
@@ -1254,7 +1255,7 @@ body::before, body::after {
   isolation: isolate;
   transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease, box-shadow 160ms ease !important;
 }
-:root .mp-command-sidebar button:not(.mp-admin-password-toggle)::after,
+:root .mp-command-sidebar button:not(.mp-admin-password-toggle):not(.mp-command-brand-icon-only)::after,
 :root .mp-command-topbar button:not(.mp-admin-password-toggle)::after,
 :root .mp-maker-workspace button:not(.mp-date-range-popover button):not(.mp-admin-password-toggle)::after,
 :root .mp-enterprise-history button:not(.mp-date-range-popover button):not(.mp-admin-password-toggle)::after,
@@ -1273,13 +1274,13 @@ body::before, body::after {
   opacity: 0;
   pointer-events: none;
 }
-:root .mp-command-sidebar button:hover:not(:disabled)::after,
+:root .mp-command-sidebar button:not(.mp-command-brand-icon-only):hover:not(:disabled)::after,
 :root .mp-command-topbar button:hover:not(:disabled)::after,
 :root .mp-maker-workspace button:hover:not(:disabled):not(.mp-date-range-popover button)::after,
 :root .mp-enterprise-history button:hover:not(:disabled):not(.mp-date-range-popover button)::after,
 :root .mp-admin-panel button:hover:not(:disabled)::after,
 :root .mp-auth-screen button:hover:not(:disabled)::after,
-:root .mp-command-sidebar button:focus-visible::after,
+:root .mp-command-sidebar button:not(.mp-command-brand-icon-only):focus-visible::after,
 :root .mp-command-topbar button:focus-visible::after,
 :root .mp-maker-workspace button:focus-visible::after,
 :root .mp-enterprise-history button:focus-visible::after,
@@ -1288,7 +1289,7 @@ body::before, body::after {
   opacity: 1;
   animation: mp-button-border-rotation 2.2s linear infinite;
 }
-:root .mp-command-sidebar button:hover:not(:disabled),
+:root .mp-command-sidebar button:not(.mp-command-brand-icon-only):hover:not(:disabled),
 :root .mp-command-topbar button:hover:not(:disabled),
 :root .mp-maker-workspace button:hover:not(:disabled),
 :root .mp-enterprise-history button:hover:not(:disabled),
@@ -1720,4 +1721,43 @@ body::before, body::after {
     font-size: 9px !important;
     padding-inline: 4px !important;
   }
+}
+
+
+/* Global exclusion: the icon-only brand is not an interactive bordered button. */
+:root .mp-app-shell .mp-command-sidebar > button.mp-command-brand-icon-only,
+:root .mp-app-shell .mp-command-sidebar > button.mp-command-brand-icon-only:hover,
+:root .mp-app-shell .mp-command-sidebar > button.mp-command-brand-icon-only:active,
+:root .mp-app-shell .mp-command-sidebar > button.mp-command-brand-icon-only:focus,
+:root .mp-app-shell .mp-command-sidebar > button.mp-command-brand-icon-only:focus-visible {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  border: 0 !important;
+  outline: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+  transform: none !important;
+}
+:root .mp-app-shell .mp-command-sidebar > button.mp-command-brand-icon-only::before,
+:root .mp-app-shell .mp-command-sidebar > button.mp-command-brand-icon-only::after,
+:root .mp-app-shell .mp-command-sidebar > button.mp-command-brand-icon-only:hover::before,
+:root .mp-app-shell .mp-command-sidebar > button.mp-command-brand-icon-only:hover::after,
+:root .mp-app-shell .mp-command-sidebar > button.mp-command-brand-icon-only:focus-visible::before,
+:root .mp-app-shell .mp-command-sidebar > button.mp-command-brand-icon-only:focus-visible::after {
+  content: none !important;
+  display: none !important;
+  border: 0 !important;
+  outline: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+:root .mp-app-shell .mp-command-sidebar > button.mp-command-brand-icon-only > .mp-command-brand-mark {
+  border: 0 !important;
+  outline: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
 }
