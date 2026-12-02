@@ -281,30 +281,21 @@ export default function AuthApp() {
         </button>
         <div className="mp-command-nav-label">WORKSPACE</div>
         <nav className="mp-command-nav" aria-label="Navigasi utama">
-          {isAdmin && <button type="button" data-active={view === 'dashboard'} onClick={() => setView('dashboard')}><span className="mp-command-nav-icon">01</span><span>Dashboard</span></button>}
-          <button type="button" data-active={view === 'workspace'} onClick={() => setView('workspace')}><span className="mp-command-nav-icon">02</span><span>Pencairan</span></button>
-          <button type="button" data-active={view === 'ops-real'} onClick={() => setView('ops-real')}><span className="mp-command-nav-icon">03</span><span>Pencairan Real</span></button>
-          <button type="button" data-active={view === 'history'} onClick={() => setView('history')}><span className="mp-command-nav-icon">04</span><span>Riwayat Transaksi</span></button>
-          {isAdmin && <><div className="mp-command-nav-label mp-command-nav-label--spaced">ADMINISTRASI</div><button type="button" data-active={view === 'admin'} onClick={() => setView('admin')}><span className="mp-command-nav-icon">05</span><span>Admin Panel</span></button></>}
+          {isAdmin && <button type="button" data-active={view === 'dashboard'} onClick={() => setView('dashboard')}>Dashboard</button>}
+          <button type="button" data-active={view === 'workspace'} onClick={() => setView('workspace')}>Pencairan</button>
+          <button type="button" data-active={view === 'ops-real'} onClick={() => setView('ops-real')}>Pencairan Real</button>
+          <button type="button" data-active={view === 'history'} onClick={() => setView('history')}>Riwayat Transaksi</button>
+          {isAdmin && <><div className="mp-command-nav-label mp-command-nav-label--spaced">ADMINISTRASI</div><button type="button" data-active={view === 'admin'} onClick={() => setView('admin')}>Admin Panel</button></>}
         </nav>
         <div className="mp-command-sidebar-foot"><span className="mp-command-status-dot" /><span>Sistem aktif</span></div>
       </aside>
       <div className="mp-command-main">
         <header className="mp-command-topbar">
-          <div className="mp-command-breadcrumb"><span>MAKER-PENCAIRAN</span><span className="mp-command-separator">/</span><strong>{view === 'dashboard' ? 'Dashboard' : view === 'workspace' ? 'Pencairan' : view === 'ops-real' ? 'Pencairan Real' : view === 'history' ? 'Riwayat Transaksi' : 'Admin Panel'}</strong></div>
           <div className="mp-command-user"><span className="mp-command-avatar">{isAdmin ? 'AD' : 'AK'}</span><span className="mp-command-user-copy"><strong>{displayName}</strong><small>{isAdmin ? 'ADMINISTRATOR' : 'AKUNTAN'}</small></span><button type="button" onClick={() => void logout()} className="mp-command-logout">Keluar</button></div>
         </header>
         {isAdmin && view === 'dashboard' && (
           <main className="mp-command-dashboard">
-            <div className="mp-command-page-heading"><div><p className="mp-command-eyebrow">OPERATIONAL OVERVIEW</p><h1>Dashboard</h1><p>Selamat datang, {displayName}. Pilih modul untuk melanjutkan pekerjaan.</p></div><span className="mp-command-date">{new Intl.DateTimeFormat('id-ID', { dateStyle: 'full' }).format(new Date())}</span></div>
-            <section className="mp-command-welcome"><div><span className="mp-command-kicker">WORKSPACE</span><h2>Kelola pencairan dalam satu tempat.</h2><p>Akses form pencairan, OPS Real, riwayat transaksi, dan fitur sesuai hak akses akun.</p></div><button type="button" onClick={() => setView('workspace')}>Buka Maker Pencairan <span aria-hidden="true">→</span></button></section>
-            <div className="mp-command-section-heading"><h2>Modul kerja</h2><span>AKSES BERDASARKAN ROLE</span></div>
-            <section className="mp-command-module-grid">
-              <button type="button" className="mp-command-module-card" onClick={() => setView('workspace')}><span className="mp-command-module-index">01 / TRANSAKSI</span><strong>Maker Pencairan</strong><p>Input transaksi RAB dan operasional untuk dapur yang tersedia pada akun.</p><span className="mp-command-module-link">Buka modul <b>→</b></span></button>
-              <button type="button" className="mp-command-module-card" onClick={() => setView('ops-real')}><span className="mp-command-module-index">02 / OPERASIONAL</span><strong>Pencairan Real</strong><p>Input dan kelola transaksi OPS - Pencairan Real secara terpisah.</p><span className="mp-command-module-link">Buka halaman <b>→</b></span></button>
-              {isAdmin && <button type="button" className="mp-command-module-card" onClick={() => setView('admin')}><span className="mp-command-module-index">03 / PENGELOLAAN</span><strong>Admin Panel</strong><p>Manajemen akun Akuntan dan pemantauan status input harian.</p><span className="mp-command-module-link">Buka admin panel <b>→</b></span></button>}
-            </section>
-            <p className="mp-command-dashboard-note">Dashboard ini merupakan pintu masuk modul. Ringkasan angka transaksi tidak ditampilkan karena belum tersedia sebagai data dashboard khusus.</p>
+            <div className="mp-command-page-heading"><div><h1>Dashboard</h1></div><span className="mp-command-date">{new Intl.DateTimeFormat('id-ID', { dateStyle: 'full' }).format(new Date())}</span></div>
           </main>
         )}
         {(view === 'workspace' || view === 'ops-real' || view === 'history') && <div className="mp-command-workspace">{isAdmin ? <MakerWorkspace token={auth.token} role="admin" page={view} onNavigate={(page) => setView(page)} /> : <MakerWorkspace fixedKitchen token={auth.token} role="accountant" page={view} onNavigate={setView} />}</div>}
