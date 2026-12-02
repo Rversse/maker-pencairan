@@ -426,8 +426,7 @@ export default function HistoryPanel({ token, role, kitchenId, kitchenName, kitc
                     <rect x="4" y="4.5" width="16" height="16" rx="2" />
                     <path d="M8 3v3M16 3v3M4 9h16M8 13h3M8 16.5h6" />
                   </svg>
-                  <p className="mt-3 text-sm font-semibold text-slate-300">Belum ada pencairan</p>
-                  <p className="mt-1 text-xs text-slate-500">Tidak ada transaksi pada rentang tanggal yang dipilih.</p>
+                  <p className="mt-3 text-sm font-semibold text-slate-300">Data tidak ditemukan</p>
                 </div>
               )}
 
