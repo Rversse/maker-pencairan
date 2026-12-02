@@ -92,7 +92,7 @@ Deno.serve(async (request: Request) => {
 
     if (action === "list") {
       const [profilesResult, assignmentsResult, credentialsResult, kitchensResult, activeKitchensResult, loginLocksResult] = await Promise.all([
-        db.from("maker_profiles").select("user_id,display_name,role,is_active,created_at,updated_at").eq("role", "accountant").order("display_name"),
+        db.from("maker_profiles").select("user_id,display_name,accountant_name,role,is_active,created_at,updated_at").eq("role", "accountant").order("display_name"),
         db.from("maker_assignments").select("id,maker_user_id,kitchen_id,assigned_by,created_at"),
         db.from("maker_credentials").select("maker_user_id,login_identifier,must_change_credential,credential_updated_at"),
         db.from("kitchens").select("id,name,is_active").order("name"),
@@ -156,7 +156,9 @@ Deno.serve(async (request: Request) => {
     if (action === "create_account") {
       const kitchenId = String(body?.kitchen_id ?? "");
       const password = String(body?.password ?? "");
+      const accountantName = String(body?.accountant_name ?? "").trim().replace(/\s+/g, " ");
       if (!/^[0-9a-f-]{36}$/i.test(kitchenId)) return reply(request, { error: "Pilih dapur yang valid" }, 400);
+      if (accountantName.length < 2 || accountantName.length > 80) return reply(request, { error: "Nama Akuntan wajib diisi (2–80 karakter)" }, 400);
       if (! /^(?=.*[A-Za-z])(?=.*\d)[\x21-\x7E]{8,16}$/.test(password)) return reply(request, { error: "Password harus 8–16 karakter tanpa spasi" }, 400);
 
       const { data: kitchen, error: kitchenError } = await db.from("kitchens")
@@ -180,7 +182,7 @@ Deno.serve(async (request: Request) => {
       if (existingCredential) return reply(request, { error: "Email login dapur ini sudah digunakan" }, 409);
 
       const { data: profile, error: profileError } = await db.from("maker_profiles")
-        .insert({ role: "accountant", display_name: displayName, is_active: true })
+        .insert({ role: "accountant", display_name: displayName, accountant_name: accountantName, is_active: true })
         .select("user_id,display_name,role,is_active,created_at").single();
       if (profileError || !profile) return reply(request, { error: "Unable to create account" }, 503);
 
@@ -214,6 +216,23 @@ Deno.serve(async (request: Request) => {
         kitchen: { id: kitchen.id, name: kitchen.name },
         must_change_credential: true,
       });
+    }
+
+    if (action === "update_accountant_name") {
+      const userId = String(body?.user_id ?? "");
+      const accountantName = String(body?.accountant_name ?? "").trim().replace(/\s+/g, " ");
+      if (!/^[0-9a-f-]{36}$/i.test(userId) || accountantName.length < 2 || accountantName.length > 80) {
+        return reply(request, { error: "Nama Akuntan harus 2–80 karakter" }, 400);
+      }
+      const { data: target, error: targetError } = await db.from("maker_profiles")
+        .select("user_id,role").eq("user_id", userId).maybeSingle();
+      if (targetError) return reply(request, { error: "Unable to load account" }, 503);
+      if (!target || target.role !== "accountant") return reply(request, { error: "Accountant tidak ditemukan" }, 404);
+      const { error: updateError } = await db.from("maker_profiles").update({
+        accountant_name: accountantName, updated_at: new Date().toISOString(),
+      }).eq("user_id", userId);
+      if (updateError) return reply(request, { error: "Gagal menyimpan Nama Akuntan" }, 503);
+      return reply(request, { ok: true, user_id: userId, accountant_name: accountantName });
     }
 
     if (action === "set_account_status") {

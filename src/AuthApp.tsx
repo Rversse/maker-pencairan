@@ -270,7 +270,7 @@ export default function AuthApp() {
   if (auth.mustChange) return <ChangePasswordScreen onSave={changePassword} />
 
   const isAdmin = auth.user.role === 'admin'
-  const displayName = isAdmin ? 'Admin' : auth.user.display_name.replace(/^Akuntan\\s+/i, '')
+  const displayName = isAdmin ? 'Admin' : auth.user.display_name
 
   return (
     <div className="mp-app-shell mp-command-shell min-h-screen bg-slate-950 text-white">

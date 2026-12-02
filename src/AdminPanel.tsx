@@ -5,6 +5,7 @@ type Kitchen = { id: string; name: string; is_active: boolean }
 type Accountant = {
   user_id: string
   display_name: string
+  accountant_name: string | null
   is_active: boolean
   email: string | null
   must_change_credential: boolean
@@ -86,6 +87,8 @@ export default function AdminPanel({ token }: { token: string }) {
   const [kitchenId, setKitchenId] = useState('')
   const [accountKitchenSelection, setAccountKitchenSelection] = useState('')
   const [initialPassword, setInitialPassword] = useState('')
+  const [initialAccountantName, setInitialAccountantName] = useState('')
+  const [accountantNameEdits, setAccountantNameEdits] = useState<Record<string, string>>({})
   const [showInitialPassword, setShowInitialPassword] = useState(false)
   const [includeSymbols, setIncludeSymbols] = useState(false)
   const [showResetPasswords, setShowResetPasswords] = useState<Record<string, boolean>>({})
@@ -104,6 +107,7 @@ export default function AdminPanel({ token }: { token: string }) {
     try {
       const result = await adminRequest<AdminList & { ok: boolean }>(token, { action: 'list' })
       setData({ accountants: result.accountants ?? [], available_kitchens: result.available_kitchens ?? [] })
+      setAccountantNameEdits(Object.fromEntries((result.accountants ?? []).map(account => [account.user_id, account.accountant_name ?? ''])))
       setAccountKitchenSelection(current => {
         const accountKitchenIds = (result.accountants ?? []).map(account => account.kitchen?.id ?? 'unassigned')
         return current && accountKitchenIds.includes(current) ? current : accountKitchenIds[0] ?? ''
@@ -153,7 +157,8 @@ export default function AdminPanel({ token }: { token: string }) {
 
   async function createAccount() {
     const kitchen = data.available_kitchens.find((item) => item.id === kitchenId)
-    if (!kitchen || !PASSWORD_PATTERN.test(initialPassword)) return
+    const accountantName = initialAccountantName.trim().replace(/\s+/g, ' ')
+    if (!kitchen || accountantName.length < 2 || accountantName.length > 80 || !PASSWORD_PATTERN.test(initialPassword)) return
     setBusy('create')
     setError('')
     setMessage('')
@@ -161,14 +166,36 @@ export default function AdminPanel({ token }: { token: string }) {
       const result = await adminRequest<{ email: string; kitchen: Kitchen }>(token, {
         action: 'create_account',
         kitchen_id: kitchen.id,
+        accountant_name: accountantName,
         password: initialPassword
       })
       setNotice({ title: 'Akun berhasil dibuat', kitchen: result.kitchen.name, password: initialPassword })
       setInitialPassword('')
+      setInitialAccountantName('')
       setMessage(`Akun Akuntan ${kitchen.name} berhasil dibuat.`)
       await load()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal membuat akun.')
+    } finally {
+      setBusy('')
+    }
+  }
+
+  async function updateAccountantName(account: Accountant) {
+    const accountantName = (accountantNameEdits[account.user_id] ?? '').trim().replace(/\s+/g, ' ')
+    if (accountantName.length < 2 || accountantName.length > 80) {
+      setError('Nama Akuntan harus 2–80 karakter.')
+      return
+    }
+    setBusy(account.user_id)
+    setError('')
+    setMessage('')
+    try {
+      await adminRequest(token, { action: 'update_accountant_name', user_id: account.user_id, accountant_name: accountantName })
+      setMessage(`Nama Akuntan ${account.kitchen?.name ?? ''} berhasil diperbarui.`)
+      await load()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal memperbarui Nama Akuntan.')
     } finally {
       setBusy('')
     }
@@ -304,17 +331,20 @@ export default function AdminPanel({ token }: { token: string }) {
         {loading ? <p className="mt-3 text-sm text-slate-400">Memuat daftar dapur...</p> : data.available_kitchens.length === 0 ? (
           <p className="mt-3 rounded-lg border border-slate-700 bg-slate-950/60 p-3 text-sm text-slate-400">Semua dapur aktif sudah memiliki akun Akuntan.</p>
         ) : (
-          <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-[minmax(180px,0.8fr)_minmax(240px,1.2fr)_auto_auto] md:items-end">
+          <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-[minmax(150px,0.7fr)_minmax(190px,1fr)_minmax(230px,1.2fr)_auto_auto] md:items-end">
             <label className="block text-xs font-medium text-slate-300">Dapur
               <select value={kitchenId} onChange={(e) => setKitchenId(e.target.value)} className="mt-1.5 h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-white">
                 {data.available_kitchens.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}
               </select>
             </label>
+            <label className="block text-xs font-medium text-slate-300">Nama Akuntan
+              <input type="text" maxLength={80} value={initialAccountantName} onChange={(e) => setInitialAccountantName(e.target.value.slice(0, 80))} placeholder="Nama lengkap Akuntan" className="mt-1.5 h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-white placeholder:text-slate-500" />
+            </label>
             <label className="block text-xs font-medium text-slate-300">Password
               <div className="mt-1.5 flex gap-2"><div className="relative min-w-0 flex-1"><input type={showInitialPassword ? 'text' : 'password'} autoComplete="new-password" maxLength={16} value={initialPassword} onChange={(e) => setInitialPassword(e.target.value.replace(/\s/g, '').slice(0, 16))} placeholder="Password (16 karakter)" className="h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 pr-12 text-sm text-white placeholder:text-slate-500 outline-none" /><button type="button" onClick={() => setShowInitialPassword((value) => !value)} aria-label={showInitialPassword ? 'Sembunyikan password' : 'Tampilkan password'} className="absolute inset-y-1 right-1 grid w-10 place-items-center rounded-md border-0 text-slate-300 shadow-none"><EyeIcon visible={showInitialPassword} /></button></div><button type="button" onClick={() => setInitialPassword(generatePassword(includeSymbols))} className="h-11 shrink-0 rounded-lg border border-emerald-700/70 px-3 text-xs font-semibold text-emerald-200">Acak</button></div>
             </label>
             <button type="button" aria-pressed={includeSymbols} onClick={() => setIncludeSymbols((value) => !value)} className={`h-11 rounded-lg border border-slate-600 px-3 text-xs font-semibold text-slate-300 transition ${includeSymbols ? 'bg-emerald-500/15' : 'bg-slate-800/70'}`}><span className="mr-1.5">{includeSymbols ? '✓' : '＋'}</span>Tambah Simbol</button>
-            <button type="button" data-button-kind="primary" disabled={!kitchenId || !PASSWORD_PATTERN.test(initialPassword) || Boolean(busy)} onClick={() => void createAccount()} className="h-11 min-w-24 rounded-lg px-5 text-sm font-semibold disabled:opacity-40">{busy === 'create' ? 'Membuat...' : 'Submit'}</button>
+            <button type="button" data-button-kind="primary" disabled={!kitchenId || initialAccountantName.trim().length < 2 || !PASSWORD_PATTERN.test(initialPassword) || Boolean(busy)} onClick={() => void createAccount()} className="h-11 min-w-24 rounded-lg px-5 text-sm font-semibold disabled:opacity-40">{busy === 'create' ? 'Membuat...' : 'Submit'}</button>
           </div>
         )}
         
@@ -341,7 +371,7 @@ export default function AdminPanel({ token }: { token: string }) {
               <article key={account.user_id} className="rounded-xl border border-slate-700/80 bg-slate-950/55 p-3 sm:p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <h4 className="font-semibold text-white">{account.display_name}</h4>
+                    <h4 className="font-semibold text-white">{account.accountant_name || 'Nama Akuntan belum diisi'}</h4>
                     <p className="mt-0.5 break-all font-mono text-xs text-slate-400">{account.kitchen?.name ?? 'Dapur belum ditetapkan'}</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -350,6 +380,12 @@ export default function AdminPanel({ token }: { token: string }) {
                     {account.login_lock?.locked_at && <span className="rounded-full border border-rose-700/70 bg-rose-950/40 px-2.5 py-1 text-[10px] font-semibold text-rose-200">Login diblokir · 5/5</span>}
                     {!account.login_lock?.locked_at && Boolean(account.login_lock?.failed_attempts) && <span className="rounded-full border border-amber-700/60 bg-amber-950/30 px-2.5 py-1 text-[10px] text-amber-200">Percobaan gagal · {account.login_lock?.failed_attempts}/5</span>}
                   </div>
+                </div>
+                <div className="mt-3 grid gap-2 sm:grid-cols-[minmax(220px,1fr)_auto]">
+                  <label className="block text-xs font-medium text-slate-300">Nama Akuntan
+                    <input type="text" maxLength={80} value={accountantNameEdits[account.user_id] ?? ''} onChange={(e) => setAccountantNameEdits(current => ({ ...current, [account.user_id]: e.target.value.slice(0, 80) }))} placeholder="Masukkan nama Akuntan" className="mt-1.5 h-10 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 text-xs text-white placeholder:text-slate-500" />
+                  </label>
+                  <button type="button" disabled={(accountantNameEdits[account.user_id] ?? '').trim().length < 2 || (accountantNameEdits[account.user_id] ?? '').trim() === (account.accountant_name ?? '') || Boolean(busy)} onClick={() => void updateAccountantName(account)} className="self-end rounded-lg border border-cyan-700/70 px-3 py-2 text-xs font-semibold text-cyan-200 disabled:opacity-40">{busy === account.user_id ? 'Menyimpan...' : 'Simpan Nama'}</button>
                 </div>
                 <div className="mt-3 grid gap-2 sm:grid-cols-[minmax(220px,1fr)_auto_auto]">
                   <div className="flex min-w-0 gap-1.5"><div className="relative min-w-0 flex-1"><input type={showResetPasswords[account.user_id] ? 'text' : 'password'} autoComplete="new-password" maxLength={16} value={resetPasswords[account.user_id] ?? ''} onChange={(e) => setResetPasswords((current) => ({ ...current, [account.user_id]: e.target.value.replace(/\s/g, '').slice(0, 16) }))} placeholder="Password baru" className="h-10 w-full min-w-0 rounded-lg border border-slate-700 bg-slate-900 px-3 pr-12 text-xs text-white placeholder:text-slate-500 outline-none" /><button type="button" onClick={() => setShowResetPasswords((current) => ({ ...current, [account.user_id]: !current[account.user_id] }))} aria-label={showResetPasswords[account.user_id] ? 'Sembunyikan password' : 'Tampilkan password'} className="mp-admin-password-toggle absolute inset-y-1 right-1 z-10 grid w-9 place-items-center rounded-md border-0 text-slate-300 shadow-none"><EyeIcon visible={Boolean(showResetPasswords[account.user_id])} /></button></div><button type="button" onClick={() => setResetPasswords((current) => ({ ...current, [account.user_id]: generatePassword(true) }))} className="rounded-lg border border-emerald-700/70 px-2.5 text-[10px] font-semibold text-emerald-200">Acak</button></div>
