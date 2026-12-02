@@ -2638,39 +2638,6 @@ aside.mp-card .text-lg{
 
 
 
-/* Shared date/kitchen control appearance is centralized at the end of this file. */
-:root main .mp-kitchen-select{
-  border: 1px solid var(--color-accent-border) !important;
-  border-radius: 8px !important;
-  background: var(--color-surface) !important;
-  background-color: var(--color-surface) !important;
-  color: var(--color-text) !important;
-  -webkit-text-fill-color: var(--color-text) !important;
-
-  accent-color: var(--color-accent);
-  box-shadow: none !important;
-}
-
-
-
-
-:root main .mp-kitchen-select option{
-  background: rgb(var(--color-accent-rgb) / 0.14) !important;
-  color: var(--color-text) !important;
-}
-
-
-
-
-:root main .mp-kitchen-select option:checked{
-  background: rgb(var(--color-accent-rgb) / 0.14) !important;
-  color: var(--color-text) !important;
-}
-
-
-
-
-
 /* Output header: title, count and review note share the same vertical center. */
 :root main .mp-output-header{
   min-height: 34px !important;
@@ -4458,7 +4425,7 @@ main .mp-form-stack .mp-salary-flex-row:has(.mp-revision-nominal){
 }
 
 /* Date and Dapur are the same control: one token, one surface, one interaction. */
-:root .mp-app-shell main .mp-date-control.mp-control-surface, :root .mp-app-shell main select.mp-kitchen-select.mp-control-surface{
+:root .mp-app-shell main .mp-date-control.mp-control-surface{
   min-height: 36px !important;
   border: 1px solid var(--color-accent-border) !important;
   border-radius: 8px !important;
