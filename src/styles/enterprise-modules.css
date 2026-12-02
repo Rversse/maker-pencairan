@@ -2068,7 +2068,9 @@ html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-note-control:focu
 /* Kitchen selectors use the same base treatment as the Dapur filter in
    Admin Panel > Daftar Akun. Native browser dropdown; no hover styling. */
 html body #root .mp-app-shell main select.mp-kitchen-select,
-html body #root .mp-app-shell main select.mp-global-filter-control {
+html body #root .mp-app-shell main select.mp-global-filter-control,
+html body #root .mp-app-shell main select.mp-gas-size,
+html body #root .mp-app-shell main .mp-custom-field-wrap.mp-ops-bank > select.mp-custom-field-control {
   box-sizing: border-box !important;
   min-height: 40px !important;
   height: 40px !important;
@@ -2077,6 +2079,7 @@ html body #root .mp-app-shell main select.mp-global-filter-control {
   border-radius: 7px !important;
   appearance: auto !important;
   -webkit-appearance: auto !important;
+  color-scheme: dark !important;
   background: #1a1e24 !important;
   background-image: none !important;
   color: #f1f3f5 !important;
@@ -2084,24 +2087,31 @@ html body #root .mp-app-shell main select.mp-global-filter-control {
   box-shadow: none !important;
 }
 html body #root .mp-app-shell main select.mp-kitchen-select option,
-html body #root .mp-app-shell main select.mp-global-filter-control option {
+html body #root .mp-app-shell main select.mp-global-filter-control option,
+html body #root .mp-app-shell main select.mp-gas-size option,
+html body #root .mp-app-shell main .mp-custom-field-wrap.mp-ops-bank > select.mp-custom-field-control option {
   background: #1a1e24;
   color: #f1f3f5;
 }
 
-/* OPS Real: amount wrapper and note field use the same focus ring as
-   editable fields on the Pencairan page. No fill or row-wide highlight. */
-html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-form-row > div:has(> input.mp-ops-real-amount-control):focus-within,
-html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-note-control:focus,
-html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-note-control:focus-visible {
-  outline: 2px solid var(--color-focus-ring) !important;
+/* OPS Real amount: eliminate the transient default border on focus.
+   Disable the wrapper transition so the blue focus state appears immediately. */
+html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-form-row > div:has(> input.mp-ops-real-amount-control):focus-within {
+  border-color: #30bced !important;
+  outline: 2px solid rgb(48 188 237 / 18%) !important;
   outline-offset: 2px !important;
   box-shadow: none !important;
+  transition: none !important;
 }
 html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-note-control:focus,
 html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-note-control:focus-visible {
   border-color: #3a414b !important;
   background: #1a1e24 !important;
   background-color: #1a1e24 !important;
+}
+
+/* Admin Panel > Daftar Akun: make the Dapur selector 30% narrower. */
+html body #root .mp-app-shell .mp-admin-panel label:has(> select[aria-label="Dapur untuk melihat akun"]) > select[aria-label="Dapur untuk melihat akun"] {
+  width: 70% !important;
 }
 
