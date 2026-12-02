@@ -2425,3 +2425,60 @@ body::before, body::after {
   outline: none !important;
   box-shadow: none !important;
 }
+
+
+/* Root-anchored final hover override: one blue rule for normal actions, red for destructive. */
+/* The root ID deliberately outranks feature-level !important hover selectors.
+   All enabled action buttons are covered, including History Load/Salin/Back and nav actions. */
+html body #root .mp-app-shell button:not(.mp-command-brand-icon-only):not(.mp-history-danger-button):not(.mp-row-remove):not(:disabled):hover {
+  border-color: #1682a8 !important;
+  background: #1682a8 !important;
+  background-color: #1682a8 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  transform: none !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+/* Be explicit for the History secondary action family, whose older rules define a separate hover. */
+html body #root .mp-app-shell .mp-enterprise-history .mp-history-secondary-button:not(:disabled):hover,
+html body #root .mp-app-shell .mp-history-dialog .mp-history-secondary-button:not(:disabled):hover,
+html body #root .mp-app-shell .mp-enterprise-history .mp-history-icon-button:not(:disabled):hover,
+html body #root .mp-app-shell .mp-enterprise-history .mp-history-timeline-copy:not(:disabled):hover,
+html body #root .mp-app-shell .mp-enterprise-history .mp-history-timeline-open:not(:disabled):hover {
+  border-color: #1682a8 !important;
+  background: #1682a8 !important;
+  background-color: #1682a8 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  transform: none !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+/* Destructive actions are intentionally the only red hover family. */
+html body #root .mp-app-shell button:is(.mp-history-danger-button, .mp-row-remove):not(:disabled):hover,
+html body #root .mp-app-shell .mp-enterprise-history button:is(.mp-history-danger-button, .mp-row-remove):not(:disabled):hover,
+html body #root .mp-app-shell .mp-ops-real-dialog button.mp-history-danger-button:not(:disabled):hover {
+  border-color: #fc5130 !important;
+  background: #fc5130 !important;
+  background-color: #fc5130 !important;
+  background-image: none !important;
+  color: #050401 !important;
+  -webkit-text-fill-color: #050401 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  transform: none !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+/* No rotating border or decorative overlay while the pointer is over a button. */
+html body #root .mp-app-shell button:hover:not(:disabled)::after {
+  opacity: 0 !important;
+  animation: none !important;
+}
