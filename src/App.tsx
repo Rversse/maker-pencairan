@@ -3506,6 +3506,9 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
     }
   }
 
+  if (page !== 'workspace' && !selectedKitchen) {
+    return <main className="mp-maker-workspace min-h-screen bg-slate-950 p-6 text-sm text-slate-400">{masterLoading ? 'Memuat data dapur...' : masterError || 'Dapur untuk akun ini belum tersedia.'}</main>
+  }
   if (page === 'ops-real' && selectedKitchen) {
     return (
       <main className="mp-maker-workspace min-h-screen bg-slate-950 p-3 text-white sm:p-5">
@@ -3523,7 +3526,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
       </main>
     )
   }
-  if (page === 'history' && selectedKitchen && activeTransaction) {
+  if (page === 'history' && selectedKitchen) {
     return (
       <main className="mp-maker-workspace min-h-screen bg-slate-950 p-3 text-white sm:p-5">
         <div className="mx-auto w-full max-w-5xl">
