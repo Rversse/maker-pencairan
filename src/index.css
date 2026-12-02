@@ -94,3 +94,146 @@
   .mp-command-module-card { min-height: 160px; }
   .mp-command-admin { padding: 14px 10px 28px; }
 }
+
+
+/* Global design system v2 — visual foundation only. */
+:root {
+  color-scheme: dark;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --ui-bg: #111820;
+  --ui-bg-elevated: #17212b;
+  --ui-surface: #1b2732;
+  --ui-surface-hover: #22313d;
+  --ui-border: #344553;
+  --ui-border-strong: #465b6b;
+  --ui-text: #edf2f6;
+  --ui-text-secondary: #b0bdc8;
+  --ui-text-muted: #8494a2;
+  --ui-accent: #69b99c;
+  --ui-accent-strong: #39866d;
+  --ui-focus: rgb(105 185 156 / 32%);
+  --ui-danger: #e17b7b;
+  --ui-warning: #e5b76c;
+  --ui-radius-sm: 8px;
+  --ui-radius-md: 12px;
+  --ui-radius-lg: 16px;
+  --ui-shadow: 0 16px 44px rgb(0 0 0 / 22%);
+}
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: #111820;
+  color: var(--ui-text);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.55;
+}
+button, input, select, textarea { font: inherit; }
+button, a, input, select, textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease, opacity 180ms ease;
+}
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+a {
+  color: #83cdb2;
+  text-decoration: none;
+  text-underline-offset: 3px;
+  transition: color 160ms ease, text-decoration-color 160ms ease;
+}
+a:hover { color: #b0ead2; text-decoration: underline; }
+::selection { background: rgb(105 185 156 / 28%); color: #fff; }
+:where(h1,h2,h3,h4) { color: var(--ui-text); text-wrap: balance; }
+:where(p,li,label,small) { text-wrap: pretty; }
+:where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  min-height: 42px;
+  border-radius: var(--ui-radius-sm);
+  border-color: var(--ui-border);
+  background-color: #121c25;
+  color: var(--ui-text);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+:where(input,select,textarea)::placeholder { color: #8293a1; opacity: 1; }
+:where(input,select,textarea):focus {
+  border-color: var(--ui-accent) !important;
+  box-shadow: 0 0 0 3px var(--ui-focus) !important;
+}
+:where(button):disabled { cursor: not-allowed; opacity: .58; }
+:where(button:not(:disabled)):active { transform: translateY(1px); }
+:where([role="dialog"]) { animation: ui-dialog-in 220ms cubic-bezier(.2,.75,.25,1) both; }
+:where([role="alert"], [role="status"]) { animation: ui-feedback-in 180ms ease-out both; }
+@keyframes ui-dialog-in {
+  from { opacity: 0; transform: translateY(8px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes ui-feedback-in {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+/* Command shell typography and surfaces */
+.mp-command-shell {
+  --command-bg: #111820;
+  --command-panel: #17212b;
+  --command-line: #344553;
+  --command-muted: #91a0ad;
+  background: var(--command-bg);
+  color: var(--ui-text);
+}
+.mp-command-sidebar, .mp-command-topbar { background: #151e27; border-color: #2d3d49; }
+.mp-command-sidebar { padding: 24px 16px 18px; }
+.mp-command-brand-mark { width: 38px; height: 38px; border-radius: 11px; }
+.mp-command-brand strong { font-size: 13px; letter-spacing: .08em; }
+.mp-command-brand small { font-size: 10px; letter-spacing: .1em; }
+.mp-command-nav-label { font-size: 10px; color: #8797a5; }
+.mp-command-nav { gap: 5px; }
+.mp-command-nav button { min-height: 42px; padding: 10px 12px; border-radius: 9px; font-size: 13px; color: #b7c3cd; }
+.mp-command-nav button:hover { background: #202d38; }
+.mp-command-nav button[data-active="true"] { background: #203a34; border-color: #376456; color: #b4e8d3; }
+.mp-command-nav-icon { width: 22px; font-size: 11px; }
+.mp-command-topbar { min-height: 72px; }
+.mp-command-breadcrumb { font-size: 12px; letter-spacing: .04em; }
+.mp-command-breadcrumb strong { font-size: 13px; }
+.mp-command-user-copy strong { font-size: 12px; }
+.mp-command-user-copy small { font-size: 10px; }
+.mp-command-logout { min-height: 36px; border-radius: 8px; font-size: 12px; }
+.mp-command-dashboard { padding-top: 42px; }
+.mp-command-eyebrow, .mp-command-kicker { font-size: 10px; }
+.mp-command-page-heading h1 { font-size: clamp(28px, 2.3vw, 34px); letter-spacing: -.035em; }
+.mp-command-page-heading p:not(.mp-command-eyebrow) { font-size: 14px; color: #a0adba; }
+.mp-command-welcome { border-radius: 14px; padding: 30px 32px; background: linear-gradient(115deg, #1b342e, #1a2a30 72%, #202b34); }
+.mp-command-welcome h2 { font-size: 22px; }
+.mp-command-welcome p { font-size: 13px; }
+.mp-command-welcome button { min-height: 42px; padding: 10px 16px; border-radius: 9px; font-size: 12px; }
+.mp-command-section-heading h2 { font-size: 15px; }
+.mp-command-section-heading span { font-size: 10px; }
+.mp-command-module-grid { gap: 16px; }
+.mp-command-module-card { min-height: 192px; padding: 21px; border-radius: 13px; background: #19242e; border-color: #344451; }
+.mp-command-module-card:hover { transform: translateY(-3px); border-color: #5b907c; background: #202f38; box-shadow: var(--ui-shadow); }
+.mp-command-module-index { font-size: 10px; }
+.mp-command-module-card strong { margin-top: 19px; font-size: 15px; }
+.mp-command-module-card p { font-size: 12px; color: #a0adba; }
+.mp-command-module-link { font-size: 11px; }
+.mp-command-dashboard-note { font-size: 11px; }
+@media (max-width: 640px) {
+  .mp-command-topbar { min-height: 62px; }
+  .mp-command-nav button { min-height: 38px; font-size: 11px; }
+  .mp-command-brand strong { font-size: 11px; }
+  .mp-command-user-copy strong { font-size: 10px; }
+  .mp-command-user-copy small { font-size: 8px; }
+  .mp-command-dashboard { padding-top: 28px; }
+}
