@@ -2054,42 +2054,6 @@ html body #root .mp-app-shell main .mp-maker-workspace .mp-form-stack :is(
 /* All Pencairan nominal controls accept at most nine digits; the formatter
    may add separators, so the limit is enforced on the digit-only value in TSX. */
 
-/* Native dropdowns: retain the browser's ordinary select control and light option
-   menu. No dark popup, custom arrow, or painted selected-option background. */
-html body #root .mp-app-shell main :is(
-  select.mp-gas-size,
-  .mp-custom-field-wrap.mp-ops-bank > select.mp-custom-field-control,
-  select.mp-kitchen-select,
-  select.mp-global-filter-control
-) {
-  appearance: auto !important;
-  -webkit-appearance: menulist !important;
-  color-scheme: light !important;
-  background-color: #ffffff !important;
-  background-image: none !important;
-  color: #202124 !important;
-  -webkit-text-fill-color: #202124 !important;
-  border: 1px solid #9ca3af !important;
-  border-radius: 4px !important;
-  box-shadow: none !important;
-}
-html body #root .mp-app-shell main :is(
-  select.mp-gas-size,
-  .mp-custom-field-wrap.mp-ops-bank > select.mp-custom-field-control,
-  select.mp-kitchen-select,
-  select.mp-global-filter-control
-) option,
-html body #root .mp-app-shell main :is(
-  select.mp-gas-size,
-  .mp-custom-field-wrap.mp-ops-bank > select.mp-custom-field-control,
-  select.mp-kitchen-select,
-  select.mp-global-filter-control
-) option:checked {
-  background-color: #ffffff !important;
-  color: #202124 !important;
-}
-
-
 /* Keep the requested OPS Real note placeholder behavior without styling its
    focus border or adding a focus ring. */
 html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-note-control:focus::placeholder,
@@ -2100,4 +2064,44 @@ html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-note-control:focu
 
 /* The only enhanced field focus ring belongs to editable fields on the
    Pencairan workspace (.mp-form-stack). OPS Real is a separate page. */
+
+/* Kitchen selectors use the same base treatment as the Dapur filter in
+   Admin Panel > Daftar Akun. Native browser dropdown; no hover styling. */
+html body #root .mp-app-shell main select.mp-kitchen-select,
+html body #root .mp-app-shell main select.mp-global-filter-control {
+  box-sizing: border-box !important;
+  min-height: 40px !important;
+  height: 40px !important;
+  padding: 0 12px !important;
+  border: 1px solid #3a414b !important;
+  border-radius: 7px !important;
+  appearance: auto !important;
+  -webkit-appearance: auto !important;
+  background: #1a1e24 !important;
+  background-image: none !important;
+  color: #f1f3f5 !important;
+  -webkit-text-fill-color: #f1f3f5 !important;
+  box-shadow: none !important;
+}
+html body #root .mp-app-shell main select.mp-kitchen-select option,
+html body #root .mp-app-shell main select.mp-global-filter-control option {
+  background: #1a1e24;
+  color: #f1f3f5;
+}
+
+/* OPS Real: amount wrapper and note field use the same focus ring as
+   editable fields on the Pencairan page. No fill or row-wide highlight. */
+html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-form-row > div:has(> input.mp-ops-real-amount-control):focus-within,
+html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-note-control:focus,
+html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-note-control:focus-visible {
+  outline: 2px solid var(--color-focus-ring) !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+}
+html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-note-control:focus,
+html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-note-control:focus-visible {
+  border-color: #3a414b !important;
+  background: #1a1e24 !important;
+  background-color: #1a1e24 !important;
+}
 
