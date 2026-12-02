@@ -1577,8 +1577,6 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
   )
   const [copyMessage, setCopyMessage] = useState('')
   const [historyMessage, setHistoryMessage] = useState('')
-  const [opsRealOpen, setOpsRealOpen] = useState(false)
-  const [opsRealDateRange, setOpsRealDateRange] = useState<DateRangeValue>({ startDate: today, endDate: today })
   const [opsRealEntryDate, setOpsRealEntryDate] = useState(today)
   const [historyKitchenSelection, setHistoryKitchenSelection] = useState('')
   const [historySection, setHistorySection] = useState<'pencairan' | 'ops-real'>('pencairan')
@@ -3507,22 +3505,16 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
   if (page === 'ops-real' && selectedKitchen) {
     return (
       <main className="mp-maker-workspace min-h-screen bg-slate-950 p-3 text-white sm:p-5">
-        <div className="mx-auto w-full max-w-none space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="w-full max-w-[190px] sm:w-[190px]">
-              <DateRangePicker value={opsRealDateRange} onChange={setOpsRealDateRange} placeholder="Pilih tanggal riwayat" active={Boolean(opsRealDateRange.startDate && opsRealDateRange.endDate)} />
-            </div>
-            {!opsRealOpen && <button type="button" onClick={() => { setOpsRealEntryDate(today); setOpsRealOpen(true) }} className="h-10 rounded-lg border border-sky-500 bg-sky-500 px-4 text-xs font-semibold text-slate-950 transition hover:bg-sky-400">Tambah Transaksi</button>}
-          </div>
-          {opsRealOpen && (
-            <div className="space-y-3">
-              <OpsRealModal token={token} kitchenId={kitchenId} kitchenName={selectedKitchen.name} transactionDate={opsRealEntryDate} onTransactionDateChange={setOpsRealEntryDate} onClose={() => setOpsRealOpen(false)} onSaved={() => { setOpsRealOpen(false); setOpsRealDateRange({ startDate: opsRealEntryDate, endDate: opsRealEntryDate }) }} />
-            </div>
-          )}
-          <section className="space-y-3">
-            <h2 className="text-sm font-semibold text-slate-100">Riwayat Operasional Real</h2>
-            <OpsRealHistoryItem token={token} kitchenId={kitchenId} kitchenName={selectedKitchen.name} transactionDate={today} dateFrom={opsRealDateRange.startDate} dateTo={opsRealDateRange.endDate} />
-          </section>
+        <div className="mx-auto w-full max-w-none">
+          <OpsRealModal
+            token={token}
+            kitchenId={kitchenId}
+            kitchenName={selectedKitchen.name}
+            transactionDate={opsRealEntryDate}
+            onTransactionDateChange={setOpsRealEntryDate}
+            onSaved={() => undefined}
+            showClose={false}
+          />
         </div>
       </main>
     )
@@ -3533,14 +3525,10 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
     }
     return (
       <main className="mp-maker-workspace min-h-screen bg-slate-950 p-3 text-white sm:p-5">
-        <div className="mx-auto w-full max-w-none space-y-4">
-          <header>
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-sky-400">AUDIT & VALIDASI</p>
-            <h1 className="mt-1 text-xl font-bold text-slate-100">Riwayat Transaksi</h1>
-          </header>
-          <div role="tablist" aria-label="Jenis riwayat" className="inline-flex max-w-full flex-wrap gap-1 rounded-lg border border-slate-800 bg-slate-900/60 p-1">
-            <button type="button" role="tab" aria-selected={historySection === 'pencairan'} onClick={() => setHistorySection('pencairan')} className={historySection === 'pencairan' ? 'rounded-md border border-sky-500/50 bg-sky-500/10 px-3 py-2 text-xs font-semibold text-sky-300' : 'rounded-md px-3 py-2 text-xs font-semibold text-slate-400 transition hover:text-slate-200'}>Riwayat Pencairan</button>
-            <button type="button" role="tab" aria-selected={historySection === 'ops-real'} onClick={() => setHistorySection('ops-real')} className={historySection === 'ops-real' ? 'rounded-md border border-sky-500/50 bg-sky-500/10 px-3 py-2 text-xs font-semibold text-sky-300' : 'rounded-md px-3 py-2 text-xs font-semibold text-slate-400 transition hover:text-slate-200'}>Riwayat Ops Real</button>
+        <div className="mx-auto w-full max-w-none space-y-3">
+          <div role="tablist" aria-label="Jenis riwayat" className="mp-history-section-tabs inline-flex max-w-full flex-wrap gap-1 rounded-lg border border-slate-800 bg-slate-900/60 p-1">
+            <button type="button" role="tab" aria-selected={historySection === 'pencairan'} onClick={() => setHistorySection('pencairan')} className="mp-history-section-tab rounded-md border px-3 py-2 text-xs font-semibold transition" data-active={historySection === 'pencairan'}>Riwayat Pencairan</button>
+            <button type="button" role="tab" aria-selected={historySection === 'ops-real'} onClick={() => setHistorySection('ops-real')} className="mp-history-section-tab rounded-md border px-3 py-2 text-xs font-semibold transition" data-active={historySection === 'ops-real'}>Riwayat Ops Real</button>
           </div>
           {historySection === 'pencairan' ? (
             <HistoryPanel
@@ -3548,6 +3536,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
               token={token}
               role={role}
               kitchenId={historyKitchenId}
+              kitchenName={historySelectedKitchen.name}
               kitchens={masterData?.kitchens ?? []}
               showKitchenSelector={role === 'admin'}
               onKitchenChange={setHistoryKitchenSelection}
@@ -3583,32 +3572,33 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
               }}
             />
           ) : (
-            <section className="min-w-0 space-y-3">
-              <header className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-base font-bold text-slate-100">Riwayat Ops Real</h2>
-                <div className="flex min-w-0 flex-wrap items-center gap-2">
-                  {role === 'admin' && (
-                    <label className="block w-[190px] min-w-0">
+            <section aria-label="Riwayat Ops Real" className="mp-enterprise-history mx-auto flex min-w-0 w-full flex-col overflow-hidden rounded-xl border border-slate-700/80 bg-[#0b1422]">
+              <header className="mp-history-header flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-800/90 px-4 py-3.5 sm:px-5">
+                <div className="min-w-0">
+                  {role === 'admin' ? (
+                    <label className="block w-[200px] min-w-0">
                       <span className="sr-only">Pilih dapur</span>
                       <select value={historyKitchenId} onChange={event => setHistoryKitchenSelection(event.target.value)} aria-label="Pilih dapur riwayat Ops Real" className="mp-global-filter-control w-full">
                         {(masterData?.kitchens ?? []).map(kitchen => <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>)}
                       </select>
                     </label>
-                  )}
-                  <div className="w-full min-w-0 max-w-[230px]">
-                    <DateRangePicker value={historyOpsRealDateRange} onChange={setHistoryOpsRealDateRange} placeholder="Pilih rentang tanggal" active={Boolean(historyOpsRealDateRange.startDate && historyOpsRealDateRange.endDate)} />
-                  </div>
+                  ) : <strong className="truncate text-sm font-semibold text-slate-100">{historySelectedKitchen.name}</strong>}
+                </div>
+                <div className="ml-auto w-[200px] min-w-0">
+                  <DateRangePicker value={historyOpsRealDateRange} onChange={setHistoryOpsRealDateRange} placeholder="Pilih rentang tanggal" active={Boolean(historyOpsRealDateRange.startDate && historyOpsRealDateRange.endDate)} />
                 </div>
               </header>
-              <OpsRealHistoryItem
-                key={historyKitchenId}
-                token={token}
-                kitchenId={historyKitchenId}
-                kitchenName={historySelectedKitchen.name}
-                transactionDate={today}
-                dateFrom={historyOpsRealDateRange.startDate}
-                dateTo={historyOpsRealDateRange.endDate}
-              />
+              <div className="mp-history-body min-w-0 px-4 py-4 sm:px-5">
+                <OpsRealHistoryItem
+                  key={historyKitchenId}
+                  token={token}
+                  kitchenId={historyKitchenId}
+                  kitchenName={historySelectedKitchen.name}
+                  transactionDate={today}
+                  dateFrom={historyOpsRealDateRange.startDate}
+                  dateTo={historyOpsRealDateRange.endDate}
+                />
+              </div>
             </section>
           )}
         </div>
@@ -3685,15 +3675,9 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
                   {kitchenId && activeTransaction && (
                     <>
                       <div className="mp-output-header mt-0 flex min-h-10 min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                        <div className="flex min-w-0 shrink-0 items-center gap-2">
-                          <DateField value={activeDate} onChange={changeActiveDate} ariaLabel="Pilih tanggal transaksi" className="h-8 w-[150px] shrink-0" />
+                        <div className="flex min-w-0 shrink-0 items-center gap-3">
+                          <DateField value={activeDate} onChange={changeActiveDate} ariaLabel="Pilih tanggal transaksi" className="mp-maker-output-date h-8 w-[90px] shrink-0" />
                           <h2 className="text-sm font-semibold">Output</h2>
-                          <span
-                            aria-label={outputLineCount + ' baris output'}
-                            className="mp-output-count inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px] font-semibold tabular-nums"
-                          >
-                            {outputLineCount}
-                          </span>
                         </div>
                         <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1">
                           <p role="note" className="max-w-full text-right text-[10px] font-semibold leading-4 text-amber-200 sm:max-w-[420px]">
