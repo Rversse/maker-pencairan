@@ -98,7 +98,7 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
   }
   return (
       <section aria-label="Form OPS Real" className="mp-ops-real-dialog w-full !max-w-none !shadow-none rounded-xl border border-slate-700 bg-[#111b2a] p-4">
-        <div className="mb-4 grid min-w-0 grid-cols-[minmax(140px,170px)_minmax(180px,240px)_36px] items-end gap-3">
+        <div className={`mb-4 grid min-w-0 items-end gap-3 ${showClose ? "grid-cols-[minmax(140px,170px)_minmax(180px,240px)_36px]" : "grid-cols-[minmax(140px,170px)_minmax(180px,240px)]"}`}>
           <DateField
             value={transactionDate}
             onChange={value => onTransactionDateChange?.(value)}
