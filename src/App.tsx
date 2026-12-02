@@ -3759,7 +3759,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
                         return (
                           <div
                             key={rule.account_id}
-                            className={`mp-rab-row grid min-w-0 items-center gap-3 p-2.5 ${!historyEnabled ? "opacity-45" : ""}`}
+                            className={`mp-rab-row grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(112px,150px)] items-center gap-2 p-2.5 ${!historyEnabled ? "opacity-45" : ""}`}
                           >
                             <div className="mp-rab-details min-w-0">
                               <div title={`${index + 1}. ${rule.supplier?.business_name ?? rule.accounts?.name ?? 'Tanpa nama'} - ${rule.accounts?.bank ?? '-'} (${rule.accounts?.account_number ?? '-'})`} className="truncate text-sm font-semibold text-white">

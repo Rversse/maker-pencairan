@@ -86,29 +86,32 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
   }
   return (
       <section aria-label="Form OPS Real" className="mp-ops-real-dialog w-full !max-w-none !shadow-none rounded-xl border border-slate-700 bg-[#111b2a] p-4">
-        <div className="mb-4 flex items-center justify-between gap-3">
+        <div className="mb-4 grid min-w-0 grid-cols-[minmax(170px,220px)_minmax(0,1fr)_36px] items-end gap-3">
           <DateField
             value={transactionDate}
             onChange={value => onTransactionDateChange?.(value)}
             ariaLabel="Tanggal input OPS Real"
             disabled={!onTransactionDateChange || busy}
-            className="w-[220px] max-w-[calc(100%-44px)]"
+            className="w-full min-w-0"
           />
-          <button type="button" onClick={onClose} disabled={busy} aria-label="Tutup" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-slate-700 bg-slate-900 text-base text-slate-300 transition hover:border-slate-500 hover:text-white disabled:opacity-50">×</button>
-        </div>
-        <label htmlFor="mp-ops-real-amount" className="mb-1.5 block text-xs font-semibold text-slate-300">Nominal</label>
-        <div className="flex h-11 items-center gap-3 rounded-lg border border-slate-700 bg-slate-950 px-3 transition focus-within:border-cyan-500">
-          <span className="shrink-0 text-xs font-semibold text-slate-500">Rp</span>
-          <input
-            id="mp-ops-real-amount"
-            autoFocus
-            inputMode="numeric"
-            value={amount ? money(digits(amount)) : ''}
-            onChange={event => setAmount(digits(event.target.value))}
-            onKeyDown={event => { if (event.key === 'Enter') void save() }}
-            placeholder="0"
-            className="mp-ops-real-amount-control h-full min-h-0 min-w-0 w-full border-0 bg-transparent p-0 text-right text-sm font-semibold tabular-nums text-white outline-none shadow-none placeholder:text-slate-600"
-          />
+          <div className="min-w-0">
+            <label htmlFor="mp-ops-real-amount" className="mb-1.5 block text-xs font-semibold text-slate-300">Nominal</label>
+            <div className="flex h-10 min-w-0 items-center gap-3 rounded-lg border border-slate-700 bg-slate-950 px-3 transition focus-within:border-cyan-500">
+              <span className="shrink-0 text-xs font-semibold text-slate-500">Rp</span>
+              <input
+                id="mp-ops-real-amount"
+                autoFocus
+                inputMode="numeric"
+                value={amount ? money(digits(amount)) : ''}
+                onChange={event => setAmount(digits(event.target.value))}
+                onKeyDown={event => { if (event.key === 'Enter') void save() }}
+                placeholder="0"
+                aria-label="Nominal OPS Real"
+                className="mp-ops-real-amount-control h-full min-h-0 min-w-0 w-full border-0 bg-transparent p-0 text-right text-sm font-semibold tabular-nums text-white outline-none shadow-none placeholder:text-slate-600"
+              />
+            </div>
+          </div>
+          <button type="button" onClick={onClose} disabled={busy} aria-label="Tutup" className="mb-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-700 bg-slate-900 text-base text-slate-300 transition hover:border-slate-500 hover:text-white disabled:opacity-50">×</button>
         </div>
         <label htmlFor="mp-ops-real-note" className="mt-4 mb-1.5 block text-xs font-semibold text-slate-300">
           Catatan <span className="text-rose-400">*</span>
