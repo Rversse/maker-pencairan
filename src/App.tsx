@@ -3499,7 +3499,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
       <main className="mp-maker-workspace min-h-screen bg-slate-950 p-3 text-white sm:p-5">
         <div className="mx-auto w-full max-w-none space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="w-full max-w-[300px] sm:w-[280px]">
+            <div className="w-full max-w-[190px] sm:w-[190px]">
               <DateRangePicker value={opsRealDateRange} onChange={setOpsRealDateRange} placeholder="Pilih tanggal riwayat" active={Boolean(opsRealDateRange.startDate && opsRealDateRange.endDate)} />
             </div>
             {!opsRealOpen && <button type="button" onClick={() => { setOpsRealEntryDate(today); setOpsRealOpen(true) }} className="h-10 rounded-lg border border-sky-500 bg-sky-500 px-4 text-xs font-semibold text-slate-950 transition hover:bg-sky-400">Tambah Transaksi</button>}
@@ -3626,7 +3626,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
                 <section className="mp-card flex h-full min-w-0 flex-col rounded-xl p-2.5">
                   {kitchenId && activeTransaction && (
                     <>
-                      <div className="mp-output-header mt-0 flex min-h-8 min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-slate-800/90 pt-1.5">
+                      <div className="mp-output-header mt-0 flex min-h-10 min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
                         <div className="flex min-w-0 shrink-0 items-center gap-2">
                           <DateField value={activeDate} onChange={changeActiveDate} ariaLabel="Pilih tanggal transaksi" className="h-8 w-[150px] shrink-0" />
                           <h2 className="text-sm font-semibold">Output</h2>
