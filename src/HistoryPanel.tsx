@@ -17,6 +17,8 @@ type HistoryEvent = {
   id: string
   event_type: string
   summary: string | null
+  actor_user_id?: string | null
+  actor_name?: string | null
   snapshot: { version?: number; payload?: Record<string, unknown>; delta?: Record<string, unknown> }
   created_at: string
 }
@@ -597,6 +599,7 @@ export default function HistoryPanel({ token, role, kitchenId, kitchenName, kitc
                               {tags.map(tag => (
                                 <span key={tag} className={`mp-history-event-tag ${tag === 'Pencairan Awal' ? 'is-normal' : tag === 'Revisi' ? 'is-revision' : 'is-addition'}`}>{tag}</span>
                               ))}
+                              <span className="text-[10px] font-medium text-slate-400">{event.actor_name || 'Nama belum direkam'}</span>
                               <span className="text-[10px] tabular-nums text-slate-500">{dateTime(event.created_at)}</span>
                             </div>
                           </div>

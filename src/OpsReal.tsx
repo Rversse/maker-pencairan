@@ -158,7 +158,9 @@ type OpsRealRecord = {
   note: string | null
   version: number
   source_created_role: string | null
+  source_created_name: string | null
   edited_role: string | null
+  edited_name: string | null
 }
 
 export function OpsRealHistoryItem(props: BaseProps) {
@@ -272,8 +274,8 @@ export function OpsRealHistoryItem(props: BaseProps) {
             <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{record.note?.trim() || '-'}</p>
           </div>
           <div className="mt-2 space-y-0.5 text-[10px] text-slate-500">
-            <p>Dibuat: {record.source_created_role ?? 'Tidak tercatat'}</p>
-            <p>Diubah: {record.edited_role ?? '-'}</p>
+            <p>Dibuat: {record.source_created_name || (record.source_created_role ? record.source_created_role : 'Nama belum direkam')}</p>
+            <p>Diubah: {record.edited_name || (record.edited_role ? record.edited_role : 'Nama belum direkam')}</p>
           </div>
         </div>
       ))}
