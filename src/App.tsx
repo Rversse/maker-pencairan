@@ -1578,6 +1578,8 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
   const [copyMessage, setCopyMessage] = useState('')
   const [historyMessage, setHistoryMessage] = useState('')
   const [opsRealOpen, setOpsRealOpen] = useState(false)
+  const [opsRealDateRange, setOpsRealDateRange] = useState<DateRangeValue>({ startDate: today, endDate: today })
+  const [opsRealEntryDate, setOpsRealEntryDate] = useState(today)
   const [historySaveOpen, setHistorySaveOpen] = useState(false)
   const historySavePreviousFocusRef = useRef<HTMLElement | null>(null)
   useEffect(() => {
@@ -3514,16 +3516,22 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
         <div className="mx-auto w-full max-w-none space-y-4">
           <header className="flex flex-wrap items-end justify-between gap-3 border-b border-slate-800 pb-4">
             <div><p className="text-[10px] font-semibold uppercase tracking-widest text-sky-400">OPERASIONAL</p><h1 className="mt-1 text-xl font-bold text-slate-100">Pencairan Real</h1><p className="mt-1 text-xs text-slate-400">{selectedKitchen.name}</p></div>
-            <label className="mp-date-control mp-control-surface relative flex h-10 w-[170px] items-center px-3">
-              <span className="text-xs font-semibold tabular-nums text-slate-100">{formatDate(activeDate)}</span>
-              <input type="date" value={activeDate} onChange={event => changeActiveDate(event.target.value)} aria-label="Pilih tanggal OPS Real" className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
-            </label>
+            <div className="w-full max-w-[300px] sm:w-[280px]">
+              <DateRangePicker value={opsRealDateRange} onChange={setOpsRealDateRange} placeholder="Pilih rentang tanggal" active={Boolean(opsRealDateRange.startDate && opsRealDateRange.endDate)} />
+            </div>
           </header>
           <section className="rounded-xl border border-slate-800 bg-slate-900/40 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-sm font-semibold text-slate-100">Input OPS - Pencairan Real</h2><p className="mt-1 text-xs text-slate-400">Catat transaksi real untuk tanggal aktif.</p></div>{!opsRealOpen && <button type="button" onClick={() => setOpsRealOpen(true)} className="rounded-lg border border-sky-500 bg-sky-500 px-3 py-2 text-xs font-semibold text-slate-950">Tambah Transaksi</button>}</div>
+            <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-sm font-semibold text-slate-100">Input OPS - Pencairan Real</h2><p className="mt-1 text-xs text-slate-400">Catat transaksi real sesuai tanggal input.</p></div>{!opsRealOpen && <button type="button" onClick={() => { setOpsRealEntryDate(today); setOpsRealOpen(true) }} className="rounded-lg border border-sky-500 bg-sky-500 px-3 py-2 text-xs font-semibold text-slate-950">Tambah Transaksi</button>}</div>
           </section>
-          {opsRealOpen && <OpsRealModal token={token} kitchenId={kitchenId} kitchenName={selectedKitchen.name} transactionDate={activeDate} onClose={() => setOpsRealOpen(false)} onSaved={() => setOpsRealOpen(false)} />}
-          <section className="space-y-3"><h2 className="text-sm font-semibold text-slate-100">Transaksi OPS Real</h2><OpsRealHistoryItem token={token} kitchenId={kitchenId} kitchenName={selectedKitchen.name} transactionDate={activeDate} /></section>
+          {opsRealOpen && (
+            <div className="space-y-3">
+              <label className="flex max-w-[220px] flex-col gap-1.5 text-xs font-semibold text-slate-300">Tanggal Input
+                <input type="date" value={opsRealEntryDate} onChange={event => setOpsRealEntryDate(event.target.value)} className="mp-control-surface h-10 rounded-lg border border-slate-700 bg-slate-900 px-3 text-sm text-slate-100" />
+              </label>
+              <OpsRealModal token={token} kitchenId={kitchenId} kitchenName={selectedKitchen.name} transactionDate={opsRealEntryDate} onClose={() => setOpsRealOpen(false)} onSaved={() => { setOpsRealOpen(false); setOpsRealDateRange({ startDate: opsRealEntryDate, endDate: opsRealEntryDate }) }} />
+            </div>
+          )}
+          <section className="space-y-3"><h2 className="text-sm font-semibold text-slate-100">Transaksi OPS Real</h2><OpsRealHistoryItem token={token} kitchenId={kitchenId} kitchenName={selectedKitchen.name} transactionDate={today} dateFrom={opsRealDateRange.startDate} dateTo={opsRealDateRange.endDate} /></section>
         </div>
       </main>
     )
