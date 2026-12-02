@@ -346,3 +346,128 @@
   .mp-enterprise-history .mp-history-header { padding: 12px !important; }
   .mp-enterprise-history .mp-history-body { padding: 12px !important; }
 }
+
+
+/* Admin Panel — operational command center */
+.mp-admin-panel {
+  max-width: 1180px !important;
+  padding: 22px clamp(14px, 2.2vw, 30px) 42px;
+  color: #e7edf4 !important;
+  background: transparent !important;
+  gap: 16px !important;
+}
+.mp-admin-panel > [role="alert"],
+.mp-admin-panel > [role="status"]:not(.mp-admin-toast) {
+  border-radius: 7px !important;
+  padding: 11px 14px !important;
+  font-size: 12px !important;
+}
+.mp-admin-panel .mp-admin-card {
+  border: 1px solid #2b3945 !important;
+  border-radius: 9px !important;
+  background: #111a22 !important;
+  box-shadow: none !important;
+  color: #e7edf4 !important;
+}
+.mp-admin-panel .mp-admin-card h3 {
+  color: #edf3f7 !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: -.015em;
+}
+.mp-admin-panel .mp-admin-card h4 {
+  color: #dce6ed !important;
+}
+.mp-admin-panel .mp-admin-card p {
+  color: #8494a2;
+}
+.mp-admin-panel .mp-admin-status-card {
+  border: 1px solid #293945 !important;
+  border-radius: 7px !important;
+  background: #0c141b !important;
+}
+.mp-admin-panel .mp-admin-status-card table {
+  border-color: #2b3945 !important;
+}
+.mp-admin-panel .mp-admin-status-card thead {
+  background: #17232d !important;
+}
+.mp-admin-panel .mp-admin-status-card tbody tr:hover {
+  background: #17242c;
+}
+.mp-admin-panel .mp-admin-list-card {
+  background: #101820 !important;
+}
+.mp-admin-panel .mp-admin-list-card article {
+  border: 1px solid #2b3a46 !important;
+  border-radius: 7px !important;
+  background: #0c141b !important;
+  box-shadow: none !important;
+}
+.mp-admin-panel .mp-admin-list-card article:hover {
+  border-color: #405b5b !important;
+}
+.mp-admin-panel input:not([type="checkbox"]),
+.mp-admin-panel select,
+.mp-admin-panel textarea {
+  min-height: 39px;
+  border: 1px solid #344451 !important;
+  border-radius: 6px !important;
+  background: #0a1117 !important;
+  color: #e7edf4 !important;
+  box-shadow: none !important;
+}
+.mp-admin-panel input:focus,
+.mp-admin-panel select:focus,
+.mp-admin-panel textarea:focus {
+  border-color: #5b9985 !important;
+  outline: 2px solid #5b998522;
+}
+.mp-admin-panel input::placeholder {
+  color: #647382 !important;
+}
+.mp-admin-panel button {
+  min-height: 34px;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  font-weight: 600;
+}
+.mp-admin-panel button[data-button-kind="primary"] {
+  border: 1px solid #367d67 !important;
+  background: #24624f !important;
+  color: #f0faf5 !important;
+}
+.mp-admin-panel button[data-button-kind="primary"]:hover:not(:disabled) {
+  background: #2d765e !important;
+}
+.mp-admin-panel .mp-admin-credential-notice {
+  border: 1px solid #356e61 !important;
+  border-radius: 9px !important;
+  background: #10251f !important;
+  color: #e7edf4 !important;
+}
+.mp-admin-panel .mp-admin-credential-notice p {
+  color: #9eaea9 !important;
+}
+.mp-admin-panel .mp-admin-toast {
+  border: 1px solid #356e61 !important;
+  border-radius: 7px !important;
+  background: #111a22 !important;
+  color: #d9eee5 !important;
+  box-shadow: 0 16px 42px rgb(0 0 0 / 35%) !important;
+}
+@media (max-width: 900px) {
+  .mp-admin-panel { max-width: 100% !important; }
+}
+@media (max-width: 640px) {
+  .mp-admin-panel { padding: 14px 10px 30px; }
+  .mp-admin-panel .mp-admin-card { padding: 13px !important; }
+  .mp-admin-panel .mp-admin-status-card { padding: 11px !important; }
+  .mp-admin-panel .mp-admin-list-card article { padding: 12px !important; }
+  .mp-admin-panel .mp-admin-list-card article > div:last-child {
+    grid-template-columns: minmax(0, 1fr) auto !important;
+  }
+  .mp-admin-panel .mp-admin-list-card article > div:last-child > div:first-child {
+    grid-column: 1 / -1;
+  }
+}
