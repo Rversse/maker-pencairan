@@ -200,7 +200,8 @@ async function historyRequest<T>(token: string, body: Record<string, unknown>): 
   return data as T
 }
 export default function HistoryPanel({ token, role, kitchenId, kitchenName, transactionDate, onLoadSnapshot, onRefreshSnapshot, onStartChange }: Props) {
-  const [selectedDate, setSelectedDate] = useState(transactionDate)
+  const [dateFrom, setDateFrom] = useState(transactionDate)
+  const [dateTo, setDateTo] = useState(transactionDate)
   const [rows, setRows] = useState<HistoryRow[]>([])
   const [detail, setDetail] = useState<HistoryDetail | null>(null)
   const [busy, setBusy] = useState(false)
@@ -224,12 +225,12 @@ export default function HistoryPanel({ token, role, kitchenId, kitchenName, tran
     setBusy(true); setError('')
     try {
       const result = await historyRequest<{ histories: HistoryRow[] }>(token, {
-        action: 'list', kitchen_id: kitchenId, date_from: selectedDate, date_to: selectedDate
+        action: 'list', kitchen_id: kitchenId, date_from: dateFrom, date_to: dateTo
       })
       setRows(result.histories)
     } catch (err) { setError(err instanceof Error ? err.message : 'Riwayat gagal dimuat.') }
     finally { setBusy(false) }
-  }, [token, kitchenId, selectedDate])
+  }, [token, kitchenId, dateFrom, dateTo])
   useEffect(() => {
     const timer = window.setTimeout(() => { void load() }, 0)
     return () => window.clearTimeout(timer)
@@ -364,7 +365,7 @@ export default function HistoryPanel({ token, role, kitchenId, kitchenName, tran
   return (
       <section
         aria-labelledby="mp-history-title"
-        className="mp-enterprise-history mp-history-dialog flex min-w-0 w-full !max-w-5xl !max-h-none flex-col overflow-hidden rounded-xl border border-slate-700/80 bg-[#0b1422]"
+        className="mp-enterprise-history mp-history-dialog mx-auto flex min-w-0 w-full !max-w-none !max-h-none flex-col overflow-hidden rounded-xl border border-slate-700/80 bg-[#0b1422]"
       >
         <header className="mp-history-header flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-800/90 px-4 py-3.5 sm:px-5">
           <div className="min-w-0">
@@ -373,21 +374,19 @@ export default function HistoryPanel({ token, role, kitchenId, kitchenName, tran
           </div>
           <div className="ml-auto flex shrink-0 items-center gap-2">
             {!detail && (
-              <label className="mp-history-date relative flex h-9 min-w-[168px] items-center gap-2 overflow-hidden rounded-lg border border-slate-700/80 bg-slate-900/70 px-2.5">
-                <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-teal-300" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <rect x="3.5" y="5" width="17" height="15" rx="2.2" />
-                  <path d="M7.5 3.5v3M16.5 3.5v3M3.5 9.5h17" />
-                </svg>
-                <span aria-hidden="true" className="min-w-[126px] text-xs font-semibold tabular-nums text-slate-100">{formatDate(selectedDate)}</span>
-                <input
-                  type="date"
-                  aria-label="Pilih tanggal riwayat"
-                  value={selectedDate}
-                  onClick={event => event.currentTarget.showPicker?.()}
-                  onChange={event => setSelectedDate(event.target.value)}
-                  className="absolute inset-0 h-full w-full opacity-0 [color-scheme:dark]"
-                />
-              </label>
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="mp-history-date relative flex h-9 w-[155px] items-center gap-2 overflow-hidden rounded-lg border border-slate-700/80 bg-slate-900/70 px-2.5">
+                  <span className="text-[10px] text-slate-500">DARI</span>
+                  <span className="text-xs font-semibold tabular-nums text-slate-100">{formatDate(dateFrom)}</span>
+                  <input type="date" aria-label="Tanggal awal riwayat" value={dateFrom} max={dateTo} onChange={event => setDateFrom(event.target.value)} className="absolute inset-0 h-full w-full opacity-0 [color-scheme:dark]" />
+                </label>
+                <span className="text-xs text-slate-500">s.d.</span>
+                <label className="mp-history-date relative flex h-9 w-[155px] items-center gap-2 overflow-hidden rounded-lg border border-slate-700/80 bg-slate-900/70 px-2.5">
+                  <span className="text-[10px] text-slate-500">SAMPAI</span>
+                  <span className="text-xs font-semibold tabular-nums text-slate-100">{formatDate(dateTo)}</span>
+                  <input type="date" aria-label="Tanggal akhir riwayat" value={dateTo} min={dateFrom} onChange={event => setDateTo(event.target.value)} className="absolute inset-0 h-full w-full cursor-pointer opacity-0 [color-scheme:dark]" />
+                </label>
+              </div>
             )}
           </div>
         </header>
@@ -417,7 +416,7 @@ export default function HistoryPanel({ token, role, kitchenId, kitchenName, tran
                     <path d="M8 3v3M16 3v3M4 9h16M8 13h3M8 16.5h6" />
                   </svg>
                   <p className="mt-3 text-sm font-semibold text-slate-300">Belum ada pencairan</p>
-                  <p className="mt-1 text-xs text-slate-500">Tidak ada transaksi untuk tanggal ini.</p>
+                  <p className="mt-1 text-xs text-slate-500">Tidak ada transaksi pada rentang tanggal yang dipilih.</p>
                 </div>
               )}
 
