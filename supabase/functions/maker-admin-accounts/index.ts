@@ -246,7 +246,7 @@ Deno.serve(async (request: Request) => {
         return reply(request, { error: "Nama Akuntan harus 2–80 karakter untuk mode Manual" }, 400);
       }
       const { data: target, error: targetError } = await db.from("maker_profiles")
-        .select("user_id,role").eq("user_id", userId).maybeSingle();
+        .select("user_id,role,accountant_name").eq("user_id", userId).maybeSingle();
       if (targetError) return reply(request, { error: "Unable to load account" }, 503);
       if (!target || target.role !== "accountant") return reply(request, { error: "Accountant tidak ditemukan" }, 404);
       const { error: updateError } = await db.from("maker_profiles").update({
