@@ -4159,7 +4159,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
                                   {custom && !isMappedSalary && !isArutala ? (
                                     <div className="mp-custom-field-wrap mp-ops-bank">
                                       <select value={entry.bank ?? ''} disabled={!historyEnabled} onChange={(event) => updateSimpleEntry(activeTransaction.id, 'operasional', entry.id, { bank: event.target.value })} aria-label="Bank Ops Harian" className="mp-custom-field-control mp-ops-field mp-payment-detail h-10 min-w-0 appearance-none px-2 text-center text-xs text-slate-100 outline-none transition">
-                                        <option value="">Nama bank</option>
+                                        <option value="">Bank</option>
                                         {OPERATIONAL_BANKS.map((bankOption) => <option key={bankOption} value={bankOption}>{bankOption}</option>)}
                                       </select>
                                       <span className={`mp-custom-field-dot ${customFieldStatus.bank}`} role="img" aria-label={customFieldStatus.bank === 'is-complete' ? 'Nama bank terisi' : 'Nama bank belum diisi'} title={customFieldStatus.bank === 'is-complete' ? 'Nama bank terisi' : 'Nama bank belum diisi'} />
