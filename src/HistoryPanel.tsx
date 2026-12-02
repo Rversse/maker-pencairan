@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { DateRangePicker, type DateRangeValue } from './DateRangePicker'
 import { supabase } from './lib/supabase'
 
 type HistoryRow = {
@@ -374,18 +375,16 @@ export default function HistoryPanel({ token, role, kitchenId, kitchenName, tran
           </div>
           <div className="ml-auto flex shrink-0 items-center gap-2">
             {!detail && (
-              <div className="flex flex-wrap items-center gap-2">
-                <label className="mp-history-date relative flex h-9 w-[155px] items-center gap-2 overflow-hidden rounded-lg border border-slate-700/80 bg-slate-900/70 px-2.5">
-                  <span className="text-[10px] text-slate-500">DARI</span>
-                  <span className="text-xs font-semibold tabular-nums text-slate-100">{formatDate(dateFrom)}</span>
-                  <input type="date" aria-label="Tanggal awal riwayat" value={dateFrom} max={dateTo} onChange={event => setDateFrom(event.target.value)} className="absolute inset-0 h-full w-full opacity-0 [color-scheme:dark]" />
-                </label>
-                <span className="text-xs text-slate-500">s.d.</span>
-                <label className="mp-history-date relative flex h-9 w-[155px] items-center gap-2 overflow-hidden rounded-lg border border-slate-700/80 bg-slate-900/70 px-2.5">
-                  <span className="text-[10px] text-slate-500">SAMPAI</span>
-                  <span className="text-xs font-semibold tabular-nums text-slate-100">{formatDate(dateTo)}</span>
-                  <input type="date" aria-label="Tanggal akhir riwayat" value={dateTo} min={dateFrom} onChange={event => setDateTo(event.target.value)} className="absolute inset-0 h-full w-full cursor-pointer opacity-0 [color-scheme:dark]" />
-                </label>
+              <div className="w-full min-w-0 max-w-[280px]">
+                <DateRangePicker
+                  value={{ startDate: dateFrom, endDate: dateTo }}
+                  onChange={(range: DateRangeValue) => {
+                    setDateFrom(range.startDate)
+                    setDateTo(range.endDate)
+                  }}
+                  placeholder="Pilih rentang tanggal"
+                  active={Boolean(dateFrom && dateTo)}
+                />
               </div>
             )}
           </div>

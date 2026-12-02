@@ -1107,3 +1107,29 @@ body::before, body::after {
     padding-inline: 10px;
   }
 }
+
+/* OPS Real amount: the outer control owns the border and surface.
+   Neutralize the generic modal input skin to prevent a nested/double frame. */
+:root .mp-ops-real-dialog input.mp-ops-real-amount-control {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  color: #f1f3f5 !important;
+  -webkit-text-fill-color: #f1f3f5 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+:root .mp-ops-real-dialog input.mp-ops-real-amount-control:focus {
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
