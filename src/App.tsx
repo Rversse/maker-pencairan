@@ -2753,7 +2753,6 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
     outputTransaction,
     (entry) => isHistoryRowEnabled('operasional', entry.id)
   )
-  const outputLineCount = outputDetailLines.length
   const hasOutputAmount = (prefix: string, accountNumber: string, amount: string) => {
     const normalizedAccount = (accountNumber ?? '').trim()
     const formattedAmount = formatNumber(amount ?? '')
