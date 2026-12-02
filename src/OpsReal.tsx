@@ -104,7 +104,7 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
             onChange={value => onTransactionDateChange?.(value)}
             ariaLabel="Tanggal input OPS Real"
             disabled={!onTransactionDateChange || busy}
-            className="w-full min-w-0"
+            className="mp-date-width-170"
           />
           <div className="min-w-0">
             <label htmlFor="mp-ops-real-amount" className="mb-1.5 block text-xs font-semibold text-slate-300">Nominal</label>

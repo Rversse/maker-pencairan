@@ -386,8 +386,9 @@ export default function HistoryPanel({ token, role, kitchenId, kitchenName, kitc
           </div>
           <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
             {!detail && (
-              <div className="w-[200px] min-w-0">
+              <div className="min-w-0">
                 <DateRangePicker
+                  className="mp-date-width-200"
                   value={{ startDate: dateFrom, endDate: dateTo }}
                   onChange={(range: DateRangeValue) => {
                     setDateFrom(range.startDate)
