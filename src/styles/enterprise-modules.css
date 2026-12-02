@@ -644,9 +644,9 @@ body::before, body::after {
   color: #f1f3f5 !important;
 }
 :root .mp-command-sidebar {
-  width: 232px;
-  min-width: 232px;
-  padding: 20px 13px 15px;
+  width: 188px;
+  min-width: 188px;
+  padding: 16px 10px 14px;
   background: #1c1f25 !important;
   border-right: 1px solid #343b45 !important;
 }
@@ -966,7 +966,7 @@ body::before, body::after {
 :root button:not(:disabled) { transition: background-color 130ms ease, border-color 130ms ease, color 130ms ease !important; }
 :root .mp-app-shell :is(input, select, textarea) { color-scheme: dark; }
 @media (max-width: 900px) {
-  :root .mp-command-sidebar { width: 205px; min-width: 205px; }
+  :root .mp-command-sidebar { width: 180px; min-width: 180px; }
 }
 @media (max-width: 640px) {
   :root .mp-command-shell { display: block; }
@@ -1488,4 +1488,236 @@ body::before, body::after {
 :root .mp-ops-real-dialog button[data-button-kind="primary"] {
   width: 90px !important;
   min-width: 90px !important;
+}
+
+
+/* Sidebar identity and compact navigation. Keep the brand icon completely frameless. */
+:root .mp-command-sidebar .mp-command-brand.mp-command-brand-icon-only,
+:root .mp-command-sidebar .mp-command-brand.mp-command-brand-icon-only:hover,
+:root .mp-command-sidebar .mp-command-brand.mp-command-brand-icon-only:focus,
+:root .mp-command-sidebar .mp-command-brand.mp-command-brand-icon-only:focus-visible {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+:root .mp-command-sidebar .mp-command-brand.mp-command-brand-icon-only::after,
+:root .mp-command-sidebar .mp-command-brand.mp-command-brand-icon-only:hover::after,
+:root .mp-command-sidebar .mp-command-brand.mp-command-brand-icon-only:focus-visible::after {
+  content: none !important;
+  display: none !important;
+}
+:root .mp-command-sidebar .mp-command-brand-icon-only .mp-command-brand-mark {
+  width: 40px !important;
+  height: 40px !important;
+  border: 0 !important;
+  outline: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+:root .mp-command-sidebar .mp-command-brand-icon-only .mp-command-brand-mark::before,
+:root .mp-command-sidebar .mp-command-brand-icon-only .mp-command-brand-mark::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* The output remains available for copying; remove only its heading and status marker. */
+:root .mp-maker-workspace .mp-output-header h2,
+:root .mp-maker-workspace .mp-output-header h2::before,
+:root .mp-maker-workspace .mp-output-header h2::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* History is a normal page section, not a dark modal nested inside another frame. */
+:root .mp-enterprise-history.mp-history-dialog {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 1px solid #343b45 !important;
+  border-radius: 9px !important;
+  background: #1d2229 !important;
+  color: #e7edf4 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+:root .mp-enterprise-history .mp-history-header {
+  min-height: 62px;
+  padding: 12px 14px !important;
+  border-bottom: 1px solid #343b45 !important;
+  background: #20252c !important;
+}
+:root .mp-enterprise-history .mp-history-body {
+  padding: 14px !important;
+  background: transparent !important;
+}
+:root .mp-enterprise-history .mp-history-list-item {
+  border: 1px solid #343b45 !important;
+  border-radius: 8px !important;
+  background: #22272e !important;
+  box-shadow: none !important;
+}
+:root .mp-enterprise-history .mp-history-list-item:hover {
+  border-color: #4a6876 !important;
+  background: #262d35 !important;
+}
+:root .mp-enterprise-history .mp-history-date-icon {
+  border: 0 !important;
+  background: #2b343e !important;
+  color: #63c8ed !important;
+}
+:root .mp-enterprise-history .mp-history-metric {
+  border: 1px solid #343b45 !important;
+  border-radius: 7px !important;
+  background: #252b32 !important;
+  box-shadow: none !important;
+}
+:root .mp-enterprise-history .mp-history-output {
+  border: 1px solid #343b45 !important;
+  border-radius: 8px !important;
+  background: #20252c !important;
+  box-shadow: none !important;
+}
+:root .mp-enterprise-history .mp-history-output > div:first-child {
+  border-bottom: 1px solid #343b45 !important;
+}
+:root .mp-enterprise-history .mp-history-summary,
+:root .mp-enterprise-history .mp-history-loading {
+  border-color: #343b45 !important;
+  background: #22272e !important;
+  box-shadow: none !important;
+}
+:root .mp-history-section-tabs {
+  border: 1px solid #343b45 !important;
+  border-radius: 8px !important;
+  background: #20252c !important;
+  box-shadow: none !important;
+}
+:root .mp-history-section-tabs > .mp-history-section-tab {
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+:root .mp-history-section-tabs > .mp-history-section-tab[aria-selected="true"],
+:root .mp-history-section-tabs > .mp-history-section-tab[data-active="true"] {
+  box-shadow: inset 0 -2px 0 #30bced !important;
+}
+
+/* Responsive shell: compact desktop sidebar; mobile uses a compact icon + two-row nav. */
+@media (max-width: 900px) and (min-width: 641px) {
+  :root .mp-command-sidebar {
+    width: 168px !important;
+    min-width: 168px !important;
+    padding-inline: 8px !important;
+  }
+  :root .mp-command-nav > button {
+    padding-inline: 8px !important;
+    font-size: 11px !important;
+  }
+}
+@media (max-width: 640px) {
+  :root .mp-command-sidebar {
+    display: grid !important;
+    grid-template-columns: 40px minmax(0, 1fr);
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 8px 10px !important;
+  }
+  :root .mp-command-sidebar .mp-command-brand.mp-command-brand-icon-only {
+    width: 40px !important;
+    min-height: 40px !important;
+    height: 40px !important;
+    padding: 0 !important;
+  }
+  :root .mp-command-nav {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px !important;
+    min-width: 0;
+  }
+  :root .mp-command-nav > button {
+    min-width: 0;
+    min-height: 32px !important;
+    padding: 6px 7px !important;
+    border-radius: 6px !important;
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+    text-align: center;
+    white-space: normal;
+  }
+  :root .mp-command-topbar {
+    min-height: 48px !important;
+    padding: 7px 10px !important;
+  }
+  :root .mp-command-page-container {
+    padding-inline: 8px !important;
+  }
+  :root .mp-maker-workspace {
+    padding: 10px 8px 22px !important;
+  }
+  :root .mp-enterprise-history.mp-history-dialog {
+    border-radius: 8px !important;
+  }
+  :root .mp-enterprise-history .mp-history-header {
+    align-items: stretch !important;
+    gap: 8px !important;
+    padding: 10px !important;
+  }
+  :root .mp-enterprise-history .mp-history-header > div,
+  :root .mp-enterprise-history .mp-history-header label,
+  :root .mp-enterprise-history .mp-history-header .mp-date-range {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  :root .mp-enterprise-history .mp-history-header > div:last-child {
+    margin-left: 0 !important;
+    justify-content: stretch !important;
+  }
+  :root .mp-enterprise-history .mp-history-body {
+    padding: 10px !important;
+  }
+  :root .mp-enterprise-history .mp-history-list-item {
+    gap: 9px !important;
+    padding: 10px !important;
+  }
+  :root .mp-enterprise-history .mp-history-list-totals {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    gap: 6px !important;
+  }
+  :root .mp-enterprise-history .mp-history-list-totals > span {
+    min-width: 0 !important;
+  }
+  :root .mp-enterprise-history .mp-history-list-totals > span > span:last-child {
+    font-size: 10px !important;
+  }
+  :root .mp-history-section-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  :root .mp-history-section-tabs > .mp-history-section-tab {
+    min-width: 0;
+    padding-inline: 7px !important;
+    font-size: 10px !important;
+  }
+}
+@media (max-width: 380px) {
+  :root .mp-command-sidebar {
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 7px !important;
+    padding-inline: 7px !important;
+  }
+  :root .mp-command-sidebar .mp-command-brand.mp-command-brand-icon-only {
+    width: 34px !important;
+  }
+  :root .mp-command-nav > button {
+    font-size: 9px !important;
+    padding-inline: 4px !important;
+  }
 }
