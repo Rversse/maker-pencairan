@@ -1761,3 +1761,145 @@ body::before, body::after {
   background: transparent !important;
   box-shadow: none !important;
 }
+
+
+/* Final UI polish — editable controls, quiet ledger rows, and consistent navigation.
+   Presentation only: no transaction data, state, handlers, or output behavior changes. */
+
+/* Editable data-entry fields only. Pencairan nominal controls intentionally retain
+   their existing visual treatment. */
+:root .mp-app-shell main .mp-form-stack :is(
+  input:not(.mp-nominal-input):not([type="checkbox"]):not([type="radio"]):not([type="date"]):not([type="file"]),
+  select:not(.mp-tag--custom),
+  textarea
+):not(:disabled):not([readonly]) {
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+:root .mp-app-shell main .mp-form-stack :is(
+  input:not(.mp-nominal-input):not([type="checkbox"]):not([type="radio"]):not([type="date"]):not([type="file"]),
+  select:not(.mp-tag--custom),
+  textarea
+):not(:disabled):not([readonly])::placeholder {
+  color: var(--color-text-subtle) !important;
+  opacity: 1;
+}
+
+:root .mp-app-shell main .mp-form-stack :is(
+  input:not(.mp-nominal-input):not([type="checkbox"]):not([type="radio"]):not([type="date"]):not([type="file"]),
+  select:not(.mp-tag--custom),
+  textarea
+):not(:disabled):not([readonly]):focus {
+  border-bottom-color: var(--color-accent) !important;
+  background-color: rgb(var(--color-accent-rgb) / 4%) !important;
+  box-shadow: 0 1px 0 var(--color-accent) !important;
+  outline: none !important;
+}
+
+/* OPS Real: show the required-note error directly on the empty note field. */
+:root .mp-ops-real-dialog:has([role="alert"]) .mp-ops-real-note-control:placeholder-shown {
+  border-color: var(--color-danger) !important;
+  box-shadow: 0 0 0 1px var(--color-danger-border) !important;
+  animation: mp-field-shake 280ms ease-in-out both;
+}
+
+@keyframes mp-field-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-3px); }
+  40%, 80% { transform: translateX(3px); }
+}
+
+/* Flat cards: retain clear boundaries without decorative glow layers. */
+:root .mp-app-shell .mp-card,
+:root .mp-app-shell .mp-maker-workspace .mp-card {
+  border-color: var(--color-border) !important;
+  background: var(--color-surface) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+:root .mp-app-shell .mp-card::before,
+:root .mp-app-shell .mp-card::after {
+  display: none !important;
+}
+
+/* Ledger rows use one restrained divider instead of nested card outlines. */
+:root .mp-app-shell .mp-maker-workspace :is(.mp-rab-row, .mp-ops-row, .mp-payment-row) {
+  border: 0 !important;
+  border-bottom: 1px solid var(--color-divider) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+:root .mp-app-shell .mp-maker-workspace :is(.mp-rab-row, .mp-ops-row, .mp-payment-row):last-child {
+  border-bottom-color: transparent !important;
+}
+
+/* One restrained hover language across enabled actions. */
+:root .mp-app-shell button:not(.mp-command-brand-icon-only):not(.mp-row-remove):not(.mp-tag):not(.mp-history-danger-button):hover:not(:disabled) {
+  border-color: var(--color-button-hover-border) !important;
+  background: var(--color-button-hover-bg) !important;
+  color: var(--color-text) !important;
+  box-shadow: none !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+/* Brand mark is a centered icon, not a bordered button/card. */
+:root .mp-command-sidebar .mp-command-brand {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 48px;
+  padding: 4px 0 18px !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+:root .mp-command-sidebar .mp-command-brand:hover,
+:root .mp-command-sidebar .mp-command-brand:focus,
+:root .mp-command-sidebar .mp-command-brand:focus-visible {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+:root .mp-command-sidebar .mp-command-brand-mark {
+  display: grid !important;
+  place-items: center !important;
+  margin: 0 auto !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Kitchen selector: clear, compact control aligned with the Import action. */
+:root .mp-maker-controls .mp-kitchen-select {
+  min-height: 36px !important;
+  border: 1px solid var(--color-border-strong) !important;
+  border-radius: 7px !important;
+  background: var(--color-page) !important;
+  color: var(--color-text) !important;
+  box-shadow: none !important;
+  text-overflow: ellipsis;
+}
+
+:root .mp-maker-controls .mp-kitchen-select:hover {
+  border-color: var(--color-accent-border) !important;
+}
+
+:root .mp-maker-controls .mp-kitchen-select:focus,
+:root .mp-maker-controls .mp-kitchen-select:focus-visible {
+  border-color: var(--color-accent) !important;
+  outline: 2px solid var(--color-focus-ring) !important;
+  outline-offset: 1px !important;
+  box-shadow: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root .mp-ops-real-dialog:has([role="alert"]) .mp-ops-real-note-control:placeholder-shown {
+    animation: none !important;
+  }
+}
