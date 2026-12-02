@@ -2231,3 +2231,65 @@ body::before, body::after {
   opacity: 0 !important;
   animation: none !important;
 }
+
+
+/* Final correction: neutral focus must win over earlier component-level blue/teal rules. */
+:root .mp-app-shell .mp-maker-workspace .mp-form-stack input:focus,
+:root .mp-app-shell .mp-maker-workspace .mp-form-stack input:focus-visible,
+:root .mp-app-shell .mp-maker-workspace .mp-form-stack select:focus,
+:root .mp-app-shell .mp-maker-workspace .mp-form-stack select:focus-visible,
+:root .mp-app-shell .mp-maker-workspace .mp-form-stack textarea:focus,
+:root .mp-app-shell .mp-maker-workspace .mp-form-stack textarea:focus-visible,
+:root .mp-app-shell .mp-admin-panel input:focus,
+:root .mp-app-shell .mp-admin-panel input:focus-visible,
+:root .mp-app-shell .mp-admin-panel select:focus,
+:root .mp-app-shell .mp-admin-panel select:focus-visible,
+:root .mp-app-shell .mp-admin-panel textarea:focus,
+:root .mp-app-shell .mp-admin-panel textarea:focus-visible,
+:root .mp-app-shell .mp-ops-real-dialog input:focus,
+:root .mp-app-shell .mp-ops-real-dialog input:focus-visible,
+:root .mp-app-shell .mp-ops-real-dialog textarea:focus,
+:root .mp-app-shell .mp-ops-real-dialog textarea:focus-visible,
+:root .mp-app-shell .mp-enterprise-history input:focus,
+:root .mp-app-shell .mp-enterprise-history input:focus-visible,
+:root .mp-app-shell .mp-enterprise-history select:focus,
+:root .mp-app-shell .mp-enterprise-history select:focus-visible,
+:root .mp-app-shell .mp-enterprise-history textarea:focus,
+:root .mp-app-shell .mp-enterprise-history textarea:focus-visible {
+  border-color: var(--color-border-strong) !important;
+  outline: none !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+  background-color: var(--color-field) !important;
+  font-weight: inherit !important;
+  color: var(--color-text) !important;
+  -webkit-text-fill-color: var(--color-text) !important;
+  filter: none !important;
+}
+:root .mp-app-shell .mp-maker-workspace .mp-form-stack .mp-rab-row:focus-within,
+:root .mp-app-shell .mp-maker-workspace .mp-form-stack .mp-ops-row:focus-within,
+:root .mp-app-shell .mp-maker-workspace .mp-form-stack .mp-payment-row:focus-within {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+:root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-form-row > div:focus-within {
+  border-color: var(--color-border-strong) !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+/* OPS Real Save's existing hover is the single reference for ordinary buttons. */
+:root .mp-app-shell button:hover:not(:disabled):not(.mp-command-brand-icon-only):not(.mp-row-remove):not(.mp-history-danger-button):not([aria-label="Tutup riwayat"]) {
+  border-color: #63cff3 !important;
+  background: #63cff3 !important;
+  background-color: #63cff3 !important;
+  color: #101419 !important;
+  -webkit-text-fill-color: #101419 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  transform: none !important;
+  filter: none !important;
+}
+:root .mp-app-shell button:hover:not(:disabled):not(.mp-command-brand-icon-only):not(.mp-row-remove):not(.mp-history-danger-button):not([aria-label="Tutup riwayat"])::after {
+  opacity: 0 !important;
+  animation: none !important;
+}
