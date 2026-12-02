@@ -2021,3 +2021,153 @@ body::before, body::after {
     animation: none !important;
   }
 }
+
+
+/* Final consolidated pass — eight requested UI corrections. */
+/* 1 + 3. Focus treatment belongs to editable data-entry controls.
+   Mapped/read-only fields and Pencairan nominal controls keep their existing treatment. */
+:root .mp-app-shell .mp-form-stack :is(
+  input:not(.mp-nominal-input):not(.mp-static-field):not(.mp-salary-field):not([type="checkbox"]):not([type="radio"]):not([type="date"]):not([type="file"]),
+  select:not(.mp-tag--custom),
+  textarea
+):not(:disabled):not([readonly]):focus {
+  border-color: var(--color-accent) !important;
+  outline: 1px solid var(--color-accent-border) !important;
+  outline-offset: 1px !important;
+  box-shadow: 0 0 0 2px var(--color-focus-ring) !important;
+  background-color: var(--color-field) !important;
+  caret-color: var(--color-accent) !important;
+}
+:root .mp-app-shell .mp-form-stack :is(.mp-rab-row, .mp-ops-row, .mp-payment-row):focus-within {
+  border-radius: 7px !important;
+  background: var(--color-accent-soft) !important;
+  box-shadow: inset 0 0 0 1px var(--color-accent-border) !important;
+}
+:root .mp-app-shell .mp-form-stack .mp-rab-row:focus-within,
+:root .mp-app-shell .mp-form-stack .mp-ops-row:focus-within,
+:root .mp-app-shell .mp-form-stack .mp-payment-row:focus-within {
+  transition: background-color 150ms ease, box-shadow 150ms ease;
+}
+
+/* 4. Insentif/Gaji rows have no divider lines. */
+:root .mp-app-shell .mp-form-stack .mp-payment-row,
+:root .mp-app-shell .mp-form-stack .mp-payment-row:hover,
+:root .mp-app-shell .mp-form-stack .mp-payment-row:focus-within {
+  border: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  border-radius: 0 !important;
+}
+:root .mp-app-shell .mp-form-stack .mp-payment-row:focus-within {
+  border-radius: 7px !important;
+}
+
+/* 5. Flat RAB, OPS Harian, and Insentif/Gaji cards — no glow, rim, or gradient. */
+:root .mp-app-shell .mp-maker-workspace .mp-form-stack > .mp-card,
+:root .mp-app-shell .mp-maker-workspace .mp-form-stack > .mp-card.mp-card--rgb-rim {
+  border: 1px solid var(--color-border) !important;
+  background: var(--color-surface) !important;
+  background-color: var(--color-surface) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+:root .mp-app-shell .mp-maker-workspace .mp-form-stack > .mp-card::before,
+:root .mp-app-shell .mp-maker-workspace .mp-form-stack > .mp-card::after,
+:root .mp-app-shell .mp-maker-workspace .mp-form-stack > .mp-card.mp-card--rgb-rim::before,
+:root .mp-app-shell .mp-maker-workspace .mp-form-stack > .mp-card.mp-card--rgb-rim::after {
+  content: none !important;
+  display: none !important;
+  opacity: 0 !important;
+  animation: none !important;
+}
+
+/* 6. Admin kitchen selectors do not inherit the blue focus treatment. */
+:root .mp-app-shell .mp-admin-panel .mp-global-filter-control:focus,
+:root .mp-app-shell .mp-admin-panel .mp-global-filter-control:focus-visible {
+  border-color: var(--color-border-strong) !important;
+  outline: none !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+}
+
+/* 7. Hover is a physical press-in only. Animated accent border is reserved for keyboard focus. */
+:root .mp-app-shell .mp-command-sidebar button:not(.mp-command-brand-icon-only):hover:not(:disabled),
+:root .mp-app-shell .mp-command-topbar button:hover:not(:disabled),
+:root .mp-app-shell .mp-maker-workspace button:hover:not(:disabled),
+:root .mp-app-shell .mp-enterprise-history button:hover:not(:disabled),
+:root .mp-app-shell .mp-admin-panel button:hover:not(:disabled),
+:root .mp-app-shell .mp-auth-screen button:hover:not(:disabled) {
+  transform: translateY(1px) scale(.99) !important;
+  border-color: inherit !important;
+  background-color: inherit !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+:root .mp-app-shell .mp-command-sidebar button:not(.mp-command-brand-icon-only):active:not(:disabled),
+:root .mp-app-shell .mp-command-topbar button:active:not(:disabled),
+:root .mp-app-shell .mp-maker-workspace button:active:not(:disabled),
+:root .mp-app-shell .mp-enterprise-history button:active:not(:disabled),
+:root .mp-app-shell .mp-admin-panel button:active:not(:disabled),
+:root .mp-app-shell .mp-auth-screen button:active:not(:disabled) {
+  transform: translateY(1px) scale(.975) !important;
+}
+:root .mp-command-sidebar button:not(.mp-command-brand-icon-only):hover:not(:disabled)::after,
+:root .mp-command-topbar button:hover:not(:disabled)::after,
+:root .mp-maker-workspace button:hover:not(:disabled)::after,
+:root .mp-enterprise-history button:hover:not(:disabled)::after,
+:root .mp-admin-panel button:hover:not(:disabled)::after,
+:root .mp-auth-screen button:hover:not(:disabled)::after {
+  opacity: 0 !important;
+  animation: none !important;
+}
+:root .mp-command-sidebar button:not(.mp-command-brand-icon-only):focus-visible::after,
+:root .mp-command-topbar button:focus-visible::after,
+:root .mp-maker-workspace button:focus-visible::after,
+:root .mp-enterprise-history button:focus-visible::after,
+:root .mp-admin-panel button:focus-visible::after,
+:root .mp-auth-screen button:focus-visible::after {
+  opacity: 1 !important;
+  animation: mp-button-border-rotation 2.2s linear infinite !important;
+}
+
+/* 8. Center the icon in its brand slot without introducing a button frame. */
+:root .mp-command-sidebar > .mp-command-brand.mp-command-brand-icon-only {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  align-self: center !important;
+  width: 100% !important;
+  min-height: 48px !important;
+  height: 48px !important;
+  margin: 0 auto 16px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+:root .mp-command-sidebar > .mp-command-brand.mp-command-brand-icon-only .mp-command-brand-mark {
+  display: grid !important;
+  place-items: center !important;
+  width: 40px !important;
+  height: 40px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root .mp-app-shell .mp-form-stack :is(.mp-rab-row, .mp-ops-row, .mp-payment-row),
+  :root .mp-command-sidebar button,
+  :root .mp-command-topbar button,
+  :root .mp-maker-workspace button,
+  :root .mp-enterprise-history button,
+  :root .mp-admin-panel button,
+  :root .mp-auth-screen button {
+    transition: none !important;
+    animation: none !important;
+  }
+}
