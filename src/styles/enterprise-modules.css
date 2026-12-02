@@ -471,3 +471,78 @@
     grid-column: 1 / -1;
   }
 }
+
+
+/* Responsive shell regression polish */
+@media (max-width: 640px) {
+  .mp-command-main,
+  .mp-command-workspace,
+  .mp-command-admin,
+  .mp-command-dashboard {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .mp-command-topbar {
+    flex-wrap: wrap;
+    row-gap: 9px;
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+  .mp-command-breadcrumb {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+  .mp-command-user {
+    min-width: 0;
+    max-width: 100%;
+    margin-left: auto;
+  }
+  .mp-command-user-copy {
+    min-width: 0;
+  }
+  .mp-command-user-copy strong {
+    display: block;
+    max-width: min(38vw, 150px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mp-command-dashboard,
+  .mp-command-admin {
+    width: 100%;
+    overflow-x: clip;
+  }
+  .mp-command-welcome,
+  .mp-command-module-card {
+    min-width: 0;
+  }
+  .mp-command-welcome button {
+    max-width: 100%;
+    white-space: normal;
+    text-align: left;
+  }
+}
+@media (max-width: 380px) {
+  .mp-command-topbar {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+  .mp-command-breadcrumb > span:first-child,
+  .mp-command-breadcrumb .mp-command-separator {
+    display: none;
+  }
+  .mp-command-user-copy {
+    display: none;
+  }
+  .mp-command-logout {
+    padding: 6px 7px;
+  }
+  .mp-command-nav button {
+    padding-inline: 7px;
+    font-size: 9px;
+  }
+  .mp-command-dashboard {
+    padding-right: 11px;
+    padding-left: 11px;
+  }
+}
