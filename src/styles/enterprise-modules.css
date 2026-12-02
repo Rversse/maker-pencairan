@@ -1064,18 +1064,53 @@ body::before, body::after {
 
 
 /* Unified date controls across every authenticated module. */
-:root .mp-app-shell .mp-date-field,
 :root .mp-app-shell .mp-date-range-trigger {
   box-sizing: border-box;
-  min-height: 40px;
+  width: 100%;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 10px !important;
   border: 1px solid #3a414b !important;
   border-radius: 7px !important;
   background: #1a1e24 !important;
   color: #f1f3f5 !important;
   box-shadow: none !important;
+  font-size: 11px !important;
+  line-height: 1 !important;
 }
-:root .mp-app-shell .mp-date-field { color: #30bced !important; }
-:root .mp-app-shell .mp-date-field span { color: #f1f3f5 !important; }
+:root .mp-app-shell .mp-date-range {
+  box-sizing: border-box;
+  min-width: 0;
+}
+:root .mp-app-shell .mp-date-range.mp-date-width-170 {
+  width: 170px !important;
+  min-width: 170px !important;
+  max-width: 170px !important;
+  flex: 0 0 170px;
+}
+:root .mp-app-shell .mp-date-range.mp-date-width-200 {
+  width: 200px !important;
+  min-width: 200px !important;
+  max-width: 200px !important;
+  flex: 0 0 200px;
+}
+:root .mp-app-shell .mp-date-range-trigger > svg {
+  left: 10px !important;
+  width: 15px !important;
+  height: 15px !important;
+}
+:root .mp-app-shell .mp-date-range-trigger > span:first-of-type {
+  min-width: 0;
+  padding: 0 20px 0 24px !important;
+  font-size: 11px !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+  text-align: center !important;
+}
+:root .mp-app-shell .mp-date-range-trigger > span:last-of-type {
+  right: 10px !important;
+  font-size: 10px !important;
+}
 :root .mp-app-shell .mp-date-field:focus-within,
 :root .mp-app-shell .mp-date-range-trigger:focus-visible {
   border-color: #30bced !important;
@@ -1123,7 +1158,7 @@ body::before, body::after {
 }
 @media (max-width: 520px) {
   :root .mp-ops-real-dialog > div:first-child {
-    grid-template-columns: minmax(125px, 1fr) minmax(130px, 1fr) 34px;
+    grid-template-columns: minmax(170px, 170px) minmax(130px, 1fr);
     gap: 7px;
   }
   :root .mp-ops-real-dialog { padding: 13px !important; }
@@ -1174,19 +1209,4 @@ body::before, body::after {
   background: rgb(48 188 237 / 12%) !important;
   color: #e5f8ff !important;
   box-shadow: 0 0 0 1px rgb(48 188 237 / 20%), 0 0 15px rgb(48 188 237 / 14%) !important;
-}
-:root .mp-maker-output-date {
-  width: 90px !important;
-  min-width: 90px !important;
-  padding-inline: 6px !important;
-  gap: 4px !important;
-}
-:root .mp-maker-output-date > svg {
-  width: 12px !important;
-  height: 12px !important;
-}
-:root .mp-maker-output-date > span {
-  font-size: 9px !important;
-  letter-spacing: -.025em;
-  text-align: center;
 }
