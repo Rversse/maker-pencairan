@@ -97,7 +97,7 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
     }
   }
   return (
-      <section aria-label="Form OPS Real" className="mp-ops-real-dialog w-full !max-w-none !shadow-none rounded-xl border border-slate-700 bg-[#111b2a] p-4">
+      <section aria-label="Form OPS Real" className={`mp-ops-real-dialog w-full !max-w-none !shadow-none rounded-xl border border-slate-700 bg-[#111b2a] p-4 ${error === 'Catatan wajib diisi.' ? 'mp-ops-real-note-error' : ''}`}>
         <div className={`mp-ops-real-form-row mb-3 grid min-w-0 items-center gap-3 ${showClose ? "grid-cols-[170px_minmax(150px,220px)_minmax(220px,1fr)_36px]" : "grid-cols-[170px_minmax(150px,220px)_minmax(220px,1fr)]"}`}>
           <DateField
             value={transactionDate}
