@@ -194,3 +194,155 @@
   .mp-maker-workspace .mp-form-stack > .mp-card { padding: 12px !important; }
   .mp-maker-workspace .mp-summary-panel { padding: 12px !important; }
 }
+
+
+
+/* OPS Real modal */
+.mp-ops-real-overlay {
+  padding: 18px !important;
+  background: rgb(4 8 12 / 82%) !important;
+  backdrop-filter: blur(5px);
+}
+.mp-ops-real-dialog {
+  max-width: 440px !important;
+  padding: 22px !important;
+  border: 1px solid #34434f !important;
+  border-radius: 10px !important;
+  background: #111a22 !important;
+  color: #e7edf4 !important;
+  box-shadow: 0 24px 80px rgb(0 0 0 / 48%) !important;
+}
+.mp-ops-real-dialog h2 {
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  letter-spacing: -.02em;
+}
+.mp-ops-real-dialog label {
+  color: #a9b6c2 !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+}
+.mp-ops-real-dialog input,
+.mp-ops-real-dialog textarea {
+  border-color: #354653 !important;
+  border-radius: 6px !important;
+  background: #0a1117 !important;
+  color: #e7edf4 !important;
+  box-shadow: none !important;
+}
+.mp-ops-real-dialog input:focus,
+.mp-ops-real-dialog textarea:focus {
+  border-color: #5b9985 !important;
+  outline: 2px solid #5b998522;
+}
+.mp-ops-real-dialog button[data-button-kind="primary"] {
+  min-width: 112px;
+  min-height: 38px;
+  border: 1px solid #367d67 !important;
+  border-radius: 6px !important;
+  background: #24624f !important;
+  color: #f0faf5 !important;
+  font-weight: 700 !important;
+}
+
+/* Transaction history and audit timeline */
+.mp-enterprise-history {
+  padding: 18px !important;
+  background: rgb(4 8 12 / 84%) !important;
+  backdrop-filter: blur(5px);
+}
+.mp-enterprise-history .mp-history-dialog {
+  max-width: 1120px !important;
+  max-height: min(94dvh, 940px) !important;
+  border: 1px solid #34434f !important;
+  border-radius: 10px !important;
+  background: #101820 !important;
+  color: #e7edf4 !important;
+  box-shadow: 0 24px 80px rgb(0 0 0 / 48%) !important;
+}
+.mp-enterprise-history .mp-history-header {
+  padding: 17px 20px !important;
+  border-color: #2a3945 !important;
+  background: #131e27 !important;
+}
+.mp-enterprise-history .mp-history-header h2 {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  letter-spacing: -.015em;
+}
+.mp-enterprise-history .mp-history-header p {
+  color: #8494a2 !important;
+}
+.mp-enterprise-history .mp-history-date,
+.mp-enterprise-history .mp-history-icon-button {
+  border-color: #34434f !important;
+  border-radius: 6px !important;
+  background: #0c141b !important;
+}
+.mp-enterprise-history .mp-history-body {
+  padding: 18px 20px !important;
+  background: #0d151c !important;
+}
+.mp-enterprise-history .mp-history-list-item {
+  border-color: #2a3945 !important;
+  border-radius: 7px !important;
+  background: #121d26 !important;
+}
+.mp-enterprise-history .mp-history-list-item:hover {
+  border-color: #52786d !important;
+  background: #17252b !important;
+}
+.mp-enterprise-history .mp-history-date-icon {
+  border-color: #34434f !important;
+  border-radius: 6px !important;
+  background: #1a2932 !important;
+  color: #8ab6a5 !important;
+}
+.mp-enterprise-history .mp-history-list-totals {
+  border-color: #2a3945 !important;
+}
+.mp-enterprise-history .mp-history-metric {
+  border: 1px solid #2b3a46 !important;
+  border-radius: 7px !important;
+  background: #121d26 !important;
+}
+.mp-enterprise-history .mp-history-output {
+  border-color: #2b3a46 !important;
+  border-radius: 7px !important;
+  background: #080f15 !important;
+  color: #cbd5df !important;
+  box-shadow: none !important;
+  font: 500 11px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace !important;
+}
+.mp-enterprise-history .mp-history-timeline {
+  border-color: #2d3d49 !important;
+}
+.mp-enterprise-history .mp-history-timeline-marker {
+  border-color: #456c60 !important;
+  background: #173329 !important;
+}
+.mp-enterprise-history .mp-history-secondary-button,
+.mp-enterprise-history .mp-history-danger-button {
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+.mp-enterprise-history button[data-button-kind="primary"] {
+  border-radius: 6px !important;
+  background: #24624f !important;
+  color: #f0faf5 !important;
+}
+.mp-enterprise-history .mp-history-loading {
+  border-color: #2b3a46 !important;
+  background: #121d26 !important;
+}
+@media (max-width: 640px) {
+  .mp-ops-real-overlay { padding: 10px !important; }
+  .mp-ops-real-dialog { padding: 17px !important; }
+  .mp-enterprise-history { padding: 7px !important; }
+  .mp-enterprise-history .mp-history-dialog {
+    max-height: 97dvh !important;
+    border-radius: 8px !important;
+  }
+  .mp-enterprise-history .mp-history-header { padding: 12px !important; }
+  .mp-enterprise-history .mp-history-body { padding: 12px !important; }
+}

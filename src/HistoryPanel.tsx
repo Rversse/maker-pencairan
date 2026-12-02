@@ -376,7 +376,7 @@ export default function HistoryPanel({ token, role, kitchenId, kitchenName, tran
   const isSelectedEvent = (event: HistoryEvent) => activeEventId === event.id
 
   return createPortal(
-    <div className="mp-history-overlay fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 p-2 backdrop-blur-sm sm:p-5">
+    <div className="mp-history-overlay mp-enterprise-history fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 p-2 backdrop-blur-sm sm:p-5">
       <section
         ref={dialogRef}
         role="dialog"
