@@ -47,11 +47,7 @@
   box-shadow: none !important;
   font-size: 10px !important;
 }
-.mp-maker-controls button:hover {
-  border-color: #52786d !important;
-  background: #1b2b2b !important;
-  color: #e6f4ee !important;
-}
+
 .mp-maker-overview {
   gap: 14px !important;
   margin-top: 0 !important;
@@ -169,10 +165,7 @@
   color: #effaf5 !important;
   box-shadow: none !important;
 }
-.mp-maker-workspace button[data-button-kind="primary"]:hover,
-.mp-maker-workspace .mp-import-primary:hover {
-  background: #2d765e !important;
-}
+
 @media (max-width: 900px) {
   .mp-maker-workspace { padding: 16px 14px 34px !important; }
   .mp-maker-content { max-width: 100% !important; }
@@ -435,9 +428,7 @@
   background: #24624f !important;
   color: #f0faf5 !important;
 }
-.mp-admin-panel button[data-button-kind="primary"]:hover:not(:disabled) {
-  background: #2d765e !important;
-}
+
 .mp-admin-panel .mp-admin-credential-notice {
   border: 1px solid #356e61 !important;
   border-radius: 9px !important;
@@ -540,7 +531,7 @@
 .mp-auth-login-screen .mp-auth-card>div:first-child { margin-bottom:30px!important; }
 .mp-auth-role-switcher { gap:6px!important; padding:5px!important; border:1px solid #3a4b58!important; border-radius:12px!important; background:#121c25!important; }
 .mp-auth-role-button { min-height:44px; border:1px solid transparent!important; border-radius:9px!important; color:#aebbc6!important; font-size:14px!important; transition:background-color 180ms ease,border-color 180ms ease,color 180ms ease,box-shadow 180ms ease!important; }
-.mp-auth-role-button:hover { background:#202e38!important; color:#f0f5f7!important; }
+
 .mp-auth-role-button[data-selected="true"] { border-color:#477b69!important; background:linear-gradient(135deg,#285443,#203e38)!important; color:#eafff4!important; box-shadow:0 3px 12px rgb(0 0 0 / 18%)!important; }
 .mp-auth-fields { transition:max-height 280ms cubic-bezier(.2,.75,.25,1),opacity 220ms ease,transform 220ms ease!important; }
 .mp-auth-form { gap:19px!important; }
@@ -550,12 +541,12 @@
 .mp-auth-password-input::placeholder { color:#788b99!important; }
 .mp-auth-password-input:focus,.mp-auth-kitchen-select:focus { border-color:#75c4a5!important; background:#14212a!important; outline:0!important; box-shadow:0 0 0 4px rgb(105 185 156 / 17%)!important; }
 .mp-auth-eye-button { width:42px!important; color:#9babb7!important; transition:color 160ms ease,background-color 160ms ease!important; }
-.mp-auth-eye-button:hover { background:#263640!important; color:#e9f2f5!important; }
+
 .mp-auth-hint { color:#91a1ad!important; font-size:12px!important; line-height:1.6!important; }
 .mp-auth-error { border:1px solid rgb(210 105 105 / 45%)!important; border-radius:10px!important; background:rgb(116 39 39 / 22%)!important; color:#ffc5c5!important; font-size:13px!important; line-height:1.5!important; }
 .mp-auth-loading { color:#9ad9bf!important; font-size:12px!important; }
 .mp-auth-submit { min-height:48px!important; border:1px solid #4a987c!important; border-radius:10px!important; background:linear-gradient(135deg,#347b62,#28634f)!important; color:#f2fff8!important; font-size:14px!important; font-weight:700!important; box-shadow:0 7px 18px rgb(20 85 62 / 22%)!important; }
-.mp-auth-submit:hover:not(:disabled) { border-color:#69b997!important; background:linear-gradient(135deg,#3d8d70,#2e765c)!important; box-shadow:0 10px 24px rgb(20 85 62 / 30%)!important; transform:translateY(-1px); }
+
 .mp-auth-submit:disabled { filter:saturate(.55); box-shadow:none!important; }
 .mp-auth-change-screen .mp-auth-card { max-width:500px!important; }
 .mp-auth-change-screen .mp-auth-title { font-size:28px!important; }
@@ -665,10 +656,7 @@ body::before, body::after {
   background: transparent !important;
   color: #a5adb7 !important;
 }
-:root .mp-command-nav button:hover {
-  background: #262b32 !important;
-  color: #f1f3f5 !important;
-}
+
 :root .mp-command-nav button[data-active="true"] {
   border-color: rgb(48 188 237 / 68%) !important;
   background: rgb(48 188 237 / 11%) !important;
@@ -707,11 +695,7 @@ body::before, body::after {
   background: #202329 !important;
   color: #c3cad2 !important;
 }
-:root .mp-command-logout:hover {
-  border-color: #30bced !important;
-  background: #252a31 !important;
-  color: #ffffff !important;
-}
+
 
 /* Maker workspace: solid panels, consistent controls and ledger rows */
 :root .mp-maker-workspace {
@@ -865,12 +849,7 @@ body::before, body::after {
   color: #101419 !important;
   box-shadow: none !important;
 }
-:root .mp-enterprise-history button[data-button-kind="primary"]:hover:not(:disabled),
-:root .mp-ops-real-dialog button[data-button-kind="primary"]:hover:not(:disabled),
-:root .mp-admin-panel button[data-button-kind="primary"]:hover:not(:disabled) {
-  background: #63cff3 !important;
-}
-:root .mp-admin-panel { color: #f1f3f5 !important; }
+
 :root .mp-admin-panel .mp-admin-card,
 :root .mp-admin-panel .mp-admin-status-card,
 :root .mp-admin-panel .mp-admin-list-card article {
@@ -950,11 +929,7 @@ body::before, body::after {
   color: #101419 !important;
   box-shadow: none !important;
 }
-:root .mp-auth-submit:hover:not(:disabled) {
-  transform: none !important;
-  background: #63cff3 !important;
-  box-shadow: none !important;
-}
+
 
 /* Global interaction details and responsive behavior */
 :root button:focus-visible,
@@ -1218,18 +1193,8 @@ body::before, body::after {
   outline-offset: 2px !important;
   box-shadow: 0 0 0 2px rgb(48 188 237 / 16%), 0 0 13px rgb(48 188 237 / 24%) !important;
 }
-:root .mp-enterprise-history .mp-history-secondary-button:hover:not(:disabled) {
-  border-color: rgb(48 188 237 / 70%) !important;
-  background: rgb(48 188 237 / 9%) !important;
-  color: #e5f8ff !important;
-  box-shadow: 0 0 9px rgb(48 188 237 / 12%) !important;
-}
-:root .mp-enterprise-history .mp-history-danger-button:hover:not(:disabled) {
-  border-color: rgb(248 113 113 / 75%) !important;
-  background: rgb(248 113 113 / 9%) !important;
-  color: #fecaca !important;
-  box-shadow: 0 0 9px rgb(248 113 113 / 12%) !important;
-}
+
+
 
 
 /* Global interactive button treatment inspired by Uiverse border-animation button
@@ -1272,32 +1237,9 @@ body::before, body::after {
   opacity: 0;
   pointer-events: none;
 }
-:root .mp-command-sidebar button:not(.mp-command-brand-icon-only):hover:not(:disabled)::after,
-:root .mp-command-topbar button:hover:not(:disabled)::after,
-:root .mp-maker-workspace button:hover:not(:disabled):not(.mp-date-range-popover button)::after,
-:root .mp-enterprise-history button:hover:not(:disabled):not(.mp-date-range-popover button)::after,
-:root .mp-admin-panel button:hover:not(:disabled)::after,
-:root .mp-auth-screen button:hover:not(:disabled)::after,
-:root .mp-command-sidebar button:not(.mp-command-brand-icon-only):focus-visible::after,
-:root .mp-command-topbar button:focus-visible::after,
-:root .mp-maker-workspace button:focus-visible::after,
-:root .mp-enterprise-history button:focus-visible::after,
-:root .mp-admin-panel button:focus-visible::after,
-:root .mp-auth-screen button:focus-visible::after {
-  opacity: 1;
-  animation: mp-button-border-rotation 2.2s linear infinite;
-}
-:root .mp-command-sidebar button:not(.mp-command-brand-icon-only):hover:not(:disabled),
-:root .mp-command-topbar button:hover:not(:disabled),
-:root .mp-maker-workspace button:hover:not(:disabled),
-:root .mp-enterprise-history button:hover:not(:disabled),
-:root .mp-admin-panel button:hover:not(:disabled),
-:root .mp-auth-screen button:hover:not(:disabled) {
-  border-color: rgb(48 188 237 / 65%) !important;
-}
-:root .mp-enterprise-history .mp-history-danger-button:hover:not(:disabled) {
-  border-color: rgb(248 113 113 / 80%) !important;
-}
+
+
+
 :root .mp-enterprise-history .mp-history-danger-button::after {
   background: conic-gradient(from var(--mp-button-angle), transparent 0deg 250deg, rgb(248 113 113 / 95%) 292deg, rgb(254 202 202 / 90%) 315deg, transparent 350deg 360deg);
 }
@@ -1348,12 +1290,7 @@ body::before, body::after {
   outline-offset: 3px !important;
   box-shadow: 0 0 0 4px rgb(48 188 237 / 18%), 0 0 16px rgb(48 188 237 / 24%) !important;
 }
-:root .mp-app-shell .mp-command-sidebar .mp-command-nav > button:not([data-active="true"]):not([aria-current="page"]):hover,
-:root .mp-app-shell .mp-history-section-tabs > .mp-history-section-tab:not([aria-selected="true"]):hover {
-  border-color: rgb(48 188 237 / 55%) !important;
-  background: rgb(48 188 237 / 7%) !important;
-  color: #e5f8ff !important;
-}
+
 
 
 /* Password visibility controls stay anchored inside their input wrappers.
@@ -1373,15 +1310,7 @@ body::before, body::after {
   box-shadow: none !important;
   transform: none !important;
 }
-:root .mp-admin-panel .mp-admin-password-toggle:hover,
-:root .mp-auth-screen .mp-auth-eye-button:hover {
-  color: #e5f8ff !important;
-  background: rgb(48 188 237 / 9%) !important;
-}
-:root .mp-admin-panel .mp-admin-password-toggle::after,
-:root .mp-auth-screen .mp-auth-eye-button::after {
-  content: none !important;
-}
+
 
 
 /* Compact application identity: icon-only brand, vertically centered in the sidebar. */
@@ -1791,16 +1720,6 @@ body::before, body::after {
   border-bottom-color: transparent !important;
 }
 
-/* One restrained hover language across enabled actions. */
-:root .mp-app-shell button:not(.mp-command-brand-icon-only):not(.mp-row-remove):not(.mp-tag):not(.mp-history-danger-button):hover:not(:disabled) {
-  border-color: var(--color-button-hover-border) !important;
-  background: var(--color-button-hover-bg) !important;
-  color: var(--color-text) !important;
-  box-shadow: none !important;
-  transform: none !important;
-  filter: none !important;
-}
-
 /* Brand mark is a centered icon, not a bordered button/card. */
 :root .mp-command-sidebar .mp-command-brand {
   display: flex !important;
@@ -1894,15 +1813,7 @@ body::before, body::after {
 :root .mp-app-shell .mp-auth-screen button:active:not(:disabled) {
   transform: translateY(1px) scale(.975) !important;
 }
-:root .mp-command-sidebar button:not(.mp-command-brand-icon-only):hover:not(:disabled)::after,
-:root .mp-command-topbar button:hover:not(:disabled)::after,
-:root .mp-maker-workspace button:hover:not(:disabled)::after,
-:root .mp-enterprise-history button:hover:not(:disabled)::after,
-:root .mp-admin-panel button:hover:not(:disabled)::after,
-:root .mp-auth-screen button:hover:not(:disabled)::after {
-  opacity: 0 !important;
-  animation: none !important;
-}
+
 :root .mp-command-sidebar button:not(.mp-command-brand-icon-only):focus-visible::after,
 :root .mp-command-topbar button:focus-visible::after,
 :root .mp-maker-workspace button:focus-visible::after,
@@ -1985,34 +1896,6 @@ body::before, body::after {
   box-shadow: none !important;
 }
 
-/* Match every enabled action's hover to the OPS Real Simpan button. */
-:root .mp-app-shell .mp-command-sidebar button:not(.mp-command-brand-icon-only):hover:not(:disabled),
-:root .mp-app-shell .mp-command-topbar button:hover:not(:disabled),
-:root .mp-app-shell .mp-maker-workspace button:not(.mp-command-brand-icon-only):hover:not(:disabled),
-:root .mp-app-shell .mp-enterprise-history button:hover:not(:disabled),
-:root .mp-app-shell .mp-admin-panel button:hover:not(:disabled),
-:root .mp-app-shell .mp-auth-screen button:hover:not(:disabled) {
-  border-color: #63cff3 !important;
-  background: #63cff3 !important;
-  background-color: #63cff3 !important;
-  color: #101419 !important;
-  -webkit-text-fill-color: #101419 !important;
-  box-shadow: none !important;
-  text-shadow: none !important;
-  transform: none !important;
-  filter: none !important;
-}
-:root .mp-command-sidebar button:not(.mp-command-brand-icon-only):hover:not(:disabled)::after,
-:root .mp-command-topbar button:hover:not(:disabled)::after,
-:root .mp-maker-workspace button:hover:not(:disabled)::after,
-:root .mp-enterprise-history button:hover:not(:disabled)::after,
-:root .mp-admin-panel button:hover:not(:disabled)::after,
-:root .mp-auth-screen button:hover:not(:disabled)::after {
-  opacity: 0 !important;
-  animation: none !important;
-}
-
-
 /* Final correction: neutral focus must win over earlier component-level blue/teal rules. */
 :root .mp-app-shell .mp-maker-workspace .mp-form-stack input:focus,
 :root .mp-app-shell .mp-maker-workspace .mp-form-stack input:focus-visible,
@@ -2057,134 +1940,6 @@ body::before, body::after {
   outline: none !important;
   box-shadow: none !important;
 }
-/* OPS Real Save's existing hover is the single reference for ordinary buttons. */
-:root .mp-app-shell button:hover:not(:disabled):not(.mp-command-brand-icon-only):not(.mp-row-remove):not(.mp-history-danger-button):not([aria-label="Tutup riwayat"]) {
-  border-color: #63cff3 !important;
-  background: #63cff3 !important;
-  background-color: #63cff3 !important;
-  color: #101419 !important;
-  -webkit-text-fill-color: #101419 !important;
-  box-shadow: none !important;
-  text-shadow: none !important;
-  transform: none !important;
-  filter: none !important;
-}
-:root .mp-app-shell button:hover:not(:disabled):not(.mp-command-brand-icon-only):not(.mp-row-remove):not(.mp-history-danger-button):not([aria-label="Tutup riwayat"])::after {
-  opacity: 0 !important;
-  animation: none !important;
-}
-
-
-/* User correction: blue row focus is Pencairan-only; all action buttons share OPS Real Save hover. */
-/* Focus highlight: only editable rows inside the Pencairan workspace.
-   This intentionally restores the blue full-row border removed by the previous neutral-focus override. */
-:root .mp-app-shell .mp-maker-workspace .mp-form-stack .mp-rab-row:has(:is(input, select, textarea):focus:not(:disabled):not([readonly])),
-:root .mp-app-shell .mp-maker-workspace .mp-form-stack .mp-ops-row:has(:is(input, select, textarea):focus:not(:disabled):not([readonly])),
-:root .mp-app-shell .mp-maker-workspace .mp-form-stack .mp-payment-row:has(:is(input, select, textarea):focus:not(:disabled):not([readonly])) {
-  position: relative !important;
-  border: 1px solid #30bced !important;
-  border-color: #30bced !important;
-  border-radius: 7px !important;
-  background: rgb(48 188 237 / 7%) !important;
-  box-shadow: inset 0 0 0 1px rgb(48 188 237 / 14%) !important;
-  outline: none !important;
-  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease !important;
-}
-/* Some RAB rows are visually borderless by default; make the active row outline explicit. */
-:root .mp-app-shell .mp-maker-workspace .mp-form-stack .mp-rab-row:has(:is(input, select, textarea):focus:not(:disabled):not([readonly])),
-:root .mp-app-shell .mp-maker-workspace .mp-form-stack .mp-ops-row:has(:is(input, select, textarea):focus:not(:disabled):not([readonly])),
-:root .mp-app-shell .mp-maker-workspace .mp-form-stack .mp-payment-row:has(:is(input, select, textarea):focus:not(:disabled):not([readonly])) {
-  outline: 1px solid #30bced !important;
-  outline-offset: -1px !important;
-}
-
-/* OPS Real Simpan hover reference: #63cff3 fill/border, dark text, no glow.
-   Apply identically to every enabled action button across application surfaces. */
-:root .mp-app-shell .mp-command-sidebar button:hover:not(:disabled):not(.mp-command-brand-icon-only),
-:root .mp-app-shell .mp-command-topbar button:hover:not(:disabled),
-:root .mp-app-shell .mp-maker-workspace button:hover:not(:disabled):not(.mp-command-brand-icon-only),
-:root .mp-app-shell .mp-enterprise-history button:hover:not(:disabled),
-:root .mp-app-shell .mp-admin-panel button:hover:not(:disabled),
-:root .mp-app-shell .mp-auth-screen button:hover:not(:disabled) {
-  border-color: #63cff3 !important;
-  background: #63cff3 !important;
-  background-color: #63cff3 !important;
-  background-image: none !important;
-  color: #101419 !important;
-  -webkit-text-fill-color: #101419 !important;
-  box-shadow: none !important;
-  text-shadow: none !important;
-  transform: none !important;
-  filter: none !important;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease !important;
-}
-:root .mp-app-shell .mp-command-sidebar button:hover:not(:disabled):not(.mp-command-brand-icon-only)::after,
-:root .mp-app-shell .mp-command-topbar button:hover:not(:disabled)::after,
-:root .mp-app-shell .mp-maker-workspace button:hover:not(:disabled):not(.mp-command-brand-icon-only)::after,
-:root .mp-app-shell .mp-enterprise-history button:hover:not(:disabled)::after,
-:root .mp-app-shell .mp-admin-panel button:hover:not(:disabled)::after,
-:root .mp-app-shell .mp-auth-screen button:hover:not(:disabled)::after {
-  opacity: 0 !important;
-  animation: none !important;
-}
-
-
-/* Unified final button contract: normal actions blue/white; destructive actions red/black. */
-/* One authoritative hover contract.
-   Normal clickable actions: blue fill + white text.
-   Destructive actions: red fill + near-black text.
-   Keep default, active, disabled and keyboard-focus states unchanged. */
-:root .mp-app-shell button:not(.mp-command-brand-icon-only):not(.mp-row-remove):not(.mp-history-danger-button):hover:not(:disabled),
-:root .mp-app-shell :is(
-  .mp-command-sidebar,
-  .mp-command-topbar,
-  .mp-maker-workspace,
-  .mp-enterprise-history,
-  .mp-history-dialog,
-  .mp-ops-real-dialog,
-  .mp-admin-panel,
-  .mp-auth-screen
-) button:not(.mp-command-brand-icon-only):not(.mp-row-remove):not(.mp-history-danger-button):hover:not(:disabled) {
-  border-color: #1682a8 !important;
-  background: #1682a8 !important;
-  background-color: #1682a8 !important;
-  background-image: none !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  box-shadow: none !important;
-  text-shadow: none !important;
-  transform: none !important;
-  filter: none !important;
-  opacity: 1 !important;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease !important;
-}
-
-/* Destructive actions only: delete transaction/history and row removal. */
-:root .mp-app-shell button:is(.mp-history-danger-button, .mp-row-remove):hover:not(:disabled),
-:root .mp-app-shell .mp-enterprise-history button:is(.mp-history-danger-button, .mp-row-remove):hover:not(:disabled),
-:root .mp-app-shell .mp-ops-real-dialog button.mp-history-danger-button:hover:not(:disabled) {
-  border: 1px solid #fc5130 !important;
-  border-color: #fc5130 !important;
-  background: #fc5130 !important;
-  background-color: #fc5130 !important;
-  background-image: none !important;
-  color: #050401 !important;
-  -webkit-text-fill-color: #050401 !important;
-  box-shadow: none !important;
-  text-shadow: none !important;
-  transform: none !important;
-  filter: none !important;
-  opacity: 1 !important;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease !important;
-}
-
-/* Disable only the decorative animated border while pointer-hovering.
-   Keyboard focus rings and all non-hover focus behavior remain as defined. */
-:root .mp-app-shell button:hover:not(:disabled)::after {
-  opacity: 0 !important;
-  animation: none !important;
-}
-
 /* OPS Real amount: the outer wrapper owns the border. Keep the caret neutral/white
    on focus; do not change the separate Catatan focus treatment. */
 :root .mp-app-shell .mp-ops-real-dialog input.mp-ops-real-amount-control:focus,
