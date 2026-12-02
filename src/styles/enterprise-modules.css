@@ -2117,9 +2117,9 @@ html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-note-control:focu
   transition: none !important;
 }
 
-/* Admin Panel > Daftar Akun: make the Dapur selector 30% narrower. */
+/* Admin Panel > Daftar Akun: fixed compact width; override the earlier percentage rule. */
 html body #root .mp-app-shell .mp-admin-panel label:has(> select[aria-label="Dapur untuk melihat akun"]) > select[aria-label="Dapur untuk melihat akun"] {
-  width: 70% !important;
+  width: 220px !important;
 }
 
 /* Operational row close: neutral white by default; red glyph only on hover. */
@@ -2179,11 +2179,5 @@ html body #root .mp-app-shell .mp-enterprise-history .mp-history-status {
   line-height: 1 !important;
   box-shadow: none !important;
   cursor: default !important;
-}
-
-/* Admin Panel > Daftar Akun: compact kitchen selector width. */
-html body #root .mp-app-shell .mp-admin-panel select.mp-admin-account-kitchen-select {
-  width: 220px !important;
-  max-width: 100% !important;
 }
 
