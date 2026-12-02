@@ -1411,7 +1411,7 @@ body::before, body::after {
 :root .mp-command-brand.mp-command-brand-icon-only:hover {
   background: transparent !important;
 }
-:root .mp-command-user-copy small { display: none !important; }
+:root .mp-command-user--admin .mp-command-user-copy small { display: none !important; }
 :root .mp-command-user-copy strong { font-size: 13px !important; font-weight: 600 !important; }
 :root .mp-command-avatar {
   display: grid !important;
@@ -1474,4 +1474,18 @@ body::before, body::after {
   :root .mp-ops-real-dialog .mp-ops-real-form-row > .mp-ops-real-note-control {
     grid-column: 1 / -1;
   }
+}
+
+@media (max-width: 420px) {
+  :root .mp-ops-real-dialog .mp-ops-real-form-row > button {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  :root .mp-ops-real-dialog .mp-ops-real-form-row > .mp-ops-real-note-control {
+    grid-row: 3;
+  }
+}
+:root .mp-ops-real-dialog button[data-button-kind="primary"] {
+  width: 90px !important;
+  min-width: 90px !important;
 }
