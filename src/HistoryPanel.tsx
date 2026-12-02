@@ -364,7 +364,7 @@ export default function HistoryPanel({ token, role, kitchenId, kitchenName, tran
   return (
       <section
         aria-labelledby="mp-history-title"
-        className="mp-enterprise-history mp-history-dialog flex min-w-0 w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-slate-700/80 bg-[#0b1422]"
+        className="mp-enterprise-history mp-history-dialog flex min-w-0 w-full !max-w-5xl !max-h-none flex-col overflow-hidden rounded-xl border border-slate-700/80 bg-[#0b1422]"
       >
         <header className="mp-history-header flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-800/90 px-4 py-3.5 sm:px-5">
           <div className="min-w-0">
