@@ -159,7 +159,7 @@ Deno.serve(async (request: Request) => {
         return json(request, { error: "Akses dapur ditolak" }, 403);
       }
 
-      const selectColumns = "id,source_system,source_record_id,transaction_date,kitchen_id,amount,note,version,created_at,created_by,source_created_by,source_created_role,edited_by,edited_role,edited_source,edited_at";
+      const selectColumns = "id,source_system,source_record_id,transaction_date,kitchen_id,amount,note,version,created_at,created_by,source_created_by,source_created_role,source_created_name,edited_by,edited_role,edited_name,edited_source,edited_at";
       const findSharedRecords = async () => {
         const { data, error } = await db.from("transactions")
           .select(selectColumns)
