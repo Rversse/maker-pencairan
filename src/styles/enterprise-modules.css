@@ -1339,10 +1339,6 @@ body::before, body::after {
   background: #171b20 !important;
   color: #f1f3f5 !important;
 }
-:root .mp-ops-real-dialog .mp-ops-real-note-control:focus {
-  border-color: #30bced !important;
-  outline: 2px solid rgb(48 188 237 / 14%) !important;
-}
 @media (max-width: 760px) {
   :root .mp-ops-real-dialog .mp-ops-real-form-row {
     grid-template-columns: minmax(0, 170px) minmax(120px, 1fr) 36px !important;
