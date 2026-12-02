@@ -136,14 +136,24 @@ Deno.serve(async (request: Request) => {
 
     if (
       action === "ops_real_get" ||
+      action === "ops_real_list" ||
       action === "ops_real_create" ||
       action === "ops_real_update" ||
       action === "ops_real_delete"
     ) {
       const kitchenId = body?.kitchen_id;
       const transactionDate = body?.transaction_date;
-      if (!isUuid(kitchenId) || !validDate(transactionDate)) {
-        return json(request, { error: "Dapur atau tanggal OPS REAL tidak valid" }, 400);
+      const dateFrom = body?.date_from;
+      const dateTo = body?.date_to;
+      if (!isUuid(kitchenId)) {
+        return json(request, { error: "Dapur OPS REAL tidak valid" }, 400);
+      }
+      if (action === "ops_real_list") {
+        if (!validDate(dateFrom) || !validDate(dateTo) || dateFrom > dateTo) {
+          return json(request, { error: "Rentang tanggal OPS REAL tidak valid" }, 400);
+        }
+      } else if (!validDate(transactionDate)) {
+        return json(request, { error: "Tanggal OPS REAL tidak valid" }, 400);
       }
       if (!(await canAccessKitchen(kitchenId))) {
         return json(request, { error: "Akses dapur ditolak" }, 403);
@@ -166,6 +176,24 @@ Deno.serve(async (request: Request) => {
         try {
           const records = await findSharedRecords();
           return json(request, { ok: true, records, record: records[0] ?? null });
+        } catch (error) {
+          return json(request, { error: error instanceof Error ? error.message : "Data OPS Real gagal dimuat" }, 503);
+        }
+      }
+
+      if (action === "ops_real_list") {
+        try {
+          const { data, error } = await db.from("transactions")
+            .select(selectColumns)
+            .eq("flow_type", "ops_disbursement_real")
+            .eq("category", "OPS")
+            .eq("kitchen_id", kitchenId)
+            .gte("transaction_date", dateFrom)
+            .lte("transaction_date", dateTo)
+            .order("transaction_date", { ascending: false })
+            .order("created_at", { ascending: false });
+          if (error) throw new Error("Data OPS Real gagal diperiksa");
+          return json(request, { ok: true, records: data ?? [] });
         } catch (error) {
           return json(request, { error: error instanceof Error ? error.message : "Data OPS Real gagal dimuat" }, 503);
         }

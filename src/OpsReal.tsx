@@ -7,6 +7,8 @@ type BaseProps = {
   kitchenId: string
   kitchenName: string
   transactionDate: string
+  dateFrom?: string
+  dateTo?: string
 }
 const money = (value: string | number) => new Intl.NumberFormat('id-ID').format(Number(value) || 0)
 const digits = (value: string) => value.replace(/\D/g, '')
@@ -125,6 +127,7 @@ export function OpsRealModal({ token, kitchenId, kitchenName, transactionDate, o
 
 type OpsRealRecord = {
   id: string
+  transaction_date: string
   amount: number
   note: string | null
   version: number
@@ -143,9 +146,10 @@ export function OpsRealHistoryItem(props: BaseProps) {
     setBusy(true)
     try {
       const data = await request(props.token, {
-        action: 'ops_real_get',
+        action: 'ops_real_list',
         kitchen_id: props.kitchenId,
-        transaction_date: props.transactionDate
+        date_from: props.dateFrom ?? props.transactionDate,
+        date_to: props.dateTo ?? props.transactionDate
       })
       setRecords(Array.isArray(data.records) ? data.records : data.record ? [data.record] : [])
       setError('')
@@ -154,7 +158,7 @@ export function OpsRealHistoryItem(props: BaseProps) {
     } finally {
       setBusy(false)
     }
-  }, [props.token, props.kitchenId, props.transactionDate])
+  }, [props.token, props.kitchenId, props.transactionDate, props.dateFrom, props.dateTo])
 
   useEffect(() => {
     const timer = window.setTimeout(() => { void load() }, 0)
@@ -194,7 +198,7 @@ export function OpsRealHistoryItem(props: BaseProps) {
     try {
       await navigator.clipboard.writeText([
         '*Operasional Real*',
-        dateLabel(props.transactionDate) + ' : Rp ' + money(record.amount),
+        dateLabel(record.transaction_date) + ' : Rp ' + money(record.amount),
         'Catatan : ' + (record.note ?? '')
       ].join('\n'))
       setError('')
@@ -205,14 +209,14 @@ export function OpsRealHistoryItem(props: BaseProps) {
 
   async function remove(record: OpsRealRecord) {
     if (deleting) return
-    if (!window.confirm('Hapus transaksi OPS Real sebesar Rp ' + money(record.amount) + ' untuk ' + props.kitchenName + ' tanggal ' + dateLabel(props.transactionDate) + '?')) return
+    if (!window.confirm('Hapus transaksi OPS Real sebesar Rp ' + money(record.amount) + ' untuk ' + props.kitchenName + ' tanggal ' + dateLabel(record.transaction_date) + '?')) return
     setDeleting(true)
     setError('')
     try {
       await request(props.token, {
         action: 'ops_real_delete',
         kitchen_id: props.kitchenId,
-        transaction_date: props.transactionDate,
+        transaction_date: record.transaction_date,
         transaction_id: record.id,
         expected_version: record.version
       })
@@ -231,6 +235,7 @@ export function OpsRealHistoryItem(props: BaseProps) {
         <div key={record.id} className="mp-history-list-item flex w-full min-w-0 flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800/90 bg-slate-900/55 px-3.5 py-3 text-left sm:px-4">
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-slate-100">OPS Real · Rp {money(record.amount)}</p>
+            <p className="mt-1 text-[10px] font-semibold text-sky-300">{dateLabel(record.transaction_date)}</p>
             <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-slate-300 [overflow-wrap:anywhere]">
               <span className="font-semibold text-slate-400">Catatan:</span> {record.note?.trim() || '-'}
             </p>
@@ -246,10 +251,12 @@ export function OpsRealHistoryItem(props: BaseProps) {
           </div>
         </div>
       ))}
+      {!busy && records.length === 0 && !error ? <p className="rounded-lg border border-dashed border-slate-700 px-4 py-8 text-center text-xs text-slate-400">Belum ada transaksi OPS Real pada rentang tanggal ini.</p> : null}
       {error ? <p role="alert" className="text-[10px] text-rose-300">{error}</p> : null}
       {editingRecord ? (
         <OpsRealModal
           {...props}
+          transactionDate={editingRecord.transaction_date}
           mode="edit"
           transactionId={editingRecord.id}
           initialAmount={String(editingRecord.amount)}
