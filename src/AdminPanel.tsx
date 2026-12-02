@@ -84,6 +84,7 @@ export default function AdminPanel({ token }: { token: string }) {
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [kitchenId, setKitchenId] = useState('')
+  const [accountKitchenSelection, setAccountKitchenSelection] = useState('')
   const [initialPassword, setInitialPassword] = useState('')
   const [showInitialPassword, setShowInitialPassword] = useState(false)
   const [includeSymbols, setIncludeSymbols] = useState(false)
@@ -103,6 +104,10 @@ export default function AdminPanel({ token }: { token: string }) {
     try {
       const result = await adminRequest<AdminList & { ok: boolean }>(token, { action: 'list' })
       setData({ accountants: result.accountants ?? [], available_kitchens: result.available_kitchens ?? [] })
+      setAccountKitchenSelection(current => {
+        const accountKitchenIds = (result.accountants ?? []).map(account => account.kitchen?.id ?? 'unassigned')
+        return current && accountKitchenIds.includes(current) ? current : accountKitchenIds[0] ?? ''
+      })
       setKitchenId((current) => current && result.available_kitchens.some((k) => k.id === current)
         ? current
         : result.available_kitchens[0]?.id ?? '')
@@ -232,6 +237,16 @@ export default function AdminPanel({ token }: { token: string }) {
     }
   }
 
+  const accountKitchenOptions = Array.from(new Map(
+    data.accountants.map(account => {
+      const id = account.kitchen?.id ?? 'unassigned'
+      return [id, { id, name: account.kitchen?.name ?? 'Dapur belum ditetapkan' }] as const
+    })
+  ).values())
+  const filteredAccounts = data.accountants.filter(account =>
+    (account.kitchen?.id ?? 'unassigned') === accountKitchenSelection
+  )
+
   return (
     <section className="mp-admin-panel mx-auto w-full max-w-5xl space-y-5">
       {toast && <div role="status" className="mp-admin-toast fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-md rounded-xl border border-teal-700/60 bg-slate-900 px-4 py-3 text-sm text-teal-100 shadow-xl sm:bottom-5 sm:left-auto sm:right-5">{toast}</div>}
@@ -263,7 +278,7 @@ export default function AdminPanel({ token }: { token: string }) {
         <div className="mp-admin-status-card mb-5 rounded-xl border border-slate-700/75 bg-slate-950/45 p-3 sm:p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
-              <h4 className="text-sm font-semibold text-white">Status Input Hari Ini</h4>
+              <h4 className="text-sm font-semibold text-white">Status Input Data</h4>
               <p className="mt-0.5 text-[10px] text-slate-400">{formatDailyDate(dailyStatusDate)} · {dailyStatus.filter(item => item.submitted).length} dari {dailyStatus.length} dapur sudah input</p>
             </div>
             <button type="button" onClick={() => void loadDailyStatus()} disabled={dailyStatusLoading} aria-label="Muat ulang status input harian" title="Muat ulang status" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-slate-700 bg-slate-800/70 text-sm text-slate-200 disabled:opacity-40">↻</button>
@@ -275,28 +290,13 @@ export default function AdminPanel({ token }: { token: string }) {
           ) : dailyStatus.length === 0 ? (
             <p className="mt-3 text-xs text-slate-500">Tidak ada dapur aktif.</p>
           ) : (
-            <div className="mt-3 max-h-56 overflow-y-auto rounded-lg border border-slate-800/80">
-              <table className="w-full border-collapse text-left text-xs">
-                <thead className="sticky top-0 bg-slate-900/95 text-[10px] uppercase tracking-wider text-slate-500">
-                  <tr>
-                    <th scope="col" className="px-3 py-2 font-semibold">Dapur</th>
-                    <th scope="col" className="px-3 py-2 text-right font-semibold">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/70">
-                  {dailyStatus.map(kitchen => (
-                    <tr key={kitchen.id} className="transition-colors">
-                      <th scope="row" className="px-3 py-2 font-medium text-slate-200">{kitchen.name}</th>
-                      <td className="px-3 py-2 text-right">
-                        <span className={`inline-flex items-center justify-end gap-2 font-medium ${kitchen.submitted ? 'text-emerald-300' : 'text-rose-300'}`}>
-                          <span aria-hidden="true" className={`h-2 w-2 rounded-full ${kitchen.submitted ? 'bg-emerald-400' : 'bg-rose-400'}`} />
-                          {kitchen.submitted ? 'Sudah input' : 'Belum input'}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-3">
+              {dailyStatus.map(kitchen => (
+                <div key={kitchen.id} className="flex min-w-0 items-center gap-2 rounded-lg border border-slate-800/80 bg-slate-900/45 px-3 py-2.5">
+                  <span aria-label={kitchen.submitted ? 'Sudah input' : 'Belum input'} title={kitchen.submitted ? 'Sudah input' : 'Belum input'} className={`h-2.5 w-2.5 shrink-0 rounded-full ${kitchen.submitted ? 'bg-emerald-400' : 'bg-rose-400'}`} />
+                  <span className="truncate text-xs font-medium text-slate-200">{kitchen.name}</span>
+                </div>
+              ))}
             </div>
           )}
         </div>
@@ -331,7 +331,13 @@ export default function AdminPanel({ token }: { token: string }) {
           <p className="mt-4 rounded-lg border border-slate-700 bg-slate-950/60 p-3 text-sm text-slate-400">Belum ada akun Akuntan. Buat akun dari dapur aktif di atas.</p>
         ) : (
           <div className="mt-4 space-y-3">
-            {data.accountants.map((account) => (
+            <label className="block max-w-sm text-xs font-medium text-slate-300">Pilih dapur
+              <select value={accountKitchenSelection} onChange={event => setAccountKitchenSelection(event.target.value)} aria-label="Pilih dapur untuk melihat akun" className="mp-global-filter-control mt-1.5 w-full">
+                {accountKitchenOptions.map(kitchen => <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>)}
+              </select>
+            </label>
+            <div className="space-y-3">
+            {filteredAccounts.map((account) => (
               <article key={account.user_id} className="rounded-xl border border-slate-700/80 bg-slate-950/55 p-3 sm:p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
@@ -353,6 +359,7 @@ export default function AdminPanel({ token }: { token: string }) {
                 </div>
               </article>
             ))}
+            </div>
           </div>
         )}
       </div>
