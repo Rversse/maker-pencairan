@@ -203,7 +203,7 @@ async function historyRequest<T>(token: string, body: Record<string, unknown>): 
   if (error || data?.error) throw new Error(data?.error ?? error?.message ?? 'Riwayat gagal dimuat.')
   return data as T
 }
-export default function HistoryPanel({ token, role, kitchenId, kitchens = [], showKitchenSelector = false, onKitchenChange, transactionDate, onLoadSnapshot, onRefreshSnapshot, onStartChange }: Props) {
+export default function HistoryPanel({ token, role, kitchenId, kitchenName, kitchens = [], showKitchenSelector = false, onKitchenChange, transactionDate, onLoadSnapshot, onRefreshSnapshot, onStartChange }: Props) {
   const [dateFrom, setDateFrom] = useState(transactionDate)
   const [dateTo, setDateTo] = useState(transactionDate)
   const [rows, setRows] = useState<HistoryRow[]>([])
