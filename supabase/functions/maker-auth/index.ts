@@ -176,7 +176,7 @@ Deno.serve(async (request: Request) => {
 
       if (credential) {
         const { data, error } = await db.from("maker_profiles")
-          .select("user_id,role,display_name,is_active").eq("user_id", credential.maker_user_id).maybeSingle();
+          .select("user_id,role,display_name,accountant_name,is_active").eq("user_id", credential.maker_user_id).maybeSingle();
         if (error) return json(request, { error: "Authentication temporarily unavailable" }, 503);
         profile = data;
       }
@@ -232,7 +232,7 @@ Deno.serve(async (request: Request) => {
       return json(request, {
         ok: true, access_token: sessionToken, token_type: "Bearer", expires_at: expiresAt,
         must_change_credential: credential.must_change_credential || legacyAdminMigration,
-        user: { id: profile.user_id, role: profile.role, display_name: profile.display_name },
+        user: { id: profile.user_id, role: profile.role, display_name: profile.role === "accountant" ? (profile.accountant_name?.trim() || "Nama Akuntan") : profile.display_name },
       });
     }
 
@@ -313,7 +313,7 @@ Deno.serve(async (request: Request) => {
 
       const { data: profile, error: profileError } = await db
         .from("maker_profiles")
-        .select("user_id,role,display_name,is_active")
+        .select("user_id,role,display_name,accountant_name,is_active")
         .eq("user_id", session.maker_user_id)
         .maybeSingle();
       if (profileError) return json(request, { error: "Session service unavailable" }, 503);
@@ -333,7 +333,7 @@ Deno.serve(async (request: Request) => {
       return json(request, {
         ok: true,
         expires_at: session.expires_at,
-        user: { id: profile.user_id, role: profile.role, display_name: profile.display_name },
+        user: { id: profile.user_id, role: profile.role, display_name: profile.role === "accountant" ? (profile.accountant_name?.trim() || "Nama Akuntan") : profile.display_name },
         must_change_credential: credential.must_change_credential,
       });
     }
