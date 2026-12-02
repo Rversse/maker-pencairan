@@ -106,11 +106,10 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
             disabled={!onTransactionDateChange || busy}
             className="mp-date-width-170"
           />
-          <div className="flex h-10 min-w-0 items-center gap-3 rounded-lg border border-slate-700 bg-slate-950 px-3 transition focus-within:border-cyan-500">
+          <div className="flex h-10 min-w-0 items-center gap-3 rounded-lg border border-slate-700 bg-slate-950 px-3 transition focus-within:border-slate-700">
             <span className="shrink-0 text-xs font-semibold text-slate-500">Rp</span>
             <input
               id="mp-ops-real-amount"
-              autoFocus
               inputMode="numeric"
               value={amount ? money(digits(amount)) : ''}
               onChange={event => {
@@ -125,7 +124,6 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
               }}
               maxLength={9}
               onKeyDown={event => { if (event.key === 'Enter') void save() }}
-              placeholder="Nominal"
               aria-label="Nominal OPS Real"
               className="mp-ops-real-amount-control h-full min-h-0 min-w-0 w-full border-0 bg-transparent p-0 text-right text-sm font-semibold tabular-nums text-white outline-none shadow-none placeholder:text-slate-500"
             />
@@ -138,7 +136,7 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
             onChange={event => setNote(event.target.value)}
             placeholder="Catatan wajib diisi"
             aria-label="Catatan OPS Real"
-            className="mp-ops-real-note-control block min-h-[40px] w-full min-w-0 max-w-full box-border resize-none overflow-hidden rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm font-normal leading-relaxed text-white outline-none placeholder:text-slate-500 focus:border-cyan-500 [overflow-wrap:anywhere]"
+            className="mp-ops-real-note-control block min-h-[40px] w-full min-w-0 max-w-full box-border resize-none overflow-hidden rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm font-normal leading-relaxed text-white outline-none placeholder:text-slate-500 focus:border-slate-700 [overflow-wrap:anywhere]"
           />
           {showClose && <button type="button" onClick={onClose} disabled={busy} aria-label="Tutup" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-700 bg-slate-900 text-base text-slate-300 transition hover:border-slate-500 hover:text-white disabled:opacity-50">×</button>}
         </div>
