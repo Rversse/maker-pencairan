@@ -2202,6 +2202,15 @@ html body #root .mp-app-shell main :is(
   background-color: var(--color-surface) !important;
   color: var(--color-text) !important;
 }
+html body #root .mp-app-shell main select.mp-kitchen-select:focus,
+html body #root .mp-app-shell main select.mp-kitchen-select:focus-visible,
+html body #root .mp-app-shell main select#workspace-kitchen.mp-kitchen-select:focus,
+html body #root .mp-app-shell main select#workspace-kitchen.mp-kitchen-select:focus-visible,
+html body #root .mp-app-shell main select.mp-global-filter-control:focus,
+html body #root .mp-app-shell main select.mp-global-filter-control:focus-visible {
+  outline: 2px solid var(--color-focus-ring) !important;
+  outline-offset: 2px !important;
+}
 
 /* All Pencairan nominal controls accept at most nine digits; the formatter
    may add separators, so the limit is enforced on the digit-only value in TSX. */
