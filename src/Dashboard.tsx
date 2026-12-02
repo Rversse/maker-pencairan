@@ -211,11 +211,11 @@ export default function Dashboard({ token }: { token: string }) {
         </div>
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-end">
           <label className="block text-xs font-medium text-slate-400">Dari tanggal
-            <DateField value={range.from} onChange={value => updateRange('from', value)} ariaLabel="Tanggal awal dashboard" className="mt-1.5 w-full" />
+            <DateField value={range.from} onChange={value => updateRange('from', value)} ariaLabel="Tanggal awal dashboard" max={range.to} className="mt-1.5 w-full" />
           </label>
           <span className="hidden pb-3 text-xs text-slate-600 sm:block">sampai</span>
           <label className="block text-xs font-medium text-slate-400">Sampai tanggal
-            <DateField value={range.to} onChange={value => updateRange('to', value)} ariaLabel="Tanggal akhir dashboard" className="mt-1.5 w-full" />
+            <DateField value={range.to} onChange={value => updateRange('to', value)} ariaLabel="Tanggal akhir dashboard" min={range.from} max={today} className="mt-1.5 w-full" />
           </label>
         </div>
       </section>
