@@ -4462,7 +4462,7 @@ main .mp-form-stack .mp-salary-flex-row:has(.mp-revision-nominal){
 
 
 
-/* Ops Harian bank field: widen by another 5px; GAS remains untouched. */
+/* Ops Harian Bank and GAS selectors: widen each by 5px. */
 @media (min-width: 640px) {
   main .mp-form-stack .mp-ops-flex-row > .mp-ops-bank {
     min-width: 95px !important;
