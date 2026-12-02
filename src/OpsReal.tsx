@@ -55,7 +55,7 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
     const field = noteRef.current
     if (!field) return
     field.style.height = 'auto'
-    field.style.height = `${Math.max(field.scrollHeight, 88)}px`
+    field.style.height = `${Math.max(field.scrollHeight, 40)}px`
   }, [note])
   async function save() {
     const value = digits(amount)
@@ -98,7 +98,7 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
   }
   return (
       <section aria-label="Form OPS Real" className="mp-ops-real-dialog w-full !max-w-none !shadow-none rounded-xl border border-slate-700 bg-[#111b2a] p-4">
-        <div className={`mb-4 grid min-w-0 items-end gap-3 ${showClose ? "grid-cols-[minmax(140px,170px)_minmax(180px,240px)_36px]" : "grid-cols-[minmax(140px,170px)_minmax(180px,240px)]"}`}>
+        <div className={`mp-ops-real-form-row mb-3 grid min-w-0 items-center gap-3 ${showClose ? "grid-cols-[170px_minmax(150px,220px)_minmax(220px,1fr)_36px]" : "grid-cols-[170px_minmax(150px,220px)_minmax(220px,1fr)]"}`}>
           <DateField
             value={transactionDate}
             onChange={value => onTransactionDateChange?.(value)}
@@ -106,51 +106,46 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
             disabled={!onTransactionDateChange || busy}
             className="mp-date-width-170"
           />
-          <div className="min-w-0">
-            <label htmlFor="mp-ops-real-amount" className="mb-1.5 block text-xs font-semibold text-slate-300">Nominal</label>
-            <div className="flex h-10 min-w-0 items-center gap-3 rounded-lg border border-slate-700 bg-slate-950 px-3 transition focus-within:border-cyan-500">
-              <span className="shrink-0 text-xs font-semibold text-slate-500">Rp</span>
-              <input
-                id="mp-ops-real-amount"
-                autoFocus
-                inputMode="numeric"
-                value={amount ? money(digits(amount)) : ''}
-                onChange={event => {
-                  const next = digits(event.target.value)
-                  if (next.length > 9) {
-                    setAmount(next.slice(0, 9))
-                    setError('Maksimum nominal OPS Real Rp999.999.999.')
-                    return
-                  }
-                  setAmount(next)
-                  setError('')
-                }}
-                maxLength={9}
-                onKeyDown={event => { if (event.key === 'Enter') void save() }}
-                placeholder="0"
-                aria-label="Nominal OPS Real"
-                className="mp-ops-real-amount-control h-full min-h-0 min-w-0 w-full border-0 bg-transparent p-0 text-right text-sm font-semibold tabular-nums text-white outline-none shadow-none placeholder:text-slate-600"
-              />
-            </div>
+          <div className="flex h-10 min-w-0 items-center gap-3 rounded-lg border border-slate-700 bg-slate-950 px-3 transition focus-within:border-cyan-500">
+            <span className="shrink-0 text-xs font-semibold text-slate-500">Rp</span>
+            <input
+              id="mp-ops-real-amount"
+              autoFocus
+              inputMode="numeric"
+              value={amount ? money(digits(amount)) : ''}
+              onChange={event => {
+                const next = digits(event.target.value)
+                if (next.length > 9) {
+                  setAmount(next.slice(0, 9))
+                  setError('Maksimum nominal OPS Real Rp999.999.999.')
+                  return
+                }
+                setAmount(next)
+                setError('')
+              }}
+              maxLength={9}
+              onKeyDown={event => { if (event.key === 'Enter') void save() }}
+              placeholder="Nominal"
+              aria-label="Nominal OPS Real"
+              className="mp-ops-real-amount-control h-full min-h-0 min-w-0 w-full border-0 bg-transparent p-0 text-right text-sm font-semibold tabular-nums text-white outline-none shadow-none placeholder:text-slate-500"
+            />
           </div>
-          {showClose && <button type="button" onClick={onClose} disabled={busy} aria-label="Tutup" className="mb-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-700 bg-slate-900 text-base text-slate-300 transition hover:border-slate-500 hover:text-white disabled:opacity-50">×</button>}
+          <textarea
+            ref={noteRef}
+            id="mp-ops-real-note"
+            rows={1}
+            value={note}
+            onChange={event => setNote(event.target.value)}
+            placeholder="Catatan..."
+            aria-label="Catatan OPS Real"
+            className="mp-ops-real-note-control block min-h-[40px] w-full min-w-0 max-w-full box-border resize-none overflow-hidden rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm font-normal leading-relaxed text-white outline-none placeholder:text-slate-500 focus:border-cyan-500 [overflow-wrap:anywhere]"
+          />
+          {showClose && <button type="button" onClick={onClose} disabled={busy} aria-label="Tutup" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-700 bg-slate-900 text-base text-slate-300 transition hover:border-slate-500 hover:text-white disabled:opacity-50">×</button>}
         </div>
-        <label htmlFor="mp-ops-real-note" className="mt-4 mb-1.5 block text-xs font-semibold text-slate-300">
-          Catatan <span className="text-rose-400">*</span>
-        </label>
-        <textarea
-          ref={noteRef}
-          id="mp-ops-real-note"
-          rows={3}
-          value={note}
-          onChange={event => setNote(event.target.value)}
-          placeholder="Catatan wajib diisi..."
-          className="block min-h-[88px] w-full max-w-full box-border resize-none overflow-hidden rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm font-normal leading-relaxed text-white outline-none placeholder:text-slate-500 focus:border-cyan-500 [overflow-wrap:anywhere]"
-        />
         {error && <p role="alert" className="mt-2 text-xs text-rose-300">{error}</p>}
         {success && <p role="status" className="mt-2 text-xs text-emerald-300">{success}</p>}
-        <div className="mt-5 flex justify-end gap-2">
-          <button type="button" data-button-kind="primary" disabled={busy} onClick={() => void save()} className="h-9 rounded-lg px-3 text-xs font-semibold disabled:opacity-40">{busy ? 'Menyimpan...' : 'Simpan'}</button>
+        <div className="mt-3 flex justify-end gap-2">
+          <button type="button" data-button-kind="primary" disabled={busy} onClick={() => void save()} className="h-8 min-w-[81px] rounded-lg px-2.5 text-xs font-semibold disabled:opacity-40">{busy ? 'Menyimpan...' : 'Simpan'}</button>
         </div>
       </section>
   )

@@ -269,15 +269,19 @@ export default function AuthApp() {
   if (!auth) return <LoginScreen onLogin={login} />
   if (auth.mustChange) return <ChangePasswordScreen onSave={changePassword} />
 
-  const displayName = auth.user.role === 'admin' ? 'Administrator' : auth.user.display_name.replace(/^Akuntan\\s+/i, '')
   const isAdmin = auth.user.role === 'admin'
+  const displayName = isAdmin ? 'Admin' : auth.user.display_name.replace(/^Akuntan\\s+/i, '')
 
   return (
     <div className="mp-app-shell mp-command-shell min-h-screen bg-slate-950 text-white">
       <aside className="mp-command-sidebar">
-        <button type="button" className="mp-command-brand" onClick={() => setView('workspace')} aria-label="Ke Pencairan">
-          <span className="mp-command-brand-mark">MP</span>
-          <span><strong>MAKER</strong><small>PENCAIRAN</small></span>
+        <button type="button" className="mp-command-brand mp-command-brand-icon-only" onClick={() => setView('workspace')} aria-label="Ke Pencairan">
+          <span className="mp-command-brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="4" y="3" width="16" height="18" rx="2" />
+              <path d="M8 8h8M8 12h8M8 16h5" />
+            </svg>
+          </span>
         </button>
         <nav className="mp-command-nav" aria-label="Navigasi utama">
           <button type="button" data-active={view === 'workspace'} aria-current={view === 'workspace' ? 'page' : undefined} onClick={() => setView('workspace')}>Pencairan</button>
@@ -288,7 +292,15 @@ export default function AuthApp() {
       </aside>
       <div className="mp-command-main">
         <header className="mp-command-topbar">
-          <div className="mp-command-user"><span className="mp-command-avatar">{isAdmin ? 'AD' : 'AK'}</span><span className="mp-command-user-copy"><strong>{displayName}</strong><small>{isAdmin ? 'ADMINISTRATOR' : 'AKUNTAN'}</small></span><button type="button" onClick={() => void logout()} className="mp-command-logout">Keluar</button></div>
+          <div className={`mp-command-user ${isAdmin ? "mp-command-user--admin" : ""}`}>
+            <span className="mp-command-avatar" aria-hidden="true">
+              {isAdmin ? (
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3 19 6v5c0 4.7-3 8-7 10-4-2-7-5.3-7-10V6l7-3Z" /><path d="m9 12 2 2 4-4" /></svg>
+              ) : 'AK'}
+            </span>
+            <span className="mp-command-user-copy"><strong>{displayName}</strong>{!isAdmin && <small>AKUNTAN</small>}</span>
+            <button type="button" onClick={() => void logout()} className="mp-command-logout">Keluar</button>
+          </div>
         </header>
         {(view === 'workspace' || view === 'ops-real' || view === 'history') && <div className="mp-command-page-container mp-command-workspace">{isAdmin ? <MakerWorkspace token={auth.token} role="admin" page={view} onNavigate={(page) => setView(page)} /> : <MakerWorkspace fixedKitchen token={auth.token} role="accountant" page={view} onNavigate={setView} />}</div>}
         {view === 'admin' && isAdmin && <div className="mp-command-page-container mp-command-admin"><AdminPanel token={auth.token} /></div>}

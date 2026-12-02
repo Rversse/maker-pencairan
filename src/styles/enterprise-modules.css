@@ -1383,3 +1383,109 @@ body::before, body::after {
 :root .mp-auth-screen .mp-auth-eye-button::after {
   content: none !important;
 }
+
+
+/* Compact application identity: icon-only brand, vertically centered in the sidebar. */
+:root .mp-command-brand.mp-command-brand-icon-only {
+  display: flex !important;
+  width: 100% !important;
+  min-height: 64px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 8px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+:root .mp-command-brand.mp-command-brand-icon-only .mp-command-brand-mark {
+  display: grid !important;
+  width: 42px !important;
+  height: 42px !important;
+  place-items: center !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: #30bced !important;
+}
+:root .mp-command-brand.mp-command-brand-icon-only:hover {
+  background: transparent !important;
+}
+:root .mp-command-user--admin .mp-command-user-copy small { display: none !important; }
+:root .mp-command-user-copy strong { font-size: 13px !important; font-weight: 600 !important; }
+:root .mp-command-avatar {
+  display: grid !important;
+  place-items: center !important;
+}
+
+/* Maker kitchen selector and Import action share one vertical center line. */
+:root .mp-maker-controls .mp-maker-toolbar {
+  align-items: center !important;
+  gap: 10px !important;
+}
+:root .mp-maker-controls .mp-maker-toolbar > div:first-child select {
+  height: 36px !important;
+  min-height: 36px !important;
+}
+:root .mp-maker-controls .mp-maker-toolbar > div:nth-child(2) button {
+  height: 36px !important;
+  min-height: 36px !important;
+}
+
+/* OPS Real: date, amount and expanding note share one row on desktop. */
+:root .mp-ops-real-dialog .mp-ops-real-form-row {
+  align-items: center !important;
+}
+:root .mp-ops-real-dialog .mp-ops-real-note-control {
+  min-height: 40px !important;
+  height: 40px;
+  line-height: 1.45 !important;
+  resize: none !important;
+  overflow: hidden !important;
+  overflow-wrap: anywhere !important;
+  white-space: pre-wrap !important;
+  border: 1px solid #3a414b !important;
+  border-radius: 7px !important;
+  background: #171b20 !important;
+  color: #f1f3f5 !important;
+}
+:root .mp-ops-real-dialog .mp-ops-real-note-control:focus {
+  border-color: #30bced !important;
+  outline: 2px solid rgb(48 188 237 / 14%) !important;
+}
+@media (max-width: 760px) {
+  :root .mp-ops-real-dialog .mp-ops-real-form-row {
+    grid-template-columns: minmax(0, 170px) minmax(120px, 1fr) 36px !important;
+    gap: 8px !important;
+  }
+  :root .mp-ops-real-dialog .mp-ops-real-note-control {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+  }
+}
+@media (max-width: 420px) {
+  :root .mp-ops-real-dialog .mp-ops-real-form-row {
+    grid-template-columns: minmax(0, 1fr) 36px !important;
+  }
+  :root .mp-ops-real-dialog .mp-ops-real-form-row > .mp-date-range {
+    grid-column: 1 / -1;
+  }
+  :root .mp-ops-real-dialog .mp-ops-real-form-row > .mp-ops-real-note-control {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 420px) {
+  :root .mp-ops-real-dialog .mp-ops-real-form-row > button {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  :root .mp-ops-real-dialog .mp-ops-real-form-row > .mp-ops-real-note-control {
+    grid-row: 3;
+  }
+}
+:root .mp-ops-real-dialog button[data-button-kind="primary"] {
+  width: 90px !important;
+  min-width: 90px !important;
+}
