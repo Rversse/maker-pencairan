@@ -284,7 +284,7 @@ export default function AuthApp() {
         <nav className="mp-command-nav" aria-label="Navigasi utama">
           {isAdmin && <button type="button" data-active={view === 'dashboard'} onClick={() => setView('dashboard')}>Dashboard</button>}
           <button type="button" data-active={view === 'workspace'} onClick={() => setView('workspace')}>Pencairan</button>
-          <button type="button" data-active={view === 'ops-real'} onClick={() => setView('ops-real')}>Pencairan Real</button>
+          <button type="button" data-active={view === 'ops-real'} onClick={() => setView('ops-real')}>Pencairan Ops Real</button>
           <button type="button" data-active={view === 'history'} onClick={() => setView('history')}>Riwayat Transaksi</button>
           {isAdmin && <><div className="mp-command-nav-label mp-command-nav-label--spaced">ADMINISTRASI</div><button type="button" data-active={view === 'admin'} onClick={() => setView('admin')}>Admin Panel</button></>}
         </nav>
