@@ -581,3 +581,487 @@
 .mp-auth-change-screen .mp-auth-hint { font-size:12px!important; }
 .mp-auth-screen [role="alert"] { animation:ui-feedback-in 180ms ease-out both; }
 @media (max-width:520px) { .mp-auth-screen { align-items:flex-start!important; padding:22px 14px!important; } .mp-auth-card { margin-block:auto; padding:25px 20px!important; border-radius:16px!important; } .mp-auth-title { font-size:23px!important; } .mp-auth-form { gap:17px!important; } }
+
+
+/* ==========================================================================
+   Professional Modern Enterprise — visual-only consolidation
+   Scope: application shell, dashboard, workspace, history, admin and auth.
+   No component behavior, data, or interaction contracts are changed.
+   ========================================================================== */
+
+:root {
+  --color-page: #17191e !important;
+  --color-surface: #202329 !important;
+  --color-surface-raised: #252a31 !important;
+  --color-surface-subtle: #2a3038 !important;
+  --color-surface-inset: #191c21 !important;
+  --color-field: #1a1e24 !important;
+  --color-field-border: #3a414b !important;
+  --color-text: #f1f3f5 !important;
+  --color-text-muted: #a5adb7 !important;
+  --color-text-subtle: #78828e !important;
+  --color-text-focus: #ffffff !important;
+  --color-border: #343b45 !important;
+  --color-border-strong: #46505c !important;
+  --color-divider: #303741 !important;
+  --color-accent: #30bced !important;
+  --color-accent-hover: #30bced !important;
+  --color-accent-soft: rgb(48 188 237 / 11%) !important;
+  --color-accent-border: rgb(48 188 237 / 42%) !important;
+  --color-on-accent: #101419 !important;
+  --color-danger: #f07870 !important;
+  --color-danger-soft: rgb(240 120 112 / 10%) !important;
+  --color-danger-border: rgb(240 120 112 / 42%) !important;
+  --color-success: #55c69a !important;
+  --color-validation-success: #55c69a !important;
+  --color-tag-surface: #252a31 !important;
+  --color-tag-border: #3b434e !important;
+  --color-tag-text: #b4bdc7 !important;
+  --radius-control: 7px !important;
+  --radius-card: 9px !important;
+  --radius-dialog: 11px !important;
+  --shadow-card: 0 2px 8px rgb(0 0 0 / 12%) !important;
+  --shadow-card-hover: 0 3px 10px rgb(0 0 0 / 16%) !important;
+  --shadow-dialog: 0 16px 44px rgb(0 0 0 / 38%) !important;
+  --color-ambient-a: transparent !important;
+  --color-ambient-b: transparent !important;
+  --color-grid: transparent !important;
+}
+
+html, body {
+  background: #17191e !important;
+  color: #f1f3f5 !important;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+
+body::before, body::after {
+  display: none !important;
+  background: none !important;
+}
+
+:root main header h1 {
+  background: none !important;
+  color: #f1f3f5 !important;
+  -webkit-text-fill-color: #f1f3f5 !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.035em !important;
+}
+
+/* App frame and navigation */
+:root .mp-command-shell {
+  --command-bg: #17191e;
+  --command-panel: #202329;
+  --command-line: #343b45;
+  --command-muted: #89929e;
+  display: flex;
+  min-height: 100vh;
+  background: #17191e !important;
+  color: #f1f3f5 !important;
+}
+:root .mp-command-sidebar {
+  width: 232px;
+  min-width: 232px;
+  padding: 20px 13px 15px;
+  background: #1c1f25 !important;
+  border-right: 1px solid #343b45 !important;
+}
+:root .mp-command-brand { color: #f1f3f5 !important; }
+:root .mp-command-brand-mark {
+  border: 1px solid #3b4651;
+  border-radius: 8px !important;
+  background: #252c34 !important;
+  color: #30bced !important;
+}
+:root .mp-command-brand small { color: #89929e !important; }
+:root .mp-command-nav-label { color: #78828e !important; }
+:root .mp-command-nav button {
+  min-height: 38px;
+  border: 1px solid transparent !important;
+  border-radius: 7px !important;
+  background: transparent !important;
+  color: #a5adb7 !important;
+}
+:root .mp-command-nav button:hover {
+  background: #262b32 !important;
+  color: #f1f3f5 !important;
+}
+:root .mp-command-nav button[data-active="true"] {
+  border-color: rgb(48 188 237 / 24%) !important;
+  background: rgb(48 188 237 / 9%) !important;
+  color: #dff6fd !important;
+}
+:root .mp-command-nav-icon,
+:root .mp-command-nav button[data-active="true"] .mp-command-nav-icon {
+  color: #30bced !important;
+}
+:root .mp-command-sidebar-foot {
+  border-color: #343b45 !important;
+  color: #89929e !important;
+}
+:root .mp-command-status-dot {
+  background: #55c69a !important;
+  box-shadow: none !important;
+}
+:root .mp-command-topbar {
+  min-height: 62px;
+  background: #1c1f25 !important;
+  border-color: #343b45 !important;
+}
+:root .mp-command-breadcrumb { color: #89929e !important; }
+:root .mp-command-breadcrumb strong { color: #e5e9ed !important; }
+:root .mp-command-user-copy strong { color: #e5e9ed !important; }
+:root .mp-command-user-copy small { color: #89929e !important; }
+:root .mp-command-avatar {
+  border-color: #3b4651 !important;
+  background: #252c34 !important;
+  color: #30bced !important;
+}
+:root .mp-command-logout {
+  border: 1px solid #46505c !important;
+  border-radius: 7px !important;
+  background: #202329 !important;
+  color: #c3cad2 !important;
+}
+:root .mp-command-logout:hover {
+  border-color: #30bced !important;
+  background: #252a31 !important;
+  color: #ffffff !important;
+}
+
+/* Dashboard: restrained hierarchy, no decorative hero gradients */
+:root .mp-command-dashboard { max-width: 1360px; padding: 34px clamp(18px, 3vw, 42px) 48px; }
+:root .mp-command-eyebrow,
+:root .mp-command-kicker {
+  color: #30bced !important;
+  font-size: 10px !important;
+  letter-spacing: .12em !important;
+}
+:root .mp-command-page-heading h1 {
+  color: #f1f3f5 !important;
+  font-size: 27px !important;
+  font-weight: 700 !important;
+}
+:root .mp-command-page-heading p:not(.mp-command-eyebrow),
+:root .mp-command-date { color: #a5adb7 !important; }
+:root .mp-command-welcome {
+  border: 1px solid #3b4651 !important;
+  border-radius: 9px !important;
+  background: #202329 !important;
+  box-shadow: none !important;
+}
+:root .mp-command-welcome h2 { color: #f1f3f5 !important; }
+:root .mp-command-welcome p { color: #a5adb7 !important; }
+:root .mp-command-welcome button {
+  border: 1px solid #30bced !important;
+  border-radius: 7px !important;
+  background: #30bced !important;
+  color: #101419 !important;
+}
+:root .mp-command-welcome button:hover { background: #63cff3 !important; }
+:root .mp-command-section-heading h2 { color: #e5e9ed !important; }
+:root .mp-command-section-heading span { color: #89929e !important; }
+:root .mp-command-module-card {
+  min-height: 172px;
+  border: 1px solid #343b45 !important;
+  border-radius: 9px !important;
+  background: #202329 !important;
+  box-shadow: none !important;
+  transition: border-color 140ms ease, background-color 140ms ease !important;
+}
+:root .mp-command-module-card:hover {
+  transform: none !important;
+  border-color: #30bced !important;
+  background: #252a31 !important;
+}
+:root .mp-command-module-index { color: #89929e !important; }
+:root .mp-command-module-card strong { color: #f1f3f5 !important; }
+:root .mp-command-module-card p { color: #a5adb7 !important; }
+:root .mp-command-module-link { color: #30bced !important; }
+:root .mp-command-dashboard-note { color: #78828e !important; }
+
+/* Maker workspace: solid panels, consistent controls and ledger rows */
+:root .mp-maker-workspace {
+  background: #17191e !important;
+  color: #f1f3f5 !important;
+}
+:root .mp-maker-controls,
+:root .mp-maker-workspace .mp-card,
+:root .mp-maker-workspace .mp-form-stack > .mp-card {
+  border: 1px solid #343b45 !important;
+  border-radius: 9px !important;
+  background: #202329 !important;
+  box-shadow: none !important;
+}
+:root .mp-maker-workspace .mp-card::before,
+:root .mp-maker-workspace .mp-card::after,
+:root .mp-maker-workspace .mp-form-stack > .mp-card::before,
+:root .mp-maker-workspace .mp-form-stack > .mp-card::after { display: none !important; }
+:root .mp-maker-workspace .mp-form-stack > .mp-card h2 {
+  color: #f1f3f5 !important;
+  font-size: 14px !important;
+  font-weight: 650 !important;
+}
+:root .mp-maker-workspace .mp-form-stack > .mp-card p { color: #a5adb7 !important; }
+:root .mp-maker-controls label { color: #a5adb7 !important; }
+:root .mp-maker-controls .mp-date-control,
+:root .mp-maker-controls .mp-kitchen-select,
+:root .mp-maker-workspace .mp-form-stack input:not([type="checkbox"]):not([type="radio"]),
+:root .mp-maker-workspace .mp-form-stack select,
+:root .mp-maker-workspace .mp-form-stack textarea {
+  min-height: 36px;
+  border: 1px solid #3a414b !important;
+  border-radius: 7px !important;
+  background: #1a1e24 !important;
+  color: #f1f3f5 !important;
+  box-shadow: none !important;
+  -webkit-text-fill-color: #f1f3f5 !important;
+}
+:root .mp-maker-workspace .mp-form-stack input::placeholder,
+:root .mp-maker-workspace .mp-form-stack textarea::placeholder { color: #78828e !important; }
+:root .mp-maker-workspace .mp-maker-controls :is(input, select, textarea):focus,
+:root .mp-maker-workspace .mp-form-stack :is(input, select, textarea):focus {
+  border-color: #30bced !important;
+  outline: 2px solid rgb(48 188 237 / 18%) !important;
+  outline-offset: 1px !important;
+}
+:root .mp-maker-workspace .mp-rab-row,
+:root .mp-maker-workspace .mp-ops-row,
+:root .mp-maker-workspace .mp-payment-row {
+  border-color: #343b45 !important;
+}
+:root .mp-maker-workspace .mp-static-field,
+:root .mp-maker-workspace .mp-ops-field:not(input):not(select):not(textarea) {
+  border: 1px solid #343b45 !important;
+  border-radius: 7px !important;
+  background: #252a31 !important;
+  color: #c8d0d8 !important;
+  -webkit-text-fill-color: #c8d0d8 !important;
+}
+:root .mp-maker-workspace .mp-payment-detail {
+  color: #c8d0d8 !important;
+  -webkit-text-fill-color: #c8d0d8 !important;
+}
+:root .mp-maker-workspace .mp-summary-panel { background: #202329 !important; }
+:root .mp-maker-workspace .mp-summary-total-card {
+  border: 1px solid #343b45 !important;
+  border-radius: 8px !important;
+  background: #1a1e24 !important;
+}
+:root .mp-maker-workspace .mp-summary-total-label { color: #89929e !important; }
+:root .mp-maker-workspace .mp-summary-total-value {
+  color: #f1f3f5 !important;
+  -webkit-text-fill-color: #f1f3f5 !important;
+}
+:root .mp-maker-workspace .mp-output-copy {
+  border: 1px solid #343b45 !important;
+  border-radius: 7px !important;
+  background: #1a1e24 !important;
+  color: #d5dbe1 !important;
+  box-shadow: none !important;
+}
+:root .mp-maker-workspace .mp-form-stack .mp-tag,
+:root .mp-maker-workspace .mp-ops-kind {
+  border: 1px solid #3a414b !important;
+  border-radius: 6px !important;
+  background: #252a31 !important;
+  color: #b4bdc7 !important;
+  box-shadow: none !important;
+}
+:root .mp-maker-workspace button[data-button-kind="primary"],
+:root .mp-maker-workspace .mp-import-primary {
+  border: 1px solid #30bced !important;
+  border-radius: 7px !important;
+  background: #30bced !important;
+  color: #101419 !important;
+  box-shadow: none !important;
+}
+:root .mp-maker-workspace button[data-button-kind="primary"]:hover:not(:disabled),
+:root .mp-maker-workspace .mp-import-primary:hover:not(:disabled) {
+  background: #63cff3 !important;
+  border-color: #63cff3 !important;
+}
+:root .mp-maker-workspace button:disabled { opacity: .42 !important; }
+
+/* History, OPS Real and admin panels */
+:root .mp-ops-real-overlay,
+:root .mp-enterprise-history {
+  background: rgb(8 10 13 / 78%) !important;
+  backdrop-filter: none !important;
+}
+:root .mp-ops-real-dialog,
+:root .mp-enterprise-history .mp-history-dialog {
+  border: 1px solid #46505c !important;
+  border-radius: 10px !important;
+  background: #202329 !important;
+  color: #f1f3f5 !important;
+  box-shadow: 0 14px 42px rgb(0 0 0 / 38%) !important;
+}
+:root .mp-ops-real-dialog :is(input, textarea),
+:root .mp-enterprise-history .mp-history-date,
+:root .mp-enterprise-history .mp-history-icon-button {
+  border: 1px solid #3a414b !important;
+  border-radius: 7px !important;
+  background: #1a1e24 !important;
+  color: #f1f3f5 !important;
+}
+:root .mp-enterprise-history .mp-history-header { background: #252a31 !important; }
+:root .mp-enterprise-history .mp-history-body { background: #1a1e24 !important; }
+:root .mp-enterprise-history .mp-history-list-item,
+:root .mp-enterprise-history .mp-history-metric,
+:root .mp-enterprise-history .mp-history-loading {
+  border: 1px solid #343b45 !important;
+  border-radius: 8px !important;
+  background: #202329 !important;
+}
+:root .mp-enterprise-history .mp-history-list-item:hover {
+  border-color: #30bced !important;
+  background: #252a31 !important;
+}
+:root .mp-enterprise-history .mp-history-output {
+  border: 1px solid #343b45 !important;
+  border-radius: 7px !important;
+  background: #1a1e24 !important;
+}
+:root .mp-enterprise-history button[data-button-kind="primary"],
+:root .mp-ops-real-dialog button[data-button-kind="primary"],
+:root .mp-admin-panel button[data-button-kind="primary"] {
+  border: 1px solid #30bced !important;
+  border-radius: 7px !important;
+  background: #30bced !important;
+  color: #101419 !important;
+  box-shadow: none !important;
+}
+:root .mp-enterprise-history button[data-button-kind="primary"]:hover:not(:disabled),
+:root .mp-ops-real-dialog button[data-button-kind="primary"]:hover:not(:disabled),
+:root .mp-admin-panel button[data-button-kind="primary"]:hover:not(:disabled) {
+  background: #63cff3 !important;
+}
+:root .mp-admin-panel { color: #f1f3f5 !important; }
+:root .mp-admin-panel .mp-admin-card,
+:root .mp-admin-panel .mp-admin-status-card,
+:root .mp-admin-panel .mp-admin-list-card article {
+  border: 1px solid #343b45 !important;
+  border-radius: 9px !important;
+  background: #202329 !important;
+  box-shadow: none !important;
+}
+:root .mp-admin-panel .mp-admin-card h3,
+:root .mp-admin-panel .mp-admin-card h4 { color: #f1f3f5 !important; }
+:root .mp-admin-panel .mp-admin-card p { color: #a5adb7 !important; }
+:root .mp-admin-panel input:not([type="checkbox"]),
+:root .mp-admin-panel select,
+:root .mp-admin-panel textarea {
+  border: 1px solid #3a414b !important;
+  border-radius: 7px !important;
+  background: #1a1e24 !important;
+  color: #f1f3f5 !important;
+  box-shadow: none !important;
+}
+:root .mp-admin-panel input:focus,
+:root .mp-admin-panel select:focus,
+:root .mp-admin-panel textarea:focus {
+  border-color: #30bced !important;
+  outline: 2px solid rgb(48 188 237 / 18%) !important;
+}
+
+/* Login and password screens */
+:root .mp-auth-screen {
+  background: #17191e !important;
+  color: #f1f3f5 !important;
+}
+:root .mp-auth-screen::before { display: none !important; }
+:root .mp-auth-card {
+  border: 1px solid #3a414b !important;
+  border-radius: 10px !important;
+  background: #202329 !important;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 24%) !important;
+  backdrop-filter: none !important;
+}
+:root .mp-auth-title { color: #f1f3f5 !important; }
+:root .mp-auth-subtitle { color: #30bced !important; }
+:root .mp-auth-role-switcher {
+  border: 1px solid #343b45 !important;
+  border-radius: 8px !important;
+  background: #1a1e24 !important;
+}
+:root .mp-auth-role-button {
+  border-radius: 6px !important;
+  color: #a5adb7 !important;
+}
+:root .mp-auth-role-button[data-selected="true"] {
+  border-color: rgb(48 188 237 / 38%) !important;
+  background: rgb(48 188 237 / 11%) !important;
+  color: #e5f7fc !important;
+  box-shadow: none !important;
+}
+:root .mp-auth-form label { color: #c8d0d8 !important; }
+:root .mp-auth-password-input,
+:root .mp-auth-kitchen-select {
+  border: 1px solid #3a414b !important;
+  border-radius: 7px !important;
+  background: #1a1e24 !important;
+  color: #f1f3f5 !important;
+  box-shadow: none !important;
+}
+:root .mp-auth-password-input:focus,
+:root .mp-auth-kitchen-select:focus {
+  border-color: #30bced !important;
+  outline: 2px solid rgb(48 188 237 / 18%) !important;
+  box-shadow: none !important;
+}
+:root .mp-auth-submit {
+  border: 1px solid #30bced !important;
+  border-radius: 7px !important;
+  background: #30bced !important;
+  color: #101419 !important;
+  box-shadow: none !important;
+}
+:root .mp-auth-submit:hover:not(:disabled) {
+  transform: none !important;
+  background: #63cff3 !important;
+  box-shadow: none !important;
+}
+
+/* Global interaction details and responsive behavior */
+:root button:focus-visible,
+:root a:focus-visible {
+  outline: 2px solid rgb(48 188 237 / 55%) !important;
+  outline-offset: 2px !important;
+}
+:root button:not(:disabled) { transition: background-color 130ms ease, border-color 130ms ease, color 130ms ease !important; }
+:root .mp-app-shell :is(input, select, textarea) { color-scheme: dark; }
+@media (max-width: 900px) {
+  :root .mp-command-sidebar { width: 205px; min-width: 205px; }
+  :root .mp-command-dashboard { padding: 26px 20px 38px; }
+}
+@media (max-width: 640px) {
+  :root .mp-command-shell { display: block; }
+  :root .mp-command-sidebar {
+    position: sticky;
+    z-index: 40;
+    top: 0;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 0;
+    padding: 9px 12px 8px;
+    border-right: 0 !important;
+    border-bottom: 1px solid #343b45 !important;
+  }
+  :root .mp-command-dashboard { padding: 22px 14px 32px; }
+  :root .mp-command-welcome { align-items: flex-start; flex-direction: column; padding: 18px; }
+  :root .mp-command-module-grid { grid-template-columns: 1fr; }
+  :root .mp-command-module-card { min-height: 145px; }
+  :root .mp-command-topbar { padding-inline: 13px; }
+  :root .mp-maker-workspace { padding: 12px 10px 26px !important; }
+  :root .mp-maker-workspace .mp-form-stack > .mp-card { padding: 13px !important; }
+  :root .mp-admin-panel { padding: 13px 10px 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root *, :root *::before, :root *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
