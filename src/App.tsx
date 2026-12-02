@@ -3517,8 +3517,8 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin' }: { fixed
       <div className="mp-maker-content mx-auto w-full max-w-[1040px]">
         <>
           {masterData && !masterLoading && !masterError && (
-            <div className="mt-3 mb-2 w-full min-w-0">
-              <div className="flex w-full min-w-0 flex-nowrap items-end gap-2 overflow-x-auto pb-1">
+            <div className="mp-maker-controls mt-3 mb-2 w-full min-w-0">
+              <div className="mp-maker-toolbar flex w-full min-w-0 flex-nowrap items-end gap-2 overflow-x-auto pb-1">
                 <div className="w-[180px] shrink-0">
                   <label htmlFor="date" className="mb-1 block text-xs font-medium leading-4 text-slate-300">Tanggal</label>
                   <div className="mp-date-control mp-control-surface relative flex h-9 items-center px-2.5 transition">
@@ -3581,7 +3581,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin' }: { fixed
             <>
               <div
                 className={[
-                  'mt-2 mb-2 grid min-w-0 grid-cols-1 items-stretch gap-2',
+                  'mp-maker-overview mt-2 mb-2 grid min-w-0 grid-cols-1 items-stretch gap-2',
                   kitchenId && activeTransaction
                     ? 'lg:grid-cols-[minmax(0,1fr)_minmax(220px,0.4fr)]'
                     : ''
