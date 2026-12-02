@@ -282,7 +282,15 @@ export function OpsRealHistoryItem(props: BaseProps) {
           </div>
         </div>
       ))}
-      {!busy && records.length === 0 && !error ? <p className="rounded-lg border border-dashed border-slate-700 px-4 py-8 text-center text-xs text-slate-400">Belum ada transaksi OPS Real pada rentang tanggal ini.</p> : null}
+      {!busy && records.length === 0 && !error ? (
+        <div className="rounded-xl border border-dashed border-slate-700/80 bg-slate-900/25 px-4 py-10 text-center">
+          <svg viewBox="0 0 24 24" className="mx-auto h-8 w-8 text-slate-600" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+            <rect x="4" y="4.5" width="16" height="16" rx="2" />
+            <path d="M8 3v3M16 3v3M4 9h16M8 13h3M8 16.5h6" />
+          </svg>
+          <p className="mt-3 text-sm font-semibold text-slate-300">Data tidak ditemukan</p>
+        </div>
+      ) : null}
       {error ? <p role="alert" className="text-[10px] text-rose-300">{error}</p> : null}
       {editingRecord ? (
         <OpsRealModal
