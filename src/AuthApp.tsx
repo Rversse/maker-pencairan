@@ -218,7 +218,7 @@ function ChangePasswordScreen({ onSave }: { onSave: (password: string, confirmPa
 export default function AuthApp() {
   const [auth, setAuth] = useState<AuthState | null>(null)
   const [checking, setChecking] = useState(true)
-  const [view, setView] = useState<'workspace' | 'admin'>('workspace')
+  const [view, setView] = useState<'dashboard' | 'workspace' | 'admin'>('dashboard')
 
   useEffect(() => {
     let active = true
@@ -245,7 +245,7 @@ export default function AuthApp() {
     if (!result.access_token || !result.user) throw new Error('Respons login tidak lengkap.')
     window.sessionStorage.setItem(SESSION_KEY, result.access_token)
     setAuth({ token: result.access_token, user: result.user, mustChange: Boolean(result.must_change_credential) })
-    setView('workspace')
+    setView('dashboard')
   }, [])
 
   async function changePassword(password: string, confirmPassword: string) {
@@ -268,33 +268,45 @@ export default function AuthApp() {
   if (!auth) return <LoginScreen onLogin={login} />
   if (auth.mustChange) return <ChangePasswordScreen onSave={changePassword} />
 
+  const displayName = auth.user.role === 'admin' ? 'Administrator' : auth.user.display_name.replace(/^Akuntan\\s+/i, '')
+  const isAdmin = auth.user.role === 'admin'
+
   return (
-    <div className="mp-app-shell min-h-screen bg-slate-950 text-white">
-      <header className="mp-app-header sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-xl"><div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-3 py-3 sm:px-5">
-        <div className="min-w-0">
-          <p className="text-sm font-semibold text-white">{auth.user.role === 'admin' ? 'Administrator' : auth.user.display_name.replace(/^Akuntan\s+/i, '')}</p>
-          {auth.user.role === 'accountant' && <p className="text-[11px] uppercase tracking-wider text-slate-500">Akuntan</p>}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {auth.user.role === 'admin' && (
-            <>
-              <button type="button" data-option-button="true" data-selected={view === 'workspace'} onClick={() => setView('workspace')} className="rounded-lg px-3 py-2 text-xs font-semibold">Workspace</button>
-              <button type="button" data-option-button="true" data-selected={view === 'admin'} onClick={() => setView('admin')} className="rounded-lg px-3 py-2 text-xs font-semibold">Admin Panel</button>
-            </>
-          )}
-          <button type="button" onClick={() => void logout()} className="rounded-lg border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-300">Keluar</button>
-        </div>
-      </div></header>
-      {auth.user.role === 'admin' ? (
-        <>
-          <div className={view === 'workspace' ? '' : 'hidden'}>
-            <MakerWorkspace token={auth.token} role="admin" />
-          </div>
-          {view === 'admin' && <div className="px-3 pb-8 sm:px-5"><AdminPanel token={auth.token} /></div>}
-        </>
-      ) : (
-        <MakerWorkspace fixedKitchen token={auth.token} role="accountant" />
-      )}
+    <div className="mp-app-shell mp-command-shell min-h-screen bg-slate-950 text-white">
+      <aside className="mp-command-sidebar">
+        <button type="button" className="mp-command-brand" onClick={() => setView('dashboard')} aria-label="Ke Dashboard">
+          <span className="mp-command-brand-mark">MP</span>
+          <span><strong>MAKER</strong><small>PENCAIRAN</small></span>
+        </button>
+        <div className="mp-command-nav-label">WORKSPACE</div>
+        <nav className="mp-command-nav" aria-label="Navigasi utama">
+          <button type="button" data-active={view === 'dashboard'} onClick={() => setView('dashboard')}><span className="mp-command-nav-icon">01</span><span>Dashboard</span></button>
+          <button type="button" data-active={view === 'workspace'} onClick={() => setView('workspace')}><span className="mp-command-nav-icon">02</span><span>Maker Pencairan</span></button>
+          {isAdmin && <><div className="mp-command-nav-label mp-command-nav-label--spaced">ADMINISTRASI</div><button type="button" data-active={view === 'admin'} onClick={() => setView('admin')}><span className="mp-command-nav-icon">03</span><span>Admin Panel</span></button></>}
+        </nav>
+        <div className="mp-command-sidebar-foot"><span className="mp-command-status-dot" /><span>Sistem aktif</span></div>
+      </aside>
+      <div className="mp-command-main">
+        <header className="mp-command-topbar">
+          <div className="mp-command-breadcrumb"><span>MAKER-PENCAIRAN</span><span className="mp-command-separator">/</span><strong>{view === 'dashboard' ? 'Dashboard' : view === 'workspace' ? 'Maker Pencairan' : 'Admin Panel'}</strong></div>
+          <div className="mp-command-user"><span className="mp-command-avatar">{isAdmin ? 'AD' : 'AK'}</span><span className="mp-command-user-copy"><strong>{displayName}</strong><small>{isAdmin ? 'ADMINISTRATOR' : 'AKUNTAN'}</small></span><button type="button" onClick={() => void logout()} className="mp-command-logout">Keluar</button></div>
+        </header>
+        {view === 'dashboard' && (
+          <main className="mp-command-dashboard">
+            <div className="mp-command-page-heading"><div><p className="mp-command-eyebrow">OPERATIONAL OVERVIEW</p><h1>Dashboard</h1><p>Selamat datang, {displayName}. Pilih modul untuk melanjutkan pekerjaan.</p></div><span className="mp-command-date">{new Intl.DateTimeFormat('id-ID', { dateStyle: 'full' }).format(new Date())}</span></div>
+            <section className="mp-command-welcome"><div><span className="mp-command-kicker">WORKSPACE</span><h2>Kelola pencairan dalam satu tempat.</h2><p>Akses form pencairan, OPS Real, riwayat transaksi, dan fitur sesuai hak akses akun.</p></div><button type="button" onClick={() => setView('workspace')}>Buka Maker Pencairan <span aria-hidden="true">→</span></button></section>
+            <div className="mp-command-section-heading"><h2>Modul kerja</h2><span>AKSES BERDASARKAN ROLE</span></div>
+            <section className="mp-command-module-grid">
+              <button type="button" className="mp-command-module-card" onClick={() => setView('workspace')}><span className="mp-command-module-index">01 / TRANSAKSI</span><strong>Maker Pencairan</strong><p>Input transaksi RAB dan operasional untuk dapur yang tersedia pada akun.</p><span className="mp-command-module-link">Buka modul <b>→</b></span></button>
+              <button type="button" className="mp-command-module-card" onClick={() => setView('workspace')}><span className="mp-command-module-index">02 / OPERASIONAL</span><strong>OPS Real & Riwayat</strong><p>Kelola OPS Real dan telusuri riwayat melalui kontrol di dalam workspace.</p><span className="mp-command-module-link">Buka workspace <b>→</b></span></button>
+              {isAdmin && <button type="button" className="mp-command-module-card" onClick={() => setView('admin')}><span className="mp-command-module-index">03 / PENGELOLAAN</span><strong>Admin Panel</strong><p>Manajemen akun Akuntan dan pemantauan status input harian.</p><span className="mp-command-module-link">Buka admin panel <b>→</b></span></button>}
+            </section>
+            <p className="mp-command-dashboard-note">Dashboard ini merupakan pintu masuk modul. Ringkasan angka transaksi tidak ditampilkan karena belum tersedia sebagai data dashboard khusus.</p>
+          </main>
+        )}
+        {view === 'workspace' && <div className="mp-command-workspace">{isAdmin ? <MakerWorkspace token={auth.token} role="admin" /> : <MakerWorkspace fixedKitchen token={auth.token} role="accountant" />}</div>}
+        {view === 'admin' && isAdmin && <div className="mp-command-admin"><AdminPanel token={auth.token} /></div>}
+      </div>
     </div>
   )
 }
