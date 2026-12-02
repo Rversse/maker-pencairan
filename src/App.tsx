@@ -1577,7 +1577,6 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
   )
   const [copyMessage, setCopyMessage] = useState('')
   const [historyMessage, setHistoryMessage] = useState('')
-  const [historyOpen, setHistoryOpen] = useState(false)
   const [opsRealOpen, setOpsRealOpen] = useState(false)
   const [historySaveOpen, setHistorySaveOpen] = useState(false)
   const historySavePreviousFocusRef = useRef<HTMLElement | null>(null)
@@ -3009,7 +3008,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
     setHistorySaveBusy(false)
     setCopyMessage('')
     setHistoryMessage('Revisi dibatalkan. Tidak ada perubahan yang disimpan.')
-    setHistoryOpen(true)
+    onNavigate?.('history')
   }
 
   async function copyOutput() {
@@ -3518,11 +3517,11 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
             <button type="button" onClick={() => onNavigate?.('workspace')} className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-200">Kembali ke Maker</button>
           </header>
           <section className="rounded-xl border border-slate-800 bg-slate-900/40 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-sm font-semibold text-slate-100">Input OPS - Pencairan Real</h2><p className="mt-1 text-xs text-slate-400">Catat transaksi real untuk tanggal aktif.</p></div><button type="button" onClick={() => setOpsRealOpen(true)} className="rounded-lg border border-sky-500 bg-sky-500 px-3 py-2 text-xs font-semibold text-slate-950">Tambah Transaksi</button></div>
+            <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-sm font-semibold text-slate-100">Input OPS - Pencairan Real</h2><p className="mt-1 text-xs text-slate-400">Catat transaksi real untuk tanggal aktif.</p></div><button type="button" onClick={() => setOpsRealOpen((open) => !open)} className="rounded-lg border border-sky-500 bg-sky-500 px-3 py-2 text-xs font-semibold text-slate-950">{opsRealOpen ? 'Tutup Form' : 'Tambah Transaksi'}</button></div>
           </section>
+          {opsRealOpen && <OpsRealModal token={token} kitchenId={kitchenId} kitchenName={selectedKitchen.name} transactionDate={activeDate} onClose={() => setOpsRealOpen(false)} onSaved={() => setOpsRealOpen(false)} />}
           <section className="space-y-3"><h2 className="text-sm font-semibold text-slate-100">Transaksi OPS Real</h2><OpsRealHistoryItem token={token} kitchenId={kitchenId} kitchenName={selectedKitchen.name} transactionDate={activeDate} /></section>
         </div>
-        {opsRealOpen && <OpsRealModal token={token} kitchenId={kitchenId} kitchenName={selectedKitchen.name} transactionDate={activeDate} onClose={() => setOpsRealOpen(false)} onSaved={() => setOpsRealOpen(false)} />}
       </main>
     )
   }
@@ -3562,7 +3561,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
             setKitchenId(refreshedKitchenId); setTransactions([refreshed]); setActiveTransactionId(1)
             persistWorkspace({ kitchenId: refreshedKitchenId, activeTransactionId: 1, transactions: [refreshed] })
           }}
-          onClose={() => onNavigate?.('workspace')} />
+          />
       </main>
     )
   }
@@ -3599,8 +3598,6 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
                 {kitchenId && activeTransaction && (
                   <div className="flex min-w-[360px] flex-1 items-end">
                     <div className="flex h-[34px] w-full items-stretch gap-1.5">
-                      <button type="button" onClick={() => setOpsRealOpen(true)} className="shrink-0 whitespace-nowrap rounded-lg border border-slate-700 bg-slate-900 px-2.5 text-[10px] font-semibold text-slate-200 shadow-sm transition">OPS Real</button>
-                      <button type="button" onClick={() => setHistoryOpen(true)} className="shrink-0 whitespace-nowrap rounded-lg border border-slate-700 bg-slate-900 px-2.5 text-[10px] font-semibold text-slate-200 shadow-sm transition">Riwayat</button>
                       {role === 'admin' && (
                         <button type="button" onClick={() => { setImportOpen(true); setImportMessage(''); setImportConfirmOpen(false) }} className="shrink-0 whitespace-nowrap rounded-lg border border-slate-700 bg-slate-900 px-2.5 text-[10px] font-semibold text-slate-200 shadow-sm transition">Import</button>
                       )}
@@ -4534,65 +4531,6 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
             </div>
           </section>
         </div>
-      )}
-      {opsRealOpen && selectedKitchen && (
-        <OpsRealModal
-          token={token}
-          kitchenId={kitchenId}
-          kitchenName={selectedKitchen.name}
-          transactionDate={activeDate}
-          onClose={() => setOpsRealOpen(false)}
-          onSaved={() => setOpsRealOpen(false)}
-        />
-      )}
-      {historyOpen && selectedKitchen && activeTransaction && (
-        <HistoryPanel
-          token={token}
-          role={role}
-          kitchenId={kitchenId}
-          kitchenName={selectedKitchen.name}
-          transactionDate={activeDate}
-          onStartChange={(payload) => {
-            const source = payload.transaction as TransactionGroup | undefined
-            if (!source || !Array.isArray(source.rab) || !Array.isArray(source.pencairan_harian)) return
-            const restored = normalizeTransaction({ ...source, id: 1 }, String(payload.transactionDate ?? source.date ?? today))
-            const restoredKitchenId = String(payload.kitchenId ?? kitchenId)
-
-            setHistoryChangeBase(payload)
-            setHistoryEntryKeys(getHistoryEntryKeys(restored))
-            setHistoryAdditionalKeys([])
-                      setKitchenId(restoredKitchenId)
-            setTransactions([restored])
-            setActiveTransactionId(1)
-            setHistoryOpen(false)
-            setHistorySaveOpen(false)
-            persistWorkspace({ kitchenId: restoredKitchenId, activeTransactionId: 1, transactions: [restored] })
-            setHistoryMessage('Seluruh snapshot dimuat ke Form Utama. Revisi nominal, aktifkan Tambahan pada baris terkait, atau tambahkan transaksi baru di Form.')
-          }}
-          onLoadSnapshot={(payload) => {
-            const source = payload.transaction as TransactionGroup | undefined
-            if (!source || !Array.isArray(source.rab) || !Array.isArray(source.pencairan_harian)) return
-            const restored = normalizeTransaction({ ...source, id: 1 }, String(payload.transactionDate ?? source.date ?? today))
-            const restoredKitchenId = String(payload.kitchenId ?? kitchenId)
-            setKitchenId(restoredKitchenId)
-            setTransactions([restored])
-            setActiveTransactionId(1)
-            setHistoryOpen(false)
-            persistWorkspace({ kitchenId: restoredKitchenId, activeTransactionId: 1, transactions: [restored] })
-            setHistoryMessage('Snapshot Riwayat berhasil dimuat ke Form Utama.')
-          }}
-          onRefreshSnapshot={(payload) => {
-            const source = payload.transaction as TransactionGroup | undefined
-            if (!source || !Array.isArray(source.rab) || !Array.isArray(source.pencairan_harian)) return
-            const refreshed = normalizeTransaction({ ...source, id: 1 }, String(payload.transactionDate ?? source.date ?? today))
-            const refreshedKitchenId = String(payload.kitchenId ?? kitchenId)
-            setKitchenId(refreshedKitchenId)
-            setTransactions([refreshed])
-            setActiveTransactionId(1)
-            persistWorkspace({ kitchenId: refreshedKitchenId, activeTransactionId: 1, transactions: [refreshed] })
-          }}
-          onClose={() => setHistoryOpen(false)}
-        />
       )}
     </main>
   )
