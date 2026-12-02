@@ -3670,7 +3670,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
                       <div className="mp-output-header mt-0 flex min-h-10 min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
                         <div className="flex min-w-0 shrink-0 items-center gap-3">
                           <DateField value={activeDate} onChange={changeActiveDate} ariaLabel="Pilih tanggal transaksi" className="mp-date-width-170 shrink-0" />
-                          <h2 className="text-sm font-semibold">Output</h2>
+
                         </div>
                         <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1">
                           <p role="note" className="max-w-full text-right text-[10px] font-semibold leading-4 text-amber-200 sm:max-w-[420px]">
