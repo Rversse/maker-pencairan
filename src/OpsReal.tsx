@@ -90,7 +90,8 @@ export function OpsRealModal({ token, kitchenId, kitchenName, transactionDate, o
           <button type="button" onClick={onClose} disabled={busy} aria-label="Tutup" className="grid h-8 w-8 place-items-center rounded-lg border border-slate-700 bg-slate-900 text-base text-slate-300 transition hover:border-slate-500 hover:text-white disabled:opacity-50">×</button>
         </div>
         <label htmlFor="mp-ops-real-amount" className="mt-5 mb-1.5 block text-xs font-semibold text-slate-300">Nominal</label>
-        <div className="flex h-11 items-center rounded-lg border border-slate-700 bg-slate-950 px-3 focus-within:border-cyan-500">
+        <div className="flex h-11 items-center gap-3 rounded-lg border border-slate-700 bg-slate-950 px-3 transition focus-within:border-cyan-500">
+          <span className="shrink-0 text-xs font-semibold text-slate-500">Rp</span>
           <input
             id="mp-ops-real-amount"
             autoFocus
@@ -99,7 +100,7 @@ export function OpsRealModal({ token, kitchenId, kitchenName, transactionDate, o
             onChange={event => setAmount(digits(event.target.value))}
             onKeyDown={event => { if (event.key === 'Enter') void save() }}
             placeholder="0"
-            className="w-full bg-transparent text-sm font-semibold text-white outline-none"
+            className="h-full min-w-0 w-full bg-transparent text-right text-sm font-semibold tabular-nums text-white outline-none placeholder:text-slate-600"
           />
         </div>
         <label htmlFor="mp-ops-real-note" className="mt-4 mb-1.5 block text-xs font-semibold text-slate-300">
