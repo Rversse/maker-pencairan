@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import MakerWorkspace from './App'
 import AdminPanel from './AdminPanel'
+import Dashboard from './Dashboard'
 import { supabase } from './lib/supabase'
 
 type MakerUser = { id: string; role: 'admin' | 'accountant'; display_name: string }
@@ -293,11 +294,7 @@ export default function AuthApp() {
         <header className="mp-command-topbar">
           <div className="mp-command-user"><span className="mp-command-avatar">{isAdmin ? 'AD' : 'AK'}</span><span className="mp-command-user-copy"><strong>{displayName}</strong><small>{isAdmin ? 'ADMINISTRATOR' : 'AKUNTAN'}</small></span><button type="button" onClick={() => void logout()} className="mp-command-logout">Keluar</button></div>
         </header>
-        {isAdmin && view === 'dashboard' && (
-          <main className="mp-command-dashboard">
-            <div className="mp-command-page-heading"><div><h1>Dashboard</h1></div><span className="mp-command-date">{new Intl.DateTimeFormat('id-ID', { dateStyle: 'full' }).format(new Date())}</span></div>
-          </main>
-        )}
+        {isAdmin && view === 'dashboard' && <Dashboard token={auth.token} />}
         {(view === 'workspace' || view === 'ops-real' || view === 'history') && <div className="mp-command-workspace">{isAdmin ? <MakerWorkspace token={auth.token} role="admin" page={view} onNavigate={(page) => setView(page)} /> : <MakerWorkspace fixedKitchen token={auth.token} role="accountant" page={view} onNavigate={setView} />}</div>}
         {view === 'admin' && isAdmin && <div className="mp-command-admin"><AdminPanel token={auth.token} /></div>}
       </div>
