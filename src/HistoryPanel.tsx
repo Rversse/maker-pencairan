@@ -32,7 +32,9 @@ type Props = {
   token: string
   role: 'admin' | 'accountant'
   kitchenId: string
-  kitchenName: string
+  kitchens?: Array<{ id: string; name: string }>
+  showKitchenSelector?: boolean
+  onKitchenChange?: (kitchenId: string) => void
   transactionDate: string
   onLoadSnapshot: (payload: Record<string, unknown>) => void
   onRefreshSnapshot: (payload: Record<string, unknown>) => void
@@ -200,7 +202,7 @@ async function historyRequest<T>(token: string, body: Record<string, unknown>): 
   if (error || data?.error) throw new Error(data?.error ?? error?.message ?? 'Riwayat gagal dimuat.')
   return data as T
 }
-export default function HistoryPanel({ token, role, kitchenId, kitchenName, transactionDate, onLoadSnapshot, onRefreshSnapshot, onStartChange }: Props) {
+export default function HistoryPanel({ token, role, kitchenId, kitchens = [], showKitchenSelector = false, onKitchenChange, transactionDate, onLoadSnapshot, onRefreshSnapshot, onStartChange }: Props) {
   const [dateFrom, setDateFrom] = useState(transactionDate)
   const [dateTo, setDateTo] = useState(transactionDate)
   const [rows, setRows] = useState<HistoryRow[]>([])
@@ -371,11 +373,18 @@ export default function HistoryPanel({ token, role, kitchenId, kitchenName, tran
         <header className="mp-history-header flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-800/90 px-4 py-3.5 sm:px-5">
           <div className="min-w-0">
             <h2 id="mp-history-title" className="text-base font-bold tracking-tight text-slate-50 sm:text-lg">Riwayat Pencairan</h2>
-            <p className="mt-0.5 truncate text-xs text-slate-400">{kitchenName}</p>
           </div>
-          <div className="ml-auto flex shrink-0 items-center gap-2">
+          <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
+            {!detail && showKitchenSelector && kitchens.length > 0 && onKitchenChange && (
+              <label className="block w-[190px] min-w-0">
+                <span className="sr-only">Pilih dapur</span>
+                <select value={kitchenId} onChange={event => onKitchenChange(event.target.value)} aria-label="Pilih dapur riwayat pencairan" className="mp-global-filter-control w-full">
+                  {kitchens.map(kitchen => <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>)}
+                </select>
+              </label>
+            )}
             {!detail && (
-              <div className="w-full min-w-0 max-w-[280px]">
+              <div className="w-full min-w-0 max-w-[230px]">
                 <DateRangePicker
                   value={{ startDate: dateFrom, endDate: dateTo }}
                   onChange={(range: DateRangeValue) => {

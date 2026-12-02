@@ -1200,3 +1200,30 @@ body::before, body::after {
   }
   :root .mp-ops-real-dialog { padding: 13px !important; }
 }
+
+
+/* Shared compact filter control for kitchen selectors and page-level filters. */
+:root .mp-app-shell .mp-global-filter-control {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 30px 0 11px;
+  border: 1px solid #3a414b !important;
+  border-radius: 7px !important;
+  background: #1a1e24 !important;
+  color: #f1f3f5 !important;
+  color-scheme: dark;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+:root .mp-app-shell .mp-global-filter-control:focus {
+  border-color: #30bced !important;
+  outline: 2px solid rgb(48 188 237 / 18%) !important;
+  outline-offset: 1px !important;
+}
+:root .mp-app-shell .mp-global-filter-control option {
+  background: #1a1e24;
+  color: #f1f3f5;
+}
