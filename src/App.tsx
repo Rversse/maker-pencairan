@@ -3512,12 +3512,15 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
     return (
       <main className="mp-maker-workspace min-h-screen bg-slate-950 p-3 text-white sm:p-5">
         <div className="mx-auto w-full max-w-none space-y-4">
-          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
-            <div><p className="text-[10px] font-semibold uppercase tracking-widest text-sky-400">OPERASIONAL</p><h1 className="mt-1 text-xl font-bold text-slate-100">Pencairan Real</h1><p className="mt-1 text-xs text-slate-400">{selectedKitchen.name} · {formatDate(activeDate)}</p></div>
-            <button type="button" onClick={() => onNavigate?.('workspace')} className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-200">Kembali ke Maker</button>
+          <header className="flex flex-wrap items-end justify-between gap-3 border-b border-slate-800 pb-4">
+            <div><p className="text-[10px] font-semibold uppercase tracking-widest text-sky-400">OPERASIONAL</p><h1 className="mt-1 text-xl font-bold text-slate-100">Pencairan Real</h1><p className="mt-1 text-xs text-slate-400">{selectedKitchen.name}</p></div>
+            <label className="mp-date-control mp-control-surface relative flex h-10 w-[170px] items-center px-3">
+              <span className="text-xs font-semibold tabular-nums text-slate-100">{formatDate(activeDate)}</span>
+              <input type="date" value={activeDate} onChange={event => changeActiveDate(event.target.value)} aria-label="Pilih tanggal OPS Real" className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
+            </label>
           </header>
           <section className="rounded-xl border border-slate-800 bg-slate-900/40 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-sm font-semibold text-slate-100">Input OPS - Pencairan Real</h2><p className="mt-1 text-xs text-slate-400">Catat transaksi real untuk tanggal aktif.</p></div><button type="button" onClick={() => setOpsRealOpen((open) => !open)} className="rounded-lg border border-sky-500 bg-sky-500 px-3 py-2 text-xs font-semibold text-slate-950">{opsRealOpen ? 'Tutup Form' : 'Tambah Transaksi'}</button></div>
+            <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-sm font-semibold text-slate-100">Input OPS - Pencairan Real</h2><p className="mt-1 text-xs text-slate-400">Catat transaksi real untuk tanggal aktif.</p></div>{!opsRealOpen && <button type="button" onClick={() => setOpsRealOpen(true)} className="rounded-lg border border-sky-500 bg-sky-500 px-3 py-2 text-xs font-semibold text-slate-950">Tambah Transaksi</button>}</div>
           </section>
           {opsRealOpen && <OpsRealModal token={token} kitchenId={kitchenId} kitchenName={selectedKitchen.name} transactionDate={activeDate} onClose={() => setOpsRealOpen(false)} onSaved={() => setOpsRealOpen(false)} />}
           <section className="space-y-3"><h2 className="text-sm font-semibold text-slate-100">Transaksi OPS Real</h2><OpsRealHistoryItem token={token} kitchenId={kitchenId} kitchenName={selectedKitchen.name} transactionDate={activeDate} /></section>
@@ -3529,7 +3532,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
     return (
       <main className="mp-maker-workspace min-h-screen bg-slate-950 p-3 text-white sm:p-5">
         <div className="mx-auto w-full max-w-none">
-          <div className="mb-3 flex items-center justify-between gap-3"><div><p className="text-[10px] font-semibold uppercase tracking-widest text-sky-400">AUDIT & VALIDASI</p><h1 className="mt-1 text-xl font-bold text-slate-100">Riwayat Transaksi</h1></div><button type="button" onClick={() => onNavigate?.('workspace')} className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-200">Kembali ke Maker</button></div>
+          <div className="mb-3 flex items-center gap-3"><div><p className="text-[10px] font-semibold uppercase tracking-widest text-sky-400">AUDIT & VALIDASI</p><h1 className="mt-1 text-xl font-bold text-slate-100">Riwayat Transaksi</h1></div></div>
         </div>
         <HistoryPanel token={token} role={role} kitchenId={kitchenId} kitchenName={selectedKitchen.name} transactionDate={activeDate}
           onStartChange={(payload) => {
@@ -3578,14 +3581,6 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
           {masterData && !masterLoading && !masterError && (
             <div className="mp-maker-controls mt-3 mb-2 w-full min-w-0">
               <div className="mp-maker-toolbar flex w-full min-w-0 flex-nowrap items-end gap-2 overflow-x-auto pb-1">
-                <div className="w-[180px] shrink-0">
-                  <label htmlFor="date" className="mb-1 block text-xs font-medium leading-4 text-slate-300">Tanggal</label>
-                  <div className="mp-date-control mp-control-surface relative flex h-9 items-center px-2.5 transition">
-                    <span className="mp-date-label whitespace-nowrap text-[10px] font-semibold tracking-wide">TANGGAL</span>
-                    <span className="mp-date-value ml-2 whitespace-nowrap text-xs font-semibold tabular-nums">{formatDate(activeDate)}</span>
-                    <input ref={dateInputRef} id="date" type="date" value={activeDate} onChange={(event) => changeActiveDate(event.target.value)} onClick={(event) => { event.stopPropagation(); openDatePicker() }} aria-label="Pilih tanggal transaksi" className="absolute inset-0 h-full w-full opacity-0" />
-                  </div>
-                </div>
                 {!fixedKitchen && (
                   <div className="w-[125.66px] shrink-0">
                     <label htmlFor="workspace-kitchen" className="mb-1 block text-xs font-medium leading-4 text-slate-300">Dapur</label>
@@ -3601,12 +3596,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
                       {role === 'admin' && (
                         <button type="button" onClick={() => { setImportOpen(true); setImportMessage(''); setImportConfirmOpen(false) }} className="shrink-0 whitespace-nowrap rounded-lg border border-slate-700 bg-slate-900 px-2.5 text-[10px] font-semibold text-slate-200 shadow-sm transition">Import</button>
                       )}
-                      <button type="button" onClick={resetWorkspace} title="Reset workspace" aria-label="Reset workspace" className="ml-auto grid h-[34px] w-8 shrink-0 place-items-center rounded-lg border border-slate-700 bg-slate-900 text-slate-300 shadow-sm transition">
-                        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <path d="M20 7v5h-5M4 17v-5h5" />
-                          <path d="M5.6 9a7 7 0 0 1 11.7-2L20 12M4 12l2.7 5a7 7 0 0 0 11.7-2" />
-                        </svg>
-                      </button>
+
                     </div>
                   </div>
                 )}
@@ -3649,6 +3639,10 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
                     <>
                       <div className="mp-output-header mt-0 flex min-h-8 min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-slate-800/90 pt-1.5">
                         <div className="flex min-w-0 shrink-0 items-center gap-2">
+                          <div className="mp-date-control mp-control-surface relative flex h-8 w-[150px] shrink-0 items-center px-2.5 transition">
+                            <span className="mp-date-value whitespace-nowrap text-xs font-semibold tabular-nums">{formatDate(activeDate)}</span>
+                            <input ref={dateInputRef} id="date" type="date" value={activeDate} onChange={(event) => changeActiveDate(event.target.value)} onClick={(event) => { event.stopPropagation(); openDatePicker() }} aria-label="Pilih tanggal transaksi" className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
+                          </div>
                           <h2 className="text-sm font-semibold">Output</h2>
                           <span
                             aria-label={outputLineCount + ' baris output'}
@@ -3682,6 +3676,12 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
                           className="mp-output-copy max-h-[30vh] flex-1 overflow-auto whitespace-pre-wrap wrap-break-word rounded-lg border border-slate-800 bg-gradient-to-b from-slate-950 to-slate-900/80 p-2 text-left text-[10px] leading-4 text-slate-200 shadow-inner shadow-black/20"
                         >{output}</pre>
                         <div className="flex flex-wrap items-center gap-2">
+                                                <button type="button" onClick={resetWorkspace} title="Reset workspace" aria-label="Reset workspace" className="ml-auto grid h-[34px] w-8 shrink-0 place-items-center rounded-lg border border-slate-700 bg-slate-900 text-slate-300 shadow-sm transition">
+                        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M20 7v5h-5M4 17v-5h5" />
+                          <path d="M5.6 9a7 7 0 0 1 11.7-2L20 12M4 12l2.7 5a7 7 0 0 0 11.7-2" />
+                        </svg>
+                      </button>
                           <button type="button" disabled={(!output && !historyChangeBase) || historySaveBusy || incompleteCustomOperationalRows.length > 0} onClick={() => void copyOutput()} className="self-start rounded-lg border border-emerald-700 bg-emerald-950/50 px-3 py-2 text-[11px] font-semibold text-emerald-200 disabled:opacity-40" title={incompleteCustomOperationalRows.length > 0 ? 'Lengkapi semua data CUSTOM sebelum disimpan' : undefined}>{historySaveBusy ? 'Menyimpan...' : 'Copy dan Simpan'}</button>
                           {historyChangeActive && (
                             <button type="button" disabled={historySaveBusy} onClick={cancelHistoryChange} className="mp-revision-cancel-button self-start rounded-lg px-3 py-2 text-[11px] font-semibold disabled:opacity-40">
