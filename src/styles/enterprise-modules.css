@@ -736,12 +736,7 @@ body::before, body::after {
 }
 :root .mp-maker-workspace .mp-form-stack input::placeholder,
 :root .mp-maker-workspace .mp-form-stack textarea::placeholder { color: #78828e !important; }
-:root .mp-maker-workspace .mp-maker-controls :is(input, select, textarea):focus,
-:root .mp-maker-workspace .mp-form-stack :is(input, select, textarea):focus {
-  border-color: #30bced !important;
-  outline: 2px solid rgb(48 188 237 / 18%) !important;
-  outline-offset: 1px !important;
-}
+/* Removed obsolete inner-field blue focus. Pencairan row focus is defined once at the final control contract. */
 :root .mp-maker-workspace .mp-rab-row,
 :root .mp-maker-workspace .mp-ops-row,
 :root .mp-maker-workspace .mp-payment-row {
@@ -1752,15 +1747,11 @@ body::before, body::after {
 /* Final consolidated pass — eight requested UI corrections. */
 /* 4. Insentif/Gaji rows have no divider lines. */
 :root .mp-app-shell .mp-form-stack .mp-payment-row,
-:root .mp-app-shell .mp-form-stack .mp-payment-row:hover,
-:root .mp-app-shell .mp-form-stack .mp-payment-row:focus-within {
+:root .mp-app-shell .mp-form-stack .mp-payment-row:hover {
   border: 0 !important;
   border-top: 0 !important;
   border-bottom: 0 !important;
   border-radius: 0 !important;
-}
-:root .mp-app-shell .mp-form-stack .mp-payment-row:focus-within {
-  border-radius: 7px !important;
 }
 
 /* 5. Flat RAB, OPS Harian, and Insentif/Gaji cards — no glow, rim, or gradient. */
@@ -1929,12 +1920,7 @@ body::before, body::after {
   -webkit-text-fill-color: var(--color-text) !important;
   filter: none !important;
 }
-:root .mp-app-shell .mp-maker-workspace .mp-form-stack .mp-rab-row:focus-within,
-:root .mp-app-shell .mp-maker-workspace .mp-form-stack .mp-ops-row:focus-within,
-:root .mp-app-shell .mp-maker-workspace .mp-form-stack .mp-payment-row:focus-within {
-  background: transparent !important;
-  box-shadow: none !important;
-}
+/* Removed superseded transparent row-focus reset; the final Pencairan row rule owns this state. */
 :root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-form-row > div:focus-within {
   border-color: var(--color-border-strong) !important;
   outline: none !important;
@@ -2051,6 +2037,30 @@ html body #root .mp-app-shell main .mp-maker-workspace .mp-form-stack .mp-ops-ro
   background-image: none !important;
 }
 html body #root .mp-app-shell main .mp-maker-workspace .mp-form-stack .mp-ops-row :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="date"]):not([type="file"]):not([type="hidden"]),
+  select:not(.mp-tag--custom),
+  textarea
+):not(:disabled):not([readonly]):is(:focus, :focus-visible) {
+  border: 0 !important;
+  border-bottom: 1px solid var(--color-border) !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  color: var(--color-text) !important;
+  -webkit-text-fill-color: var(--color-text) !important;
+  box-shadow: none !important;
+  outline: none !important;
+  text-shadow: none !important;
+  font-weight: inherit !important;
+  caret-color: var(--color-text) !important;
+}
+
+/* All editable fields inside Pencairan rows keep the Nominal underline geometry.
+   Focus is drawn only on the parent row. Category type tags remain untouched. */
+html body #root .mp-app-shell main .mp-maker-workspace .mp-form-stack :is(
+  .mp-rab-row,
+  .mp-ops-row,
+  .mp-payment-row
+) :is(
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="date"]):not([type="file"]):not([type="hidden"]),
   select:not(.mp-tag--custom),
   textarea
