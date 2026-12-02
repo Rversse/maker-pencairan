@@ -1176,3 +1176,26 @@ body::before, body::after {
 :root .mp-app-shell .mp-date-field:hover {
   border-color: #526170 !important;
 }
+
+
+/* Refine the shared calendar and keep its native month/year controls compact. */
+:root .mp-date-range-popover select {
+  min-width: 0 !important;
+  min-height: 26px !important;
+  height: 26px !important;
+  padding: 2px 6px !important;
+  border-radius: 5px !important;
+  font-size: 10px !important;
+  line-height: 1.2 !important;
+  color-scheme: dark;
+}
+:root .mp-date-range-popover option {
+  padding: 3px 6px;
+  font-size: 10px;
+}
+@media (max-width: 520px) {
+  :root .mp-ops-real-dialog > div:first-child {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 34px;
+    gap: 7px;
+  }
+}
