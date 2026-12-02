@@ -1231,3 +1231,91 @@ body::before, body::after {
   color: #fecaca !important;
   box-shadow: 0 0 9px rgb(248 113 113 / 12%) !important;
 }
+
+
+/* Global interactive button treatment inspired by Uiverse border-animation button
+   (tirth_5172, MIT License): retain each control's existing palette and dimensions,
+   add the animated accent ring only on hover and keyboard focus. */
+@property --mp-button-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes mp-button-border-rotation {
+  to { --mp-button-angle: 360deg; }
+}
+:root .mp-command-sidebar button,
+:root .mp-command-topbar button,
+:root .mp-maker-workspace button:not(.mp-date-range-popover button),
+:root .mp-enterprise-history button:not(.mp-date-range-popover button),
+:root .mp-admin-panel button,
+:root .mp-auth-screen button {
+  position: relative;
+  isolation: isolate;
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease, box-shadow 160ms ease !important;
+}
+:root .mp-command-sidebar button::after,
+:root .mp-command-topbar button::after,
+:root .mp-maker-workspace button:not(.mp-date-range-popover button)::after,
+:root .mp-enterprise-history button:not(.mp-date-range-popover button)::after,
+:root .mp-admin-panel button::after,
+:root .mp-auth-screen button::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 2;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--mp-button-angle), transparent 0deg 250deg, rgb(48 188 237 / 95%) 292deg, rgb(151 225 249 / 85%) 315deg, transparent 350deg 360deg);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+}
+:root .mp-command-sidebar button:hover:not(:disabled)::after,
+:root .mp-command-topbar button:hover:not(:disabled)::after,
+:root .mp-maker-workspace button:hover:not(:disabled):not(.mp-date-range-popover button)::after,
+:root .mp-enterprise-history button:hover:not(:disabled):not(.mp-date-range-popover button)::after,
+:root .mp-admin-panel button:hover:not(:disabled)::after,
+:root .mp-auth-screen button:hover:not(:disabled)::after,
+:root .mp-command-sidebar button:focus-visible::after,
+:root .mp-command-topbar button:focus-visible::after,
+:root .mp-maker-workspace button:focus-visible::after,
+:root .mp-enterprise-history button:focus-visible::after,
+:root .mp-admin-panel button:focus-visible::after,
+:root .mp-auth-screen button:focus-visible::after {
+  opacity: 1;
+  animation: mp-button-border-rotation 2.2s linear infinite;
+}
+:root .mp-command-sidebar button:hover:not(:disabled),
+:root .mp-command-topbar button:hover:not(:disabled),
+:root .mp-maker-workspace button:hover:not(:disabled),
+:root .mp-enterprise-history button:hover:not(:disabled),
+:root .mp-admin-panel button:hover:not(:disabled),
+:root .mp-auth-screen button:hover:not(:disabled) {
+  border-color: rgb(48 188 237 / 65%) !important;
+}
+:root .mp-enterprise-history .mp-history-danger-button:hover:not(:disabled) {
+  border-color: rgb(248 113 113 / 80%) !important;
+}
+:root .mp-enterprise-history .mp-history-danger-button::after {
+  background: conic-gradient(from var(--mp-button-angle), transparent 0deg 250deg, rgb(248 113 113 / 95%) 292deg, rgb(254 202 202 / 90%) 315deg, transparent 350deg 360deg);
+}
+:root .mp-command-nav {
+  gap: 6px;
+}
+:root .mp-command-nav-label,
+:root .mp-command-sidebar-foot {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root .mp-command-sidebar button::after,
+  :root .mp-command-topbar button::after,
+  :root .mp-maker-workspace button::after,
+  :root .mp-enterprise-history button::after,
+  :root .mp-admin-panel button::after,
+  :root .mp-auth-screen button::after {
+    animation: none !important;
+  }
+}

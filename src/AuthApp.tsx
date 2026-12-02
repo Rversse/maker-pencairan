@@ -279,14 +279,12 @@ export default function AuthApp() {
           <span className="mp-command-brand-mark">MP</span>
           <span><strong>MAKER</strong><small>PENCAIRAN</small></span>
         </button>
-        <div className="mp-command-nav-label">WORKSPACE</div>
         <nav className="mp-command-nav" aria-label="Navigasi utama">
           <button type="button" data-active={view === 'workspace'} onClick={() => setView('workspace')}>Pencairan</button>
           <button type="button" data-active={view === 'ops-real'} onClick={() => setView('ops-real')}>Pencairan Ops Real</button>
           <button type="button" data-active={view === 'history'} onClick={() => setView('history')}>Riwayat Transaksi</button>
-          {isAdmin && <><div className="mp-command-nav-label mp-command-nav-label--spaced">ADMINISTRASI</div><button type="button" data-active={view === 'admin'} onClick={() => setView('admin')}>Admin Panel</button></>}
+          {isAdmin && <button type="button" data-active={view === 'admin'} onClick={() => setView('admin')}>Admin Panel</button>}
         </nav>
-        <div className="mp-command-sidebar-foot"><span className="mp-command-status-dot" /><span>Sistem aktif</span></div>
       </aside>
       <div className="mp-command-main">
         <header className="mp-command-topbar">
