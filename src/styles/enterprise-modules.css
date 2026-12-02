@@ -1319,3 +1319,39 @@ body::before, body::after {
     animation: none !important;
   }
 }
+
+
+/* Explicit selected and keyboard-focus states for primary navigation and history tabs.
+   Keep selected state visible after pointer clicks; focus ring remains keyboard-driven. */
+:root .mp-app-shell .mp-command-sidebar .mp-command-nav > button[data-active="true"],
+:root .mp-app-shell .mp-command-sidebar .mp-command-nav > button[aria-current="page"] {
+  border: 1px solid rgb(48 188 237 / 88%) !important;
+  background: linear-gradient(105deg, rgb(48 188 237 / 17%), rgb(48 188 237 / 6%)) !important;
+  color: #e8f9ff !important;
+  box-shadow: inset 3px 0 0 #30bced, 0 0 0 1px rgb(48 188 237 / 18%), 0 0 15px rgb(48 188 237 / 13%) !important;
+}
+:root .mp-app-shell .mp-command-sidebar .mp-command-nav > button[data-active="true"]::after,
+:root .mp-app-shell .mp-command-sidebar .mp-command-nav > button[aria-current="page"]::after,
+:root .mp-app-shell .mp-history-section-tabs > .mp-history-section-tab[aria-selected="true"]::after {
+  opacity: 1;
+  animation: mp-button-border-rotation 2.2s linear infinite;
+}
+:root .mp-app-shell .mp-history-section-tabs > .mp-history-section-tab[aria-selected="true"],
+:root .mp-app-shell .mp-history-section-tabs > .mp-history-section-tab[data-active="true"] {
+  border: 1px solid rgb(48 188 237 / 88%) !important;
+  background: linear-gradient(105deg, rgb(48 188 237 / 17%), rgb(48 188 237 / 6%)) !important;
+  color: #e8f9ff !important;
+  box-shadow: inset 0 -2px 0 #30bced, 0 0 0 1px rgb(48 188 237 / 18%), 0 0 13px rgb(48 188 237 / 12%) !important;
+}
+:root .mp-app-shell .mp-command-sidebar .mp-command-nav > button:focus-visible,
+:root .mp-app-shell .mp-history-section-tabs > .mp-history-section-tab:focus-visible {
+  outline: 2px solid #30bced !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 4px rgb(48 188 237 / 18%), 0 0 16px rgb(48 188 237 / 24%) !important;
+}
+:root .mp-app-shell .mp-command-sidebar .mp-command-nav > button:not([data-active="true"]):not([aria-current="page"]):hover,
+:root .mp-app-shell .mp-history-section-tabs > .mp-history-section-tab:not([aria-selected="true"]):hover {
+  border-color: rgb(48 188 237 / 55%) !important;
+  background: rgb(48 188 237 / 7%) !important;
+  color: #e5f8ff !important;
+}
