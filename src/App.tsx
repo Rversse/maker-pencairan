@@ -1580,6 +1580,9 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
   const [opsRealOpen, setOpsRealOpen] = useState(false)
   const [opsRealDateRange, setOpsRealDateRange] = useState<DateRangeValue>({ startDate: today, endDate: today })
   const [opsRealEntryDate, setOpsRealEntryDate] = useState(today)
+  const [historyKitchenSelection, setHistoryKitchenSelection] = useState('')
+  const [historySection, setHistorySection] = useState<'pencairan' | 'ops-real'>('pencairan')
+  const [historyOpsRealDateRange, setHistoryOpsRealDateRange] = useState<DateRangeValue>({ startDate: today, endDate: today })
   const [historySaveOpen, setHistorySaveOpen] = useState(false)
   const historySavePreviousFocusRef = useRef<HTMLElement | null>(null)
   useEffect(() => {
@@ -1868,6 +1871,13 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
   const selectedKitchen = masterData?.kitchens.find(
     (kitchen) => kitchen.id === kitchenId
   )
+  const historyKitchenId = role === 'accountant'
+    ? kitchenId
+    : (masterData?.kitchens.find(kitchen => kitchen.id === historyKitchenSelection)?.id
+      ?? masterData?.kitchens.find(kitchen => kitchen.id === kitchenId)?.id
+      ?? masterData?.kitchens[0]?.id
+      ?? '')
+  const historySelectedKitchen = masterData?.kitchens.find(kitchen => kitchen.id === historyKitchenId)
   const isCihaurKitchen = (selectedKitchen?.name ?? '').trim().toLocaleLowerCase('id-ID') === 'cihaur'
   const opsMappings = useMemo(() => getOperationalRules(kitchenId, masterData), [kitchenId, masterData])
 
@@ -3491,7 +3501,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
     }
   }
 
-  if (page !== 'workspace' && !selectedKitchen) {
+  if (page !== 'workspace' && !selectedKitchen && !(page === 'history' && role === 'admin')) {
     return <main className="mp-maker-workspace min-h-screen bg-slate-950 p-6 text-sm text-slate-400">{masterLoading ? 'Memuat data dapur...' : masterError || 'Dapur untuk akun ini belum tersedia.'}</main>
   }
   if (page === 'ops-real' && selectedKitchen) {
@@ -3517,43 +3527,91 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
       </main>
     )
   }
-  if (page === 'history' && selectedKitchen) {
+  if (page === 'history' && (historySelectedKitchen || role === 'admin')) {
+    if (!historySelectedKitchen) {
+      return <main className="mp-maker-workspace min-h-screen bg-slate-950 p-6 text-sm text-slate-400">{masterLoading ? 'Memuat daftar dapur...' : masterError || 'Tidak ada dapur aktif yang tersedia.'}</main>
+    }
     return (
       <main className="mp-maker-workspace min-h-screen bg-slate-950 p-3 text-white sm:p-5">
-        <div className="mx-auto w-full max-w-none">
-          <div className="mb-3 flex items-center gap-3"><div><p className="text-[10px] font-semibold uppercase tracking-widest text-sky-400">AUDIT & VALIDASI</p><h1 className="mt-1 text-xl font-bold text-slate-100">Riwayat Transaksi</h1></div></div>
+        <div className="mx-auto w-full max-w-none space-y-4">
+          <header>
+            <p className="text-[10px] font-semibold uppercase tracking-widest text-sky-400">AUDIT & VALIDASI</p>
+            <h1 className="mt-1 text-xl font-bold text-slate-100">Riwayat Transaksi</h1>
+          </header>
+          <div role="tablist" aria-label="Jenis riwayat" className="inline-flex max-w-full flex-wrap gap-1 rounded-lg border border-slate-800 bg-slate-900/60 p-1">
+            <button type="button" role="tab" aria-selected={historySection === 'pencairan'} onClick={() => setHistorySection('pencairan')} className={historySection === 'pencairan' ? 'rounded-md border border-sky-500/50 bg-sky-500/10 px-3 py-2 text-xs font-semibold text-sky-300' : 'rounded-md px-3 py-2 text-xs font-semibold text-slate-400 transition hover:text-slate-200'}>Riwayat Pencairan</button>
+            <button type="button" role="tab" aria-selected={historySection === 'ops-real'} onClick={() => setHistorySection('ops-real')} className={historySection === 'ops-real' ? 'rounded-md border border-sky-500/50 bg-sky-500/10 px-3 py-2 text-xs font-semibold text-sky-300' : 'rounded-md px-3 py-2 text-xs font-semibold text-slate-400 transition hover:text-slate-200'}>Riwayat Ops Real</button>
+          </div>
+          {historySection === 'pencairan' ? (
+            <HistoryPanel
+              key={historyKitchenId}
+              token={token}
+              role={role}
+              kitchenId={historyKitchenId}
+              kitchens={masterData?.kitchens ?? []}
+              showKitchenSelector={role === 'admin'}
+              onKitchenChange={setHistoryKitchenSelection}
+              transactionDate={activeDate}
+              onStartChange={(payload) => {
+                const source = payload.transaction as TransactionGroup | undefined
+                if (!source || !Array.isArray(source.rab) || !Array.isArray(source.pencairan_harian)) return
+                const restored = normalizeTransaction({ ...source, id: 1 }, String(payload.transactionDate ?? source.date ?? today))
+                const restoredKitchenId = String(payload.kitchenId ?? historyKitchenId)
+                setHistoryChangeBase(payload); setHistoryEntryKeys(getHistoryEntryKeys(restored)); setHistoryAdditionalKeys([])
+                setKitchenId(restoredKitchenId); setTransactions([restored]); setActiveTransactionId(1)
+                persistWorkspace({ kitchenId: restoredKitchenId, activeTransactionId: 1, transactions: [restored] })
+                setHistoryMessage('Seluruh snapshot dimuat ke Form Utama. Revisi nominal, aktifkan Tambahan pada baris terkait, atau tambahkan transaksi baru di Form.')
+                onNavigate?.('workspace')
+              }}
+              onLoadSnapshot={(payload) => {
+                const source = payload.transaction as TransactionGroup | undefined
+                if (!source || !Array.isArray(source.rab) || !Array.isArray(source.pencairan_harian)) return
+                const restored = normalizeTransaction({ ...source, id: 1 }, String(payload.transactionDate ?? source.date ?? today))
+                const restoredKitchenId = String(payload.kitchenId ?? historyKitchenId)
+                setKitchenId(restoredKitchenId); setTransactions([restored]); setActiveTransactionId(1)
+                persistWorkspace({ kitchenId: restoredKitchenId, activeTransactionId: 1, transactions: [restored] })
+                setHistoryMessage('Snapshot Riwayat berhasil dimuat ke Form Utama.')
+                onNavigate?.('workspace')
+              }}
+              onRefreshSnapshot={(payload) => {
+                const source = payload.transaction as TransactionGroup | undefined
+                if (!source || !Array.isArray(source.rab) || !Array.isArray(source.pencairan_harian)) return
+                const refreshed = normalizeTransaction({ ...source, id: 1 }, String(payload.transactionDate ?? source.date ?? today))
+                const refreshedKitchenId = String(payload.kitchenId ?? historyKitchenId)
+                setKitchenId(refreshedKitchenId); setTransactions([refreshed]); setActiveTransactionId(1)
+                persistWorkspace({ kitchenId: refreshedKitchenId, activeTransactionId: 1, transactions: [refreshed] })
+              }}
+            />
+          ) : (
+            <section className="min-w-0 space-y-3">
+              <header className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-base font-bold text-slate-100">Riwayat Ops Real</h2>
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                  {role === 'admin' && (
+                    <label className="block w-[190px] min-w-0">
+                      <span className="sr-only">Pilih dapur</span>
+                      <select value={historyKitchenId} onChange={event => setHistoryKitchenSelection(event.target.value)} aria-label="Pilih dapur riwayat Ops Real" className="mp-global-filter-control w-full">
+                        {(masterData?.kitchens ?? []).map(kitchen => <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>)}
+                      </select>
+                    </label>
+                  )}
+                  <div className="w-full min-w-0 max-w-[230px]">
+                    <DateRangePicker value={historyOpsRealDateRange} onChange={setHistoryOpsRealDateRange} placeholder="Pilih rentang tanggal" active={Boolean(historyOpsRealDateRange.startDate && historyOpsRealDateRange.endDate)} />
+                  </div>
+                </div>
+              </header>
+              <OpsRealHistoryItem
+                key={historyKitchenId}
+                token={token}
+                kitchenId={historyKitchenId}
+                kitchenName={historySelectedKitchen.name}
+                transactionDate={today}
+                dateFrom={historyOpsRealDateRange.startDate}
+                dateTo={historyOpsRealDateRange.endDate}
+              />
+            </section>
+          )}
         </div>
-        <HistoryPanel token={token} role={role} kitchenId={kitchenId} kitchenName={selectedKitchen.name} transactionDate={activeDate}
-          onStartChange={(payload) => {
-            const source = payload.transaction as TransactionGroup | undefined
-            if (!source || !Array.isArray(source.rab) || !Array.isArray(source.pencairan_harian)) return
-            const restored = normalizeTransaction({ ...source, id: 1 }, String(payload.transactionDate ?? source.date ?? today))
-            const restoredKitchenId = String(payload.kitchenId ?? kitchenId)
-            setHistoryChangeBase(payload); setHistoryEntryKeys(getHistoryEntryKeys(restored)); setHistoryAdditionalKeys([])
-            setKitchenId(restoredKitchenId); setTransactions([restored]); setActiveTransactionId(1)
-            persistWorkspace({ kitchenId: restoredKitchenId, activeTransactionId: 1, transactions: [restored] })
-            setHistoryMessage('Seluruh snapshot dimuat ke Form Utama. Revisi nominal, aktifkan Tambahan pada baris terkait, atau tambahkan transaksi baru di Form.')
-            onNavigate?.('workspace')
-          }}
-          onLoadSnapshot={(payload) => {
-            const source = payload.transaction as TransactionGroup | undefined
-            if (!source || !Array.isArray(source.rab) || !Array.isArray(source.pencairan_harian)) return
-            const restored = normalizeTransaction({ ...source, id: 1 }, String(payload.transactionDate ?? source.date ?? today))
-            const restoredKitchenId = String(payload.kitchenId ?? kitchenId)
-            setKitchenId(restoredKitchenId); setTransactions([restored]); setActiveTransactionId(1)
-            persistWorkspace({ kitchenId: restoredKitchenId, activeTransactionId: 1, transactions: [restored] })
-            setHistoryMessage('Snapshot Riwayat berhasil dimuat ke Form Utama.')
-            onNavigate?.('workspace')
-          }}
-          onRefreshSnapshot={(payload) => {
-            const source = payload.transaction as TransactionGroup | undefined
-            if (!source || !Array.isArray(source.rab) || !Array.isArray(source.pencairan_harian)) return
-            const refreshed = normalizeTransaction({ ...source, id: 1 }, String(payload.transactionDate ?? source.date ?? today))
-            const refreshedKitchenId = String(payload.kitchenId ?? kitchenId)
-            setKitchenId(refreshedKitchenId); setTransactions([refreshed]); setActiveTransactionId(1)
-            persistWorkspace({ kitchenId: refreshedKitchenId, activeTransactionId: 1, transactions: [refreshed] })
-          }}
-          />
       </main>
     )
   }
