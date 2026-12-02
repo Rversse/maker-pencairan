@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from './lib/supabase'
+import { DateField } from './DateRangePicker'
 import { getMakerMasterData, type MakerKitchen } from './services/master-data'
 
 type HistoryRow = {
@@ -210,13 +211,11 @@ export default function Dashboard({ token }: { token: string }) {
         </div>
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-end">
           <label className="block text-xs font-medium text-slate-400">Dari tanggal
-            <input type="date" value={range.from} max={range.to} onChange={event => updateRange('from', event.target.value)}
-              className="mt-1.5 h-10 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-slate-200 outline-none focus:border-sky-500" />
+            <DateField value={range.from} onChange={value => updateRange('from', value)} ariaLabel="Tanggal awal dashboard" max={range.to} className="mt-1.5 w-full" />
           </label>
           <span className="hidden pb-3 text-xs text-slate-600 sm:block">sampai</span>
           <label className="block text-xs font-medium text-slate-400">Sampai tanggal
-            <input type="date" value={range.to} min={range.from} max={today} onChange={event => updateRange('to', event.target.value)}
-              className="mt-1.5 h-10 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-slate-200 outline-none focus:border-sky-500" />
+            <DateField value={range.to} onChange={value => updateRange('to', value)} ariaLabel="Tanggal akhir dashboard" min={range.from} max={today} className="mt-1.5 w-full" />
           </label>
         </div>
       </section>

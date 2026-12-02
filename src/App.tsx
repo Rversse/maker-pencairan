@@ -9,7 +9,7 @@ import {
 import { supabase } from './lib/supabase'
 import HistoryPanel from './HistoryPanel'
 import { OpsRealModal, OpsRealHistoryItem } from './OpsReal'
-import { DateRangePicker, type DateRangeValue } from './DateRangePicker'
+import { DateField, DateRangePicker, type DateRangeValue } from './DateRangePicker'
 
 type RabEntry = {
   accountId: string
@@ -1704,7 +1704,6 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
   const operationalAddMenuRef = useRef<HTMLDivElement>(null)
   const [customRabOpen, setCustomRabOpen] = useState<Record<string, boolean>>({})
   const [customRabDrafts, setCustomRabDrafts] = useState<Record<string, string[]>>({})
-  const dateInputRef = useRef<HTMLInputElement>(null)
   const workspaceRef = useRef({
     kitchenId: saved?.kitchenId ?? '',
     activeTransactionId: 1,
@@ -2332,21 +2331,6 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
 
   const activeDate = activeTransaction?.date ?? today
 
-  function openDatePicker() {
-    const input = dateInputRef.current
-    if (!input) return
-
-    const pickerInput = input as HTMLInputElement & {
-      showPicker?: () => void
-    }
-
-    if (typeof pickerInput.showPicker === 'function') {
-      pickerInput.showPicker()
-      return
-    }
-
-    input.focus()
-  }
 
   function changeActiveDate(nextDate: string) {
     if (!activeTransaction || !nextDate || nextDate === activeTransaction.date) return
@@ -3514,24 +3498,22 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
     return (
       <main className="mp-maker-workspace min-h-screen bg-slate-950 p-3 text-white sm:p-5">
         <div className="mx-auto w-full max-w-none space-y-4">
-          <header className="flex flex-wrap items-end justify-between gap-3 border-b border-slate-800 pb-4">
-            <div><p className="text-[10px] font-semibold uppercase tracking-widest text-sky-400">OPERASIONAL</p><h1 className="mt-1 text-xl font-bold text-slate-100">Pencairan Real</h1><p className="mt-1 text-xs text-slate-400">{selectedKitchen.name}</p></div>
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="w-full max-w-[300px] sm:w-[280px]">
-              <DateRangePicker value={opsRealDateRange} onChange={setOpsRealDateRange} placeholder="Pilih rentang tanggal" active={Boolean(opsRealDateRange.startDate && opsRealDateRange.endDate)} />
+              <DateRangePicker value={opsRealDateRange} onChange={setOpsRealDateRange} placeholder="Pilih tanggal riwayat" active={Boolean(opsRealDateRange.startDate && opsRealDateRange.endDate)} />
             </div>
-          </header>
-          <section className="rounded-xl border border-slate-800 bg-slate-900/40 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-sm font-semibold text-slate-100">Input OPS - Pencairan Real</h2><p className="mt-1 text-xs text-slate-400">Catat transaksi real sesuai tanggal input.</p></div>{!opsRealOpen && <button type="button" onClick={() => { setOpsRealEntryDate(today); setOpsRealOpen(true) }} className="rounded-lg border border-sky-500 bg-sky-500 px-3 py-2 text-xs font-semibold text-slate-950">Tambah Transaksi</button>}</div>
-          </section>
+            {!opsRealOpen && <button type="button" onClick={() => { setOpsRealEntryDate(today); setOpsRealOpen(true) }} className="h-10 rounded-lg border border-sky-500 bg-sky-500 px-4 text-xs font-semibold text-slate-950 transition hover:bg-sky-400">Tambah Transaksi</button>}
+          </div>
           {opsRealOpen && (
             <div className="space-y-3">
-              <label className="flex max-w-[220px] flex-col gap-1.5 text-xs font-semibold text-slate-300">Tanggal Input
-                <input type="date" value={opsRealEntryDate} onChange={event => setOpsRealEntryDate(event.target.value)} className="mp-control-surface h-10 rounded-lg border border-slate-700 bg-slate-900 px-3 text-sm text-slate-100" />
-              </label>
+              <DateField value={opsRealEntryDate} onChange={setOpsRealEntryDate} ariaLabel="Tanggal input OPS Real" className="w-full max-w-[220px]" />
               <OpsRealModal token={token} kitchenId={kitchenId} kitchenName={selectedKitchen.name} transactionDate={opsRealEntryDate} onClose={() => setOpsRealOpen(false)} onSaved={() => { setOpsRealOpen(false); setOpsRealDateRange({ startDate: opsRealEntryDate, endDate: opsRealEntryDate }) }} />
             </div>
           )}
-          <section className="space-y-3"><h2 className="text-sm font-semibold text-slate-100">Transaksi OPS Real</h2><OpsRealHistoryItem token={token} kitchenId={kitchenId} kitchenName={selectedKitchen.name} transactionDate={today} dateFrom={opsRealDateRange.startDate} dateTo={opsRealDateRange.endDate} /></section>
+          <section className="space-y-3">
+            <h2 className="text-sm font-semibold text-slate-100">Riwayat Operasional Real</h2>
+            <OpsRealHistoryItem token={token} kitchenId={kitchenId} kitchenName={selectedKitchen.name} transactionDate={today} dateFrom={opsRealDateRange.startDate} dateTo={opsRealDateRange.endDate} />
+          </section>
         </div>
       </main>
     )
@@ -3586,7 +3568,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
     <main className="mp-maker-workspace min-h-screen overflow-x-clip bg-slate-950 p-2 text-white sm:p-3 md:p-4">
       <div className="mp-maker-content mx-auto w-full max-w-none">
         <>
-          {masterData && !masterLoading && !masterError && (
+          {!fixedKitchen && masterData && !masterLoading && !masterError && (
             <div className="mp-maker-controls mt-3 mb-2 w-full min-w-0">
               <div className="mp-maker-toolbar flex w-full min-w-0 flex-nowrap items-end gap-2 overflow-x-auto pb-1">
                 {!fixedKitchen && (
@@ -3647,10 +3629,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
                     <>
                       <div className="mp-output-header mt-0 flex min-h-8 min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-slate-800/90 pt-1.5">
                         <div className="flex min-w-0 shrink-0 items-center gap-2">
-                          <div className="mp-date-control mp-control-surface relative flex h-8 w-[150px] shrink-0 items-center px-2.5 transition">
-                            <span className="mp-date-value whitespace-nowrap text-xs font-semibold tabular-nums">{formatDate(activeDate)}</span>
-                            <input ref={dateInputRef} id="date" type="date" value={activeDate} onChange={(event) => changeActiveDate(event.target.value)} onClick={(event) => { event.stopPropagation(); openDatePicker() }} aria-label="Pilih tanggal transaksi" className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
-                          </div>
+                          <DateField value={activeDate} onChange={changeActiveDate} ariaLabel="Pilih tanggal transaksi" className="h-8 w-[150px] shrink-0" />
                           <h2 className="text-sm font-semibold">Output</h2>
                           <span
                             aria-label={outputLineCount + ' baris output'}
