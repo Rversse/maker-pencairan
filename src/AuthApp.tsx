@@ -218,7 +218,7 @@ function ChangePasswordScreen({ onSave }: { onSave: (password: string, confirmPa
 export default function AuthApp() {
   const [auth, setAuth] = useState<AuthState | null>(null)
   const [checking, setChecking] = useState(true)
-  const [view, setView] = useState<'workspace' | 'ops-real' | 'kpm' | 'history' | 'admin'>('workspace')
+  const [view, setView] = useState<'workspace' | 'ops-real' | 'history' | 'admin'>('workspace')
 
   useEffect(() => {
     let active = true
@@ -286,8 +286,7 @@ export default function AuthApp() {
         <nav className="mp-command-nav" aria-label="Navigasi utama">
           <button type="button" data-active={view === 'workspace'} aria-current={view === 'workspace' ? 'page' : undefined} onClick={() => setView('workspace')}>Pencairan</button>
           <button type="button" data-active={view === 'ops-real'} aria-current={view === 'ops-real' ? 'page' : undefined} onClick={() => setView('ops-real')}>Pencairan Ops Real</button>
-          <button type="button" data-active={view === 'kpm'} aria-current={view === 'kpm' ? 'page' : undefined} onClick={() => setView('kpm')}>Jumlah KPM</button>
-          <button type="button" data-active={view === 'history'} aria-current={view === 'history' ? 'page' : undefined} onClick={() => setView('history')}>Riwayat Transaksi</button>
+          <button type="button" data-active={view === 'history'} aria-current={view === 'history' ? 'page' : undefined} onClick={() => setView('history')}>Riwayat</button>
           {isAdmin && <button type="button" data-active={view === 'admin'} aria-current={view === 'admin' ? 'page' : undefined} onClick={() => setView('admin')}>Admin Panel</button>}
         </nav>
       </aside>
@@ -305,7 +304,7 @@ export default function AuthApp() {
             <button type="button" onClick={() => void logout()} className="mp-command-logout">Keluar</button>
           </div>
         </header>
-        {(view === 'workspace' || view === 'ops-real' || view === 'kpm' || view === 'history') && <div className="mp-command-page-container mp-command-workspace">{isAdmin ? <MakerWorkspace token={auth.token} role="admin" page={view} onNavigate={(page) => setView(page)} /> : <MakerWorkspace fixedKitchen token={auth.token} role="accountant" page={view} onNavigate={setView} />}</div>}
+        {(view === 'workspace' || view === 'ops-real' || view === 'history') && <div className="mp-command-page-container mp-command-workspace">{isAdmin ? <MakerWorkspace token={auth.token} role="admin" page={view} onNavigate={(page) => setView(page)} /> : <MakerWorkspace fixedKitchen token={auth.token} role="accountant" page={view} onNavigate={setView} />}</div>}
         {view === 'admin' && isAdmin && <div className="mp-command-page-container mp-command-admin"><AdminPanel token={auth.token} /></div>}
       </div>
     </div>
