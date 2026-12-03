@@ -52,9 +52,9 @@ begin
   for item in select value from jsonb_array_elements(p_items)
   loop
     if (item->>'id') is null
-       or (item->>'transaction_date') !~ '^\\d{4}-\\d{2}-\\d{2}$'
-       or coalesce(item->>'jumlah_kpm', '') !~ '^\\d{1,9}$'
-       or (item->>'expected_version') !~ '^\\d+$' then
+       or (item->>'transaction_date') !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+       or coalesce(item->>'jumlah_kpm', '') !~ '^[0-9]{1,9}$'
+       or (item->>'expected_version') !~ '^[0-9]+$' then
       raise exception 'invalid_batch_item';
     end if;
     update public.maker_kpm_daily
