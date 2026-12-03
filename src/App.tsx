@@ -9,6 +9,7 @@ import {
 import { supabase } from './lib/supabase'
 import HistoryPanel from './HistoryPanel'
 import { OpsRealModal, OpsRealHistoryItem } from './OpsReal'
+import KpmPage from './Kpm'
 import { DateField, DateRangePicker, type DateRangeValue } from './DateRangePicker'
 
 type RabEntry = {
@@ -1551,7 +1552,7 @@ function parseMakerOutputText(raw: string, masterData: MakerMasterData | null): 
   return { groups, errors }
 }
 
-function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'workspace', onNavigate }: { fixedKitchen?: boolean; token: string; role: 'admin' | 'accountant'; page?: 'workspace' | 'ops-real' | 'history'; onNavigate?: (page: 'workspace' | 'ops-real' | 'history') => void }) {
+function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'workspace', onNavigate }: { fixedKitchen?: boolean; token: string; role: 'admin' | 'accountant'; page?: 'workspace' | 'ops-real' | 'kpm' | 'history'; onNavigate?: (page: 'workspace' | 'ops-real' | 'kpm' | 'history') => void }) {
   const saved = useMemo(() => readSavedWorkspace(), [])
   const today = useMemo(() => toIsoDate(new Date()), [])
   const savedTransaction = useMemo(() => {
@@ -3504,6 +3505,9 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
 
   if (page !== 'workspace' && !selectedKitchen && !(page === 'history' && role === 'admin')) {
     return <main className="mp-maker-workspace min-h-screen bg-slate-950 p-6 text-sm text-slate-400">{masterLoading ? 'Memuat data dapur...' : masterError || 'Dapur untuk akun ini belum tersedia.'}</main>
+  }
+  if (page === 'kpm' && selectedKitchen) {
+    return <KpmPage token={token} kitchenId={kitchenId} kitchenName={selectedKitchen.name} />
   }
   if (page === 'ops-real' && selectedKitchen) {
     return (
