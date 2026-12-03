@@ -9,7 +9,6 @@ import {
 import { supabase } from './lib/supabase'
 import HistoryPanel from './HistoryPanel'
 import { OpsRealModal, OpsRealHistoryItem } from './OpsReal'
-import KpmPage from './Kpm'
 import { DateField, DateRangePicker, type DateRangeValue } from './DateRangePicker'
 
 type RabEntry = {
@@ -82,6 +81,7 @@ type TransactionGroup = {
   arutala_lain_lain: SimpleEntry[]
   arutala_by_date?: Record<string, ArutalaDateBucket>
   opsRealAmount: string
+  kpm?: string
 }
 
 type SavedWorkspace = {
@@ -1032,6 +1032,7 @@ function normalizeTransaction(
       [transaction.date || fallbackDate]: { gas: normalizedGasEntries, lain_lain: migratedArutala }
     },
     opsRealAmount: typeof transaction.opsRealAmount === 'string' ? transaction.opsRealAmount : '',
+    kpm: typeof transaction.kpm === 'string' ? transaction.kpm.replace(/\D/g, '').slice(0, 9) : '',
     legacy_gaji: legacyGaji
   }
 }
@@ -1552,7 +1553,7 @@ function parseMakerOutputText(raw: string, masterData: MakerMasterData | null): 
   return { groups, errors }
 }
 
-function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'workspace', onNavigate }: { fixedKitchen?: boolean; token: string; role: 'admin' | 'accountant'; page?: 'workspace' | 'ops-real' | 'kpm' | 'history'; onNavigate?: (page: 'workspace' | 'ops-real' | 'kpm' | 'history') => void }) {
+function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'workspace', onNavigate }: { fixedKitchen?: boolean; token: string; role: 'admin' | 'accountant'; page?: 'workspace' | 'ops-real' | 'history'; onNavigate?: (page: 'workspace' | 'ops-real' | 'history') => void }) {
   const saved = useMemo(() => readSavedWorkspace(), [])
   const today = useMemo(() => toIsoDate(new Date()), [])
   const savedTransaction = useMemo(() => {
@@ -1679,6 +1680,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
     )
   }
   const getHistoryEntryKeys = (transaction: TransactionGroup) => [
+    'kpm',
     ...transaction.rab.flatMap(row => [
       'rab:' + row.accountId,
       ...(row.b3Enabled || isCompleteAmount(row.b3Amount ?? '') ? ['rab_b3:' + row.accountId] : [])
@@ -3198,6 +3200,12 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
           ]
         }
 
+        if (selected.has('kpm')) {
+          const revisedKpm = String(currentTransaction.kpm ?? '').replace(/\D/g, '').slice(0, 9)
+          nextTransaction.kpm = revisedKpm
+          incrementalTransaction.kpm = revisedKpm
+        }
+
         nextTransaction.rab = [...rabById.values()]
         incrementalTransaction.rab = [...incrementalRabById.values()]
 
@@ -3506,9 +3514,6 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
   if (page !== 'workspace' && !selectedKitchen && !(page === 'history' && role === 'admin')) {
     return <main className="mp-maker-workspace min-h-screen bg-slate-950 p-6 text-sm text-slate-400">{masterLoading ? 'Memuat data dapur...' : masterError || 'Dapur untuk akun ini belum tersedia.'}</main>
   }
-  if (page === 'kpm' && selectedKitchen) {
-    return <KpmPage token={token} kitchenId={kitchenId} kitchenName={selectedKitchen.name} />
-  }
   if (page === 'ops-real' && selectedKitchen) {
     return (
       <main className="mp-maker-workspace min-h-screen bg-slate-950 p-3 text-white sm:p-5">
@@ -3678,6 +3683,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
                       <div className="mp-output-header mt-0 flex min-h-10 min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
                         <div className="flex min-w-0 shrink-0 items-center gap-3">
                           <DateField value={activeDate} onChange={changeActiveDate} ariaLabel="Pilih tanggal transaksi" className="mp-date-width-170 shrink-0" />
+                          <input type="text" inputMode="numeric" aria-label="Jumlah KPM" value={formatNumber(activeTransaction.kpm ?? '')} onChange={event => updateTransaction(activeTransaction.id, { kpm: limitNominalDigits(event.target.value) })} disabled={!isHistoryEntryEnabled('kpm')} placeholder="Jumlah KPM" className="h-[42px] w-[150px] shrink-0 rounded-lg border border-slate-700 bg-slate-950 px-3 text-center text-sm font-semibold tabular-nums text-slate-100 outline-none placeholder:font-normal placeholder:text-slate-500 focus:border-sky-600 disabled:opacity-50" />
 
                         </div>
                         <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1">
