@@ -45,7 +45,7 @@ export default function KpmPage({ token, kitchenId, kitchenName }: {
   kitchenId: string
   kitchenName: string
 }) {
-  const today = useMemo(todayIso, [])
+  const today = useMemo(() => todayIso(), [])
   const [entryDate, setEntryDate] = useState(today)
   const [jumlahKpm, setJumlahKpm] = useState('')
   const [frequentAmounts, setFrequentAmounts] = useState<Array<{ jumlah_kpm: number; frequency: number }>>([])
@@ -107,7 +107,7 @@ export default function KpmPage({ token, kitchenId, kitchenName }: {
   const changedRecords = useMemo(() => records.flatMap(record => {
     const draft = drafts[record.id]
     if (!draft) return []
-    const jumlah = Number(draft.jumlah_kpm)
+    const jumlah = draft.jumlah_kpm.trim() === '' ? Number.NaN : Number(draft.jumlah_kpm)
     if (draft.transaction_date === record.transaction_date && jumlah === record.jumlah_kpm) return []
     return [{
       id: record.id,
