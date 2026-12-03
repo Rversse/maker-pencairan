@@ -7,6 +7,9 @@ type DailyRecord = {
   kitchen_id: string
   kpm_date: string
   jumlah_kpm: number
+  initial_value: number | null
+  initial_source: 'PENCAIRAN' | 'RIWAYAT' | 'LEGACY_DRAFT_UNVERIFIED' | null
+  latest_source: 'PENCAIRAN' | 'RIWAYAT' | 'LEGACY_DRAFT_UNVERIFIED' | null
   version: number
   created_at: string
   updated_at: string
@@ -157,7 +160,7 @@ export default function KpmHistoryPanel({ token, kitchenId, kitchenName, kitchen
             {rows.map(row => <div key={row.date} className="grid min-w-0 grid-cols-1 gap-3 rounded-lg border border-slate-800 bg-slate-900/55 p-3 sm:grid-cols-[minmax(150px,1fr)_130px] sm:items-center">
               <div>
                 <p className="text-xs font-semibold text-slate-100">{formatDate(row.date)}</p>
-                <p className="mt-1 text-[10px] text-slate-500">{row.record ? (row.record.version > 1 ? 'Diperbarui ' + (row.record.version - 1) + ' kali' : 'Data awal') : 'Belum diisi'}</p>
+                <p className="mt-1 text-[10px] text-slate-500">{!row.record ? 'Belum diisi' : row.record.initial_source === 'PENCAIRAN' ? 'Data Awal Pencairan: ' + formatNumber(row.record.initial_value ?? row.record.jumlah_kpm) + (row.record.jumlah_kpm !== (row.record.initial_value ?? row.record.jumlah_kpm) ? ' · Terbaru: ' + formatNumber(row.record.jumlah_kpm) : '') : row.record.latest_source === 'RIWAYAT' ? (row.record.initial_value === null ? 'Input susulan melalui Riwayat' : 'Data Awal: ' + formatNumber(row.record.initial_value) + ' · Terbaru: ' + formatNumber(row.record.jumlah_kpm)) : 'Asal data lama belum terverifikasi'}</p>
               </div>
               <label className="block min-w-0">
                 <span className="sr-only">Jumlah KPM tanggal {formatDate(row.date)}</span>

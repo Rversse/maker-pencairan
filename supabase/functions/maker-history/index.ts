@@ -146,7 +146,7 @@ Deno.serve(async (request: Request) => {
 
       if (action === "kpm_daily_list") {
         const { data, error } = await db.from("maker_kpm_daily")
-          .select("id,kitchen_id,kpm_date,jumlah_kpm,version,created_at,updated_at,created_by,updated_by")
+          .select("id,kitchen_id,kpm_date,jumlah_kpm,initial_value,initial_source,latest_source,version,created_at,updated_at,created_by,updated_by")
           .eq("kitchen_id", kitchenId).gte("kpm_date", dateFrom).lte("kpm_date", dateTo)
           .order("kpm_date", { ascending: true });
         if (error) return json(request, { error: "Riwayat KPM gagal dimuat" }, 503);
