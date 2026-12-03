@@ -161,7 +161,7 @@ export default function KpmHistoryPanel({ token, role, kitchenId, kitchenName, k
                 <div key={row.id} className="grid min-w-0 grid-cols-1 gap-3 rounded-lg border border-slate-800 bg-slate-900/55 p-3 sm:grid-cols-[minmax(150px,1fr)_180px_minmax(100px,auto)] sm:items-center">
                   <div>
                     <p className="text-xs font-semibold text-slate-100">{formatDate(row.transaction_date)}</p>
-                    <p className="mt-1 text-[10px] text-slate-500">{locked ? 'Terkunci · ' : ''}Update {row.version}</p>
+                    <p className="mt-1 text-[10px] text-slate-500">{!String(row.payload?.transaction?.kpm ?? '') ? 'Belum diisi' : 'Terisi'} · {locked ? 'Terkunci' : 'Update ' + row.version}</p>
                   </div>
                   <label className="block min-w-0">
                     <span className="sr-only">Jumlah KPM tanggal {formatDate(row.transaction_date)}</span>
