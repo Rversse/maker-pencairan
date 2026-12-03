@@ -8,6 +8,7 @@ type HistoryRow = {
   transaction_date: string
   version: number
   created_at: string
+  locked?: boolean
   payload?: {
     transaction?: { kpm?: string | number }
     totalRab?: number
@@ -65,7 +66,10 @@ export default function KpmHistoryPanel({ token, role, kitchenId, kitchenName, k
         date_from: range.startDate,
         date_to: range.endDate,
       })
-      const kpmRows = (result.histories ?? []).filter(row => {
+      const kpmRows = (result.histories ?? []).map(row => ({
+        ...row,
+        locked: role !== 'admin' && Date.now() >= new Date(row.created_at).getTime() + 24 * 60 * 60 * 1000,
+      })).filter(row => {
         const value = row.payload?.transaction?.kpm
         return value !== undefined && value !== null && String(value) !== ''
       })
@@ -78,7 +82,7 @@ export default function KpmHistoryPanel({ token, role, kitchenId, kitchenName, k
     } finally {
       setBusy(false)
     }
-  }, [token, kitchenId, range.startDate, range.endDate])
+  }, [token, kitchenId, role, range.startDate, range.endDate])
 
   useEffect(() => {
     const timer = window.setTimeout(() => { void load() }, 0)
@@ -152,7 +156,7 @@ export default function KpmHistoryPanel({ token, role, kitchenId, kitchenName, k
           <div className="space-y-2">
             {rows.map(row => {
               const draft = drafts[row.id] ?? { kpm: String(row.payload?.transaction?.kpm ?? '') }
-              const locked = role !== 'admin' && Date.now() >= new Date(row.created_at).getTime() + 24 * 60 * 60 * 1000
+              const locked = Boolean(row.locked)
               return (
                 <div key={row.id} className="grid min-w-0 grid-cols-1 gap-3 rounded-lg border border-slate-800 bg-slate-900/55 p-3 sm:grid-cols-[minmax(150px,1fr)_minmax(150px,220px)_minmax(100px,auto)] sm:items-center">
                   <div>
