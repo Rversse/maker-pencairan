@@ -70,7 +70,8 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
   }, [token, kitchenId, transactionDate, mode])
 
   useEffect(() => {
-    void loadFrequentAmounts()
+    const timer = window.setTimeout(() => { void loadFrequentAmounts() }, 0)
+    return () => window.clearTimeout(timer)
   }, [loadFrequentAmounts])
 
   useEffect(() => {
