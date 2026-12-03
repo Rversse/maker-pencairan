@@ -338,6 +338,47 @@ Deno.serve(async (request: Request) => {
       return json(request, { ok: true, record: recordWithActorNames });
     }
 
+    if (action === "kpm_batch_change") {
+      const kitchenId = body?.kitchen_id;
+      const items = body?.items;
+      if (!isUuid(kitchenId)) return json(request, { error: "Dapur KPM tidak valid" }, 400);
+      if (!(await canAccessKitchen(kitchenId))) return json(request, { error: "Akses dapur ditolak" }, 403);
+      if (!Array.isArray(items) || items.length < 1 || items.length > 100) {
+        return json(request, { error: "Pilih 1 sampai 100 catatan KPM untuk disimpan" }, 400);
+      }
+      const seen = new Set<string>();
+      for (const item of items) {
+        const jumlah = String(item?.kpm ?? "");
+        if (!isUuid(item?.draft_id) ||
+            !Number.isInteger(Number(item?.expected_version)) ||
+            Number(item.expected_version) < 1 ||
+            !/^[0-9]{1,9}$/.test(jumlah) ||
+            seen.has(item.draft_id)) {
+          return json(request, { error: "Data batch KPM tidak valid atau ada duplikasi" }, 400);
+        }
+        seen.add(item.draft_id);
+      }
+      const { data, error } = await db.rpc("maker_history_kpm_batch_change_atomic", {
+        p_kitchen_id: kitchenId,
+        p_actor_user_id: profile.user_id,
+        p_is_admin: profile.role === "admin",
+        p_items: items,
+      });
+      if (error) return json(request, { error: "Batch KPM gagal disimpan" }, 503);
+      if (!data?.ok) {
+        const messages: Record<string, string> = {
+          invalid_batch: "Batch KPM tidak valid",
+          invalid_batch_item: "Salah satu perubahan KPM tidak valid",
+          duplicate_batch_item: "Ada catatan KPM yang terpilih lebih dari sekali",
+          not_found: "Sebagian riwayat tidak ditemukan atau bukan milik dapur ini",
+          version_conflict: "Sebagian riwayat sudah berubah. Muat ulang sebelum menyimpan batch",
+          locked: "Sebagian riwayat sudah terkunci. Hanya Admin yang dapat mengubahnya",
+        };
+        return json(request, { error: messages[data?.reason] ?? "Batch KPM tidak dapat disimpan" }, data?.reason === "locked" ? 423 : data?.reason === "version_conflict" ? 409 : 400);
+      }
+      return json(request, { ok: true, updated_count: data.updated_count, draft_ids: data.draft_ids });
+    }
+
     if (action === "list") {
       const kitchenId = body?.kitchen_id;
       const dateFrom = body?.date_from;
