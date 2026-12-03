@@ -1681,7 +1681,6 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
     )
   }
   const getHistoryEntryKeys = (transaction: TransactionGroup) => [
-    'kpm',
     ...transaction.rab.flatMap(row => [
       'rab:' + row.accountId,
       ...(row.b3Enabled || isCompleteAmount(row.b3Amount ?? '') ? ['rab_b3:' + row.accountId] : [])
