@@ -69,10 +69,7 @@ export default function KpmHistoryPanel({ token, role, kitchenId, kitchenName, k
       const kpmRows = (result.histories ?? []).map(row => ({
         ...row,
         locked: role !== 'admin' && Date.now() >= new Date(row.created_at).getTime() + 24 * 60 * 60 * 1000,
-      })).filter(row => {
-        const value = row.payload?.transaction?.kpm
-        return value !== undefined && value !== null && String(value) !== ''
-      })
+      }))
       setRows(kpmRows)
       setDrafts(Object.fromEntries(kpmRows.map(row => [row.id, {
         kpm: String(row.payload?.transaction?.kpm ?? ''),
@@ -145,9 +142,12 @@ export default function KpmHistoryPanel({ token, role, kitchenId, kitchenName, k
 
       <div className="mp-history-body min-w-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs text-slate-400">{rows.length} catatan KPM pada rentang tanggal terpilih</p>
-          <button type="button" onClick={() => void saveBatch()} disabled={!changed.length || saving} className="rounded-lg border border-sky-700 bg-sky-950/70 px-3 py-2 text-xs font-semibold text-sky-200 transition hover:bg-sky-900 disabled:opacity-40">
-            {saving ? 'Menyimpan...' : 'Simpan perubahan' + (changed.length ? ' (' + changed.length + ')' : '')}
+          <p className="text-xs text-slate-400">{rows.length} catatan · {rows.filter(row => !String(row.payload?.transaction?.kpm ?? '')).length} belum diisi</p>
+          <button type="button" onClick={() => void saveBatch()} disabled={!changed.length || saving} aria-label={saving ? 'Menyimpan perubahan' : 'Simpan perubahan'} title={saving ? 'Menyimpan perubahan' : 'Simpan perubahan'} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-sky-700 bg-sky-950/70 text-sky-200 transition hover:bg-sky-900 disabled:opacity-40">
+            <svg viewBox="0 0 24 24" aria-hidden="true" className={`h-4 w-4 ${saving ? 'animate-pulse' : ''}`} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 3h12l4 4v14H3V3h2Z" />
+              <path d="M7 3v6h10V3M7 21v-8h10v8" />
+            </svg>
           </button>
         </div>
         {busy ? (
@@ -158,14 +158,14 @@ export default function KpmHistoryPanel({ token, role, kitchenId, kitchenName, k
               const draft = drafts[row.id] ?? { kpm: String(row.payload?.transaction?.kpm ?? '') }
               const locked = Boolean(row.locked)
               return (
-                <div key={row.id} className="grid min-w-0 grid-cols-1 gap-3 rounded-lg border border-slate-800 bg-slate-900/55 p-3 sm:grid-cols-[minmax(150px,1fr)_minmax(150px,220px)_minmax(100px,auto)] sm:items-center">
+                <div key={row.id} className="grid min-w-0 grid-cols-1 gap-3 rounded-lg border border-slate-800 bg-slate-900/55 p-3 sm:grid-cols-[minmax(150px,1fr)_180px_minmax(100px,auto)] sm:items-center">
                   <div>
                     <p className="text-xs font-semibold text-slate-100">{formatDate(row.transaction_date)}</p>
-                    <p className="mt-1 text-[10px] text-slate-500">{locked ? 'Terkunci' : 'Bisa diedit'} · Versi {row.version}</p>
+                    <p className="mt-1 text-[10px] text-slate-500">{locked ? 'Terkunci · ' : ''}Update {row.version}</p>
                   </div>
                   <label className="block min-w-0">
                     <span className="sr-only">Jumlah KPM tanggal {formatDate(row.transaction_date)}</span>
-                    <input type="text" inputMode="numeric" value={draft.kpm === '' ? '' : formatNumber(draft.kpm)} onChange={event => setDrafts(current => ({ ...current, [row.id]: { kpm: event.target.value.replace(/[^0-9]/g, '').slice(0, 9) } }))} disabled={saving || locked} className="h-9 w-full rounded-md border border-slate-700 bg-slate-950 px-3 text-right text-xs font-semibold tabular-nums text-slate-100 outline-none focus:border-sky-600 disabled:opacity-50" />
+                    <input type="text" inputMode="numeric" placeholder="Belum diisi" value={draft.kpm === '' ? '' : formatNumber(draft.kpm)} onChange={event => setDrafts(current => ({ ...current, [row.id]: { kpm: event.target.value.replace(/[^0-9]/g, '').slice(0, 9) } }))} disabled={saving || locked} className="h-9 w-full max-w-[180px] justify-self-end rounded-md border border-slate-700 bg-slate-950 px-3 text-right text-xs font-semibold tabular-nums text-slate-100 outline-none placeholder:font-normal placeholder:text-slate-600 focus:border-sky-600 disabled:opacity-50" />
                   </label>
                   <p className="text-[10px] text-slate-500 sm:text-right">{locked ? 'Hanya Admin dapat revisi' : 'Perubahan masuk Timeline'}</p>
                 </div>
