@@ -134,6 +134,58 @@ Deno.serve(async (request: Request) => {
       return Boolean(kitchen);
     };
 
+    if (action === "kpm_daily_list" || action === "kpm_daily_batch_save") {
+      const kitchenId = body?.kitchen_id;
+      const dateFrom = body?.date_from;
+      const dateTo = body?.date_to;
+      if (!isUuid(kitchenId)) return json(request, { error: "Dapur KPM tidak valid" }, 400);
+      if (!validDate(dateFrom) || !validDate(dateTo) || dateFrom > dateTo) {
+        return json(request, { error: "Rentang tanggal KPM tidak valid" }, 400);
+      }
+      if (!(await canAccessKitchen(kitchenId))) return json(request, { error: "Akses dapur ditolak" }, 403);
+
+      if (action === "kpm_daily_list") {
+        const { data, error } = await db.from("maker_kpm_daily")
+          .select("id,kitchen_id,kpm_date,jumlah_kpm,version,created_at,updated_at,created_by,updated_by")
+          .eq("kitchen_id", kitchenId).gte("kpm_date", dateFrom).lte("kpm_date", dateTo)
+          .order("kpm_date", { ascending: true });
+        if (error) return json(request, { error: "Riwayat KPM gagal dimuat" }, 503);
+        return json(request, { ok: true, records: data ?? [] });
+      }
+
+      const rawItems = body?.items;
+      if (!Array.isArray(rawItems) || rawItems.length < 1 || rawItems.length > 100) {
+        return json(request, { error: "Batch KPM tidak valid (maksimal 100 tanggal)" }, 400);
+      }
+      const items = rawItems.map((item: Record<string, unknown>) => ({
+        kitchen_id: kitchenId,
+        kpm_date: item?.kpm_date,
+        jumlah_kpm: String(item?.jumlah_kpm ?? ""),
+      }));
+      if (items.some((item: { kpm_date: unknown; jumlah_kpm: string }) =>
+        !validDate(item.kpm_date) || String(item.kpm_date) < dateFrom || String(item.kpm_date) > dateTo ||
+        !/^[0-9]{1,9}$/.test(item.jumlah_kpm)
+      )) return json(request, { error: "Tanggal atau jumlah KPM tidak valid" }, 400);
+
+      const { data, error } = await db.rpc("maker_kpm_daily_batch_save", {
+        p_actor_user_id: profile.user_id,
+        p_actor_name: profile.display_name,
+        p_items: items,
+      });
+      if (error) return json(request, { error: "KPM gagal disimpan" }, 503);
+      if (!data?.ok) {
+        const messages: Record<string, string> = {
+          invalid_batch: "Batch KPM tidak valid",
+          invalid_item: "Data KPM tidak valid",
+          duplicate_item: "Tanggal KPM duplikat",
+          weekend_not_allowed: "KPM hanya dapat dicatat Senin sampai Jumat",
+        };
+        return json(request, { error: messages[data?.reason] ?? "KPM gagal disimpan" }, 400);
+      }
+      return json(request, { ok: true, updated_count: data.updated_count ?? 0 });
+    }
+
+
     if (
       action === "ops_real_get" ||
       action === "ops_real_list" ||
