@@ -511,7 +511,8 @@ export default function HistoryPanel({ token, role, kitchenId, kitchenName, kitc
               </div>
 
               <section className="mp-history-summary rounded-xl border border-slate-800/80 bg-slate-900/45 p-3 sm:p-4">
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
+                  <div className="mp-history-metric min-w-0 rounded-xl px-3 py-3"><p className="text-[10px] font-semibold uppercase tracking-[.08em] text-slate-400">Jumlah KPM</p><p className="mt-1 break-words text-lg font-bold tabular-nums text-slate-50">{new Intl.NumberFormat('id-ID').format(Number((viewPayload?.transaction as { kpm?: string } | undefined)?.kpm ?? 0) || 0)}</p></div>
                   {metric('Total RAB', viewPayload?.totalRab, viewPreviousPayload?.totalRab)}
                   {metric('Total Ops Harian', viewPayload?.totalOpsHarian, viewPreviousPayload?.totalOpsHarian)}
                   {metric('Total Keseluruhan', viewPayload?.totalOverall, viewPreviousPayload?.totalOverall)}
