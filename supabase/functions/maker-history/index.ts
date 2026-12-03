@@ -122,6 +122,18 @@ Deno.serve(async (request: Request) => {
       });
     }
 
+    const canAccessKitchen = async (kitchenId: string): Promise<boolean> => {
+      if (profile.role === "admin") return true;
+      const { data: assignment, error: assignmentError } = await db.from("maker_assignments")
+        .select("id").eq("maker_user_id", profile.user_id).eq("kitchen_id", kitchenId).maybeSingle();
+      if (assignmentError) throw new Error("Assignment service unavailable");
+      if (!assignment) return false;
+      const { data: kitchen, error: kitchenError } = await db.from("kitchens")
+        .select("id").eq("id", kitchenId).eq("is_active", true).maybeSingle();
+      if (kitchenError) throw new Error("Kitchen service unavailable");
+      return Boolean(kitchen);
+    };
+
     if (action === "kpm_daily_list" || action === "kpm_daily_batch_save") {
       const kitchenId = body?.kitchen_id;
       const dateFrom = body?.date_from;
@@ -173,17 +185,6 @@ Deno.serve(async (request: Request) => {
       return json(request, { ok: true, updated_count: data.updated_count ?? 0 });
     }
 
-    const canAccessKitchen = async (kitchenId: string): Promise<boolean> => {
-      if (profile.role === "admin") return true;
-      const { data: assignment, error: assignmentError } = await db.from("maker_assignments")
-        .select("id").eq("maker_user_id", profile.user_id).eq("kitchen_id", kitchenId).maybeSingle();
-      if (assignmentError) throw new Error("Assignment service unavailable");
-      if (!assignment) return false;
-      const { data: kitchen, error: kitchenError } = await db.from("kitchens")
-        .select("id").eq("id", kitchenId).eq("is_active", true).maybeSingle();
-      if (kitchenError) throw new Error("Kitchen service unavailable");
-      return Boolean(kitchen);
-    };
 
     if (
       action === "ops_real_get" ||
