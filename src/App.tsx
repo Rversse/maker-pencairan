@@ -8,6 +8,7 @@ import {
 } from './services/master-data'
 import { supabase } from './lib/supabase'
 import HistoryPanel from './HistoryPanel'
+import KpmHistoryPanel from './KpmHistoryPanel'
 import { OpsRealModal, OpsRealHistoryItem } from './OpsReal'
 import { DateField, DateRangePicker, type DateRangeValue } from './DateRangePicker'
 
@@ -1585,7 +1586,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
   const [historyMessage, setHistoryMessage] = useState('')
   const [opsRealEntryDate, setOpsRealEntryDate] = useState(today)
   const [historyKitchenSelection, setHistoryKitchenSelection] = useState('')
-  const [historySection, setHistorySection] = useState<'pencairan' | 'ops-real'>('pencairan')
+  const [historySection, setHistorySection] = useState<'pencairan' | 'ops-real' | 'kpm'>('pencairan')
   const [historyOpsRealDateRange, setHistoryOpsRealDateRange] = useState<DateRangeValue>({ startDate: today, endDate: today })
   const [historySaveOpen, setHistorySaveOpen] = useState(false)
   const historySavePreviousFocusRef = useRef<HTMLElement | null>(null)
@@ -3541,6 +3542,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
           <div role="tablist" aria-label="Jenis riwayat" className="mp-history-section-tabs inline-flex max-w-full flex-wrap gap-1 rounded-lg border border-slate-800 bg-slate-900/60 p-1">
             <button type="button" role="tab" aria-selected={historySection === 'pencairan'} onClick={() => setHistorySection('pencairan')} className="mp-history-section-tab rounded-md border px-3 py-2 text-xs font-semibold transition" data-active={historySection === 'pencairan'}>Riwayat Pencairan</button>
             <button type="button" role="tab" aria-selected={historySection === 'ops-real'} onClick={() => setHistorySection('ops-real')} className="mp-history-section-tab rounded-md border px-3 py-2 text-xs font-semibold transition" data-active={historySection === 'ops-real'}>Riwayat Ops Real</button>
+            <button type="button" role="tab" aria-selected={historySection === 'kpm'} onClick={() => setHistorySection('kpm')} className="mp-history-section-tab rounded-md border px-3 py-2 text-xs font-semibold transition" data-active={historySection === 'kpm'}>Riwayat KPM</button>
           </div>
           {historySection === 'pencairan' ? (
             <HistoryPanel
@@ -3583,7 +3585,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
                 persistWorkspace({ kitchenId: refreshedKitchenId, activeTransactionId: 1, transactions: [refreshed] })
               }}
             />
-          ) : (
+          ) : historySection === 'ops-real' ? (
             <section aria-label="Riwayat Ops Real" className="mp-enterprise-history mp-history-dialog mx-auto flex min-w-0 w-full !max-w-none !max-h-none flex-col overflow-hidden rounded-xl border border-slate-700/80 bg-[#0b1422]">
               <header className="mp-history-header flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-800/90 px-4 py-3.5 sm:px-5">
                 <div className="min-w-0">
@@ -3612,6 +3614,8 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
                 />
               </div>
             </section>
+          ) : (
+            <KpmHistoryPanel token={token} role={role} kitchenId={historyKitchenId} kitchenName={historySelectedKitchen.name} kitchens={masterData?.kitchens ?? []} showKitchenSelector={role === 'admin'} onKitchenChange={setHistoryKitchenSelection} />
           )}
         </div>
       </main>
@@ -3690,11 +3694,11 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
                           <p role="note" className="max-w-full text-right text-[10px] font-semibold leading-4 text-amber-200 sm:max-w-[420px]">
                             Periksa kembali seluruh pencairan sebelum disimpan.
                           </p>
-                          {copyMessage && <span role="status" className="text-[10px] font-semibold text-emerald-300">{copyMessage}</span>}
                         </div>
                       </div>
 
                       <div className="mt-2 flex min-h-[135px] flex-1 flex-col gap-2">
+                        <div className="relative flex min-h-[135px] flex-1">
                         <pre
                           role="button"
                           tabIndex={output && incompleteCustomOperationalRows.length === 0 ? 0 : -1}
@@ -3710,6 +3714,8 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
                           }}
                           className="mp-output-copy max-h-[30vh] flex-1 overflow-auto whitespace-pre-wrap wrap-break-word rounded-lg border border-slate-800 bg-gradient-to-b from-slate-950 to-slate-900/80 p-2 text-left text-[10px] leading-4 text-slate-200 shadow-inner shadow-black/20"
                         >{output}</pre>
+                        {copyMessage && <div role="status" className="pointer-events-none absolute right-2 top-2 z-10 max-w-[min(90%,420px)] rounded-lg border border-emerald-700/70 bg-slate-950/95 px-3 py-2 text-[10px] font-semibold text-emerald-300 shadow-lg">{copyMessage}</div>}
+                        </div>
                         <div className="flex flex-wrap items-center gap-2">
                                                 <button type="button" onClick={resetWorkspace} title="Reset workspace" aria-label="Reset workspace" className="ml-auto grid h-[34px] w-8 shrink-0 place-items-center rounded-lg border border-slate-700 bg-slate-900 text-slate-300 shadow-sm transition">
                         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
