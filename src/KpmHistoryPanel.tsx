@@ -43,7 +43,7 @@ async function request<T>(token: string, body: Record<string, unknown>): Promise
   return data as T
 }
 
-export default function KpmHistoryPanel({ token, role, kitchenId, kitchenName, kitchens = [], showKitchenSelector = false, onKitchenChange }: {
+export default function KpmHistoryPanel({ token, kitchenId, kitchenName, kitchens = [], showKitchenSelector = false, onKitchenChange }: {
   token: string
   role: 'admin' | 'accountant'
   kitchenId: string
@@ -85,7 +85,10 @@ export default function KpmHistoryPanel({ token, role, kitchenId, kitchenName, k
     }
   }, [token, kitchenId, range.startDate, range.endDate, dates])
 
-  useEffect(() => { void load() }, [load])
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void load() }, 0)
+    return () => window.clearTimeout(timer)
+  }, [load])
 
   const changed = useMemo(() => rows.filter(row => row.value !== row.savedValue), [rows])
   const filled = rows.filter(row => row.savedValue !== '').length
