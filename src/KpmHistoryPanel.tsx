@@ -53,7 +53,6 @@ export default function KpmHistoryPanel({ token, role, kitchenId, kitchenName, k
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
-  const now = Date.now()
 
   const load = useCallback(async () => {
     if (!range.startDate || !range.endDate) return
