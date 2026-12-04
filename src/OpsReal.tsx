@@ -307,6 +307,10 @@ export function OpsRealHistoryItem(props: BaseProps) {
               <button type="button" disabled={deleting} onClick={() => void remove(record)} className="mp-history-danger-button rounded-md border border-rose-800/70 px-3 py-2 text-xs font-semibold text-rose-200 disabled:opacity-40">Hapus</button>
             </div>
           </div>
+          <div className="mt-2 text-xs leading-relaxed">
+            <p className="font-semibold text-slate-400">Nominal:</p>
+            <p className="font-semibold tabular-nums text-slate-100">Rp {money(record.amount)}</p>
+          </div>
           <div className="mt-2 min-w-0 space-y-1 text-xs leading-relaxed text-slate-300">
             <p className="font-semibold text-slate-400">Catatan:</p>
             <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{record.note?.trim() || '-'}</p>
