@@ -192,6 +192,7 @@ function getOperationalRules(
     
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function getSecurityPaymentAccount(
   kitchenName: string,
   masterData: MakerMasterData | null
@@ -213,6 +214,7 @@ function sameAccount(left: BankAccountMapping, right: BankAccountMapping) {
     left.ownerName === right.ownerName
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function getDailyPaymentMappingForKinds(
   kitchenName: string,
   kinds: DailyPaymentKind[],
@@ -243,6 +245,7 @@ function areDailyPaymentKindsCompatible(
   return new Set(kinds.map((kind) => getDailyPaymentTargetKey(kitchenName, kind, masterData))).size <= 1
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function getSppgRental(
   kitchenName: string,
   masterData: MakerMasterData | null
@@ -257,6 +260,7 @@ function toIsoDate(date: Date) {
   return `${year}-${month}-${day}`
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function formatDate(date: string) {
   if (!date) return ''
 
@@ -319,6 +323,7 @@ function getSecurityPayrollPeriod(value?: DateRangeValue): {
   return { startDate: value.startDate, endDate: value.endDate, dayCount, label }
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function parseSecurityPeriodLabel(value: string): DateRangeValue | null {
   const monthNumber = (month: string) => {
     const index = SECURITY_MONTHS.findIndex(item => item.toLocaleLowerCase('id-ID') === month.toLocaleLowerCase('id-ID'))
@@ -444,6 +449,7 @@ function getOutputBank(value: string) {
   return value.trim().toUpperCase()
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function capitalizeEachWord(value: string) {
   return value
     .trim()
@@ -460,6 +466,7 @@ function formatRabSupplierName(value: string) {
   )
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function formatSupplierAccountName(businessName: string, ownerName?: string | null) {
   const formattedBusinessName = formatRabSupplierName(businessName)
   const formattedOwnerName = capitalizeEachWord(ownerName ?? '')
@@ -592,6 +599,7 @@ function persistWorkspace(workspace: Omit<SavedWorkspace, 'version'>) {
   persistWorkspaceToKey(workspace, kitchenWorkspaceStorageKey(workspace.kitchenId))
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function emptySimpleEntry(id = 1): SimpleEntry {
   return {
     id,
@@ -607,6 +615,7 @@ export function emptySimpleEntry(id = 1): SimpleEntry {
   }
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function emptyOtherEntry(id = 1): SimpleEntry {
   return { ...emptySimpleEntry(id), transactionType: 'lain_lain' }
 }
@@ -627,6 +636,7 @@ function emptyDailyPaymentEntry(
   }
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function createSecurityPayrollEntry(
   id: number,
   kitchenName: string,
@@ -827,6 +837,7 @@ function getPayrollStructure(
   }
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function createOperationalEntry(id = 1): SimpleEntry {
   return {
     ...emptySimpleEntry(id),
@@ -838,6 +849,7 @@ export function createOperationalEntry(id = 1): SimpleEntry {
   }
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function normalizeTransaction(
   transaction: TransactionGroup,
   fallbackDate: string
@@ -1046,6 +1058,7 @@ export function normalizeTransaction(
   }
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function makeTransaction(
   id: number,
   date: string,
@@ -1258,7 +1271,6 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
     const requestId = ++importParseRequestRef.current
     let cancelled = false
     if (!importText.trim()) {
-      setImportParse({ groups: [], errors: [] })
       return () => { cancelled = true }
     }
     import('./maker-import-parser').then(({ parseMakerOutputTextLazy }) => {
@@ -4041,7 +4053,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
             <textarea
               id="mp-import-output"
               value={importText}
-              onChange={(event) => { setImportText(event.target.value); setImportConfirmOpen(false); setImportMessage('') }}
+              onChange={(event) => { const value = event.target.value; setImportText(value); if (!value.trim()) setImportParse({ groups: [], errors: [] }); setImportConfirmOpen(false); setImportMessage('') }}
               disabled={importBusy}
               maxLength={500000}
               placeholder={'Paste output di sini. Contoh:\nCise..., 20-Nov-2026\nRAB : Nama Supplier - BNI / 123456789 · Sayur · 1.000.000\nGAS : Koperasi Arutala / Gas 12kg (3 tabung) - BNI / 1985322260 · 270.000\nOPS HARIAN : Koperasi Arutala - BNI / 1985322260 · Belanja operasional · 150.000'}
