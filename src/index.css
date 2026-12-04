@@ -1,9 +1,9 @@
 @import 'tailwindcss';
 
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-:root { font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+
+:root { font-family: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif; font-synthesis: none; }
 .mp-command-shell { --command-bg: #0b0f14; --command-panel: #111820; --command-line: #25313d; --command-muted: #8996a5; display: flex; background: var(--command-bg); color: #e7edf4; }
 .mp-command-sidebar { width: 248px; min-width: 248px; min-height: 100vh; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding: 22px 15px 16px; background: #0d131a; border-right: 1px solid var(--command-line); }
 .mp-command-brand { display: flex; align-items: center; gap: 11px; width: 100%; padding: 5px 8px 25px; text-align: left; color: #f4f7fa; background: transparent; border: 0; cursor: pointer; }
