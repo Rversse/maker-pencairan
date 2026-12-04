@@ -1,6 +1,21 @@
 import type { MakerKitchen, MakerMasterData } from './services/master-data'
 import type { DailyPaymentKind, RabEntry, SimpleEntry } from './App'
 
+export type MakerImportGroup = {
+  kitchenId: string
+  kitchenName: string
+  transactionDate: string
+  sourceHeader: string
+  transaction: TransactionGroup
+  output: string
+  lines: string[]
+  categories: Array<{ label: string; count: number; amount: number }>
+  totalRab: number
+  totalOpsHarian: number
+  totalOverall: number
+}
+export type MakerImportParseResult = { groups: MakerImportGroup[]; errors: string[] }
+
 type ParserHelpers = Pick<typeof import('./App'), 'normalizeTransaction' | 'makeTransaction' | 'formatSupplierAccountName' | 'parseSecurityPeriodLabel' | 'getSecurityPaymentAccount' | 'createSecurityPayrollEntry' | 'getSppgRental' | 'getDailyPaymentMappingForKinds' | 'capitalizeEachWord' | 'emptySimpleEntry' | 'createOperationalEntry' | 'emptyOtherEntry' | 'formatDate'>
 
 function parseMakerOutputHeader(line: string) {
