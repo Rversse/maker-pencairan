@@ -1174,9 +1174,6 @@ function parseMakerOutputGroup(
   const kitchenRules = masterData.account_rules.filter(rule => rule.kitchen_id === kitchen.id)
   const rabRules = kitchenRules.filter(rule => rule.flow_type === 'income' && rule.accounts && rule.supplier)
   const gasRules = kitchenRules.filter(rule => rule.flow_type === 'neutral' && rule.accounts)
-  const arutalaRule = gasRules.find(rule =>
-    normalizeImportIdentity(rule.accounts?.name ?? '') === 'koperasi arutala'
-  )
   const base = normalizeTransaction(
     makeTransaction(
       1,
@@ -1355,15 +1352,18 @@ function parseMakerOutputGroup(
       const gasMatch = /^Gas(?:\s+(12kg|50kg))?(?:\s+\((\d+)\s+tabung\))?(?:,\s*(.*))?$/i.exec(note)
 
       if (gasMatch || prefix === 'GAS') {
-        if (!arutalaRule?.accounts || !arutalaRule.supplier) {
-          throw new Error('Mapping rekening GAS Arutala tidak tersedia untuk dapur ' + kitchen.name)
+        const arutalaRule = gasRules.find(rule => {
+          if (normalizeImportIdentity(rule.accounts?.name ?? '') !== 'koperasi arutala' || !rule.accounts) return false
+          const expectedOwner = capitalizeEachWord(rule.supplier?.business_name || rule.accounts.name)
+          return makerIdentityMatches(identity, {
+            ownerName: expectedOwner,
+            bank: rule.accounts.bank,
+            accountNumber: rule.accounts.account_number ?? '-'
+          })
+        })
+        if (!arutalaRule?.accounts) {
+          throw new Error('Rekening GAS Arutala tidak cocok dengan mapping dapur ' + kitchen.name)
         }
-        const expectedOwner = capitalizeEachWord(arutalaRule.supplier.business_name || arutalaRule.accounts.name)
-        if (!makerIdentityMatches(identity, {
-          ownerName: expectedOwner,
-          bank: arutalaRule.accounts.bank,
-          accountNumber: arutalaRule.accounts.account_number ?? '-'
-        })) throw new Error('baris GAS tidak cocok dengan rekening GAS Arutala')
         if (prefix === 'GAS' && !gasMatch) throw new Error('baris GAS tidak memiliki keterangan Gas yang valid')
         gasId += 1
         gas.push({
@@ -1427,13 +1427,15 @@ function parseMakerOutputGroup(
         continue
       }
 
-      const arutalaIdentity = arutalaRule?.accounts && arutalaRule.supplier
-        ? makerIdentityMatches(identity, {
-            ownerName: capitalizeEachWord(arutalaRule.supplier.business_name || arutalaRule.accounts.name),
-            bank: arutalaRule.accounts.bank,
-            accountNumber: arutalaRule.accounts.account_number ?? '-'
-          })
-        : false
+      const arutalaIdentity = gasRules.some(rule =>
+        normalizeImportIdentity(rule.accounts?.name ?? '') === 'koperasi arutala' &&
+        Boolean(rule.accounts && rule.supplier) &&
+        makerIdentityMatches(identity, {
+          ownerName: capitalizeEachWord(rule.supplier?.business_name || rule.accounts?.name || ''),
+          bank: rule.accounts?.bank ?? '',
+          accountNumber: rule.accounts?.account_number ?? '-'
+        })
+      )
       operationalId += 1
       operasional.push({
         ...createOperationalEntry(operationalId),
@@ -1924,7 +1926,11 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
       })
   }, [masterData, kitchenId])
 
-  const arutalaGasRule = gasRules.find((rule) =>
+  const preferredArutalaGasRule = gasRules.find((rule) =>
+    (rule.accounts?.name ?? '').trim().toLocaleLowerCase('id-ID') === 'koperasi arutala' &&
+    (rule.accounts?.bank ?? '').trim().toUpperCase() === getPreferredBank(selectedKitchen?.name ?? '')
+  )
+  const arutalaGasRule = preferredArutalaGasRule ?? gasRules.find((rule) =>
     (rule.accounts?.name ?? '').trim().toLocaleLowerCase('id-ID') === 'koperasi arutala'
   )
 
@@ -2530,8 +2536,8 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
         bank,
         line: isGasEntry
           ? 'GAS : ' + capitalizeEachWord(rawAccountName) +
-            ' / ' + note + ' - ' + bank + ' / ' + accountNumber +
-            ' · ' + formatNumber(entry.amount)
+            ' - ' + bank + ' / ' + accountNumber +
+            ' · ' + note + ' · ' + formatNumber(entry.amount)
           : 'OPS HARIAN : ' + capitalizeEachWord(rawAccountName) +
             ' - ' + bank + ' / ' + accountNumber +
             (note ? ' · ' + note : '') + ' · ' + formatNumber(entry.amount),
