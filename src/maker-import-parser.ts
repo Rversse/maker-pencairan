@@ -83,7 +83,8 @@ function parseMakerOutputGroup(
   transactionDate: string,
   lines: string[],
   sourceHeader: string,
-  masterData: MakerMasterData
+  masterData: MakerMasterData,
+  helpers: ParserHelpers
 ): MakerImportGroup {
   const kitchenRules = masterData.account_rules.filter(rule => rule.kitchen_id === kitchen.id)
   const rabRules = kitchenRules.filter(rule => rule.flow_type === 'income' && rule.accounts && rule.supplier)
@@ -406,7 +407,7 @@ function parseMakerOutputGroup(
   }
 }
 
-function parseMakerOutputText(raw: string, masterData: MakerMasterData | null): MakerImportParseResult {
+function parseMakerOutputText(raw: string, masterData: MakerMasterData | null, helpers: ParserHelpers): MakerImportParseResult {
   if (!masterData) return { groups: [], errors: ['Master data belum selesai dimuat.'] }
   const errors: string[] = []
   const builders: Array<{ kitchen: MakerKitchen; date: string; lines: string[]; header: string }> = []
@@ -458,7 +459,7 @@ function parseMakerOutputText(raw: string, masterData: MakerMasterData | null): 
       continue
     }
     try {
-      groups.push(parseMakerOutputGroup(builder.kitchen, builder.date, builder.lines, builder.header, masterData))
+      groups.push(parseMakerOutputGroup(builder.kitchen, builder.date, builder.lines, builder.header, masterData, helpers))
     } catch (error) {
       errors.push('Dapur ' + builder.kitchen.name + ' tanggal ' + helpers.formatDate(builder.date) + ': ' +
         (error instanceof Error ? error.message : 'baris output tidak dapat dibaca'))
