@@ -1094,22 +1094,6 @@ export function makeTransaction(
 }
 
 
-type MakerImportGroup = {
-  kitchenId: string
-  kitchenName: string
-  transactionDate: string
-  sourceHeader: string
-  transaction: TransactionGroup
-  output: string
-  lines: string[]
-  categories: Array<{ label: string; count: number; amount: number }>
-  totalRab: number
-  totalOpsHarian: number
-  totalOverall: number
-}
-type MakerImportParseResult = { groups: MakerImportGroup[]; errors: string[] }
-
-
 function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'workspace', onNavigate }: { fixedKitchen?: boolean; token: string; role: 'admin' | 'accountant'; page?: 'workspace' | 'ops-real' | 'history'; onNavigate?: (page: 'workspace' | 'ops-real' | 'history') => void }) {
   const saved = useMemo(() => readSavedWorkspace(), [])
   const today = useMemo(() => toIsoDate(new Date()), [])
