@@ -957,6 +957,7 @@ body::before, body::after {
 }
 @media (max-width: 640px) {
   :root .mp-command-shell { display: block; }
+  :root .mp-command-main { flex: none; width: 100%; }
   :root .mp-command-sidebar {
     position: sticky;
     z-index: 40;
