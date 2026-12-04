@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import MakerWorkspace from './App'
-import AdminPanel from './AdminPanel'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+
+const MakerWorkspace = lazy(() => import('./App'))
+const AdminPanel = lazy(() => import('./AdminPanel'))
 import { supabase } from './lib/supabase'
 
 type MakerUser = { id: string; role: 'admin' | 'accountant'; display_name: string }
@@ -304,8 +305,8 @@ export default function AuthApp() {
             <button type="button" onClick={() => void logout()} className="mp-command-logout">Keluar</button>
           </div>
         </header>
-        {(view === 'workspace' || view === 'ops-real' || view === 'history') && <div className="mp-command-page-container mp-command-workspace">{isAdmin ? <MakerWorkspace token={auth.token} role="admin" page={view} onNavigate={(page) => setView(page)} /> : <MakerWorkspace fixedKitchen token={auth.token} role="accountant" page={view} onNavigate={setView} />}</div>}
-        {view === 'admin' && isAdmin && <div className="mp-command-page-container mp-command-admin"><AdminPanel token={auth.token} /></div>}
+        {(view === 'workspace' || view === 'ops-real' || view === 'history') && <div className="mp-command-page-container mp-command-workspace"><Suspense fallback={<div className="flex min-h-[40vh] items-center justify-center text-sm text-slate-400">Memuat modul pencairan...</div>}>{isAdmin ? <MakerWorkspace token={auth.token} role="admin" page={view} onNavigate={(page) => setView(page)} /> : <MakerWorkspace fixedKitchen token={auth.token} role="accountant" page={view} onNavigate={setView} />}</Suspense></div>}
+        {view === 'admin' && isAdmin && <div className="mp-command-page-container mp-command-admin"><Suspense fallback={<div className="flex min-h-[40vh] items-center justify-center text-sm text-slate-400">Memuat panel admin...</div>}><AdminPanel token={auth.token} /></Suspense></div>}
       </div>
     </div>
   )
