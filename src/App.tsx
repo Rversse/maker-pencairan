@@ -1,3 +1,4 @@
+import './styles/features/history.css'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   getMakerMasterData,
