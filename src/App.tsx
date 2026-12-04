@@ -1427,13 +1427,15 @@ function parseMakerOutputGroup(
         continue
       }
 
-      const arutalaIdentity = arutalaRule?.accounts && arutalaRule.supplier
-        ? makerIdentityMatches(identity, {
-            ownerName: capitalizeEachWord(arutalaRule.supplier.business_name || arutalaRule.accounts.name),
-            bank: arutalaRule.accounts.bank,
-            accountNumber: arutalaRule.accounts.account_number ?? '-'
-          })
-        : false
+      const arutalaIdentity = gasRules.some(rule =>
+        normalizeImportIdentity(rule.accounts?.name ?? '') === 'koperasi arutala' &&
+        Boolean(rule.accounts && rule.supplier) &&
+        makerIdentityMatches(identity, {
+          ownerName: capitalizeEachWord(rule.supplier?.business_name || rule.accounts?.name || ''),
+          bank: rule.accounts?.bank ?? '',
+          accountNumber: rule.accounts?.account_number ?? '-'
+        })
+      )
       operationalId += 1
       operasional.push({
         ...createOperationalEntry(operationalId),
