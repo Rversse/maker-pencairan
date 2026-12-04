@@ -477,7 +477,7 @@ function sortDailyPaymentKinds(values: DailyPaymentKind[]) {
 function getPreferredBank(kitchenName: string) {
   const normalized = kitchenName.trim().toLowerCase()
 
-  if (normalized === 'cihaur' || normalized === 'sukaraharja') {
+  if (normalized === 'cihaur' || normalized === 'sukaraharja' || normalized === 'sukaraja') {
     return 'BRI'
   }
 
@@ -1881,7 +1881,6 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
       ?? masterData?.kitchens[0]?.id
       ?? '')
   const historySelectedKitchen = masterData?.kitchens.find(kitchen => kitchen.id === historyKitchenId)
-  const isCihaurKitchen = (selectedKitchen?.name ?? '').trim().toLocaleLowerCase('id-ID') === 'cihaur'
   const opsMappings = useMemo(() => getOperationalRules(kitchenId, masterData), [kitchenId, masterData])
 
   const rabRules = useMemo(() => {
@@ -3998,10 +3997,8 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
                               <button key={rule.id} type="button" onClick={() => addMappedOperationalEntry(rule.id)} className="rounded-md px-3 py-2.5 text-left text-xs font-semibold text-slate-100">Ops Harian — {rule.owner_name}</button>
                             ))}
                             {opsMappings.length === 0 && <button type="button" disabled className="rounded-md px-3 py-2.5 text-left text-xs text-slate-500">Ops Harian — Mapping belum tersedia</button>}
-                            {!isCihaurKitchen && <>
-                              <button type="button" onClick={addArutalaOtherEntry} disabled={!arutalaGasRule?.accounts} className="rounded-md px-3 py-2.5 text-left text-xs font-semibold text-slate-100 disabled:opacity-40">Arutala</button>
-                              <button type="button" onClick={addGasEntry} disabled={!arutalaGasRule?.accounts || (activeTransaction.gas ?? []).filter((entry, index) => entry.transactionType === 'gas' || (index === 0 && !entry.transactionType)).length >= 2} className="rounded-md px-3 py-2.5 text-left text-xs font-semibold text-slate-100 disabled:opacity-40">GAS</button>
-                            </>}
+                            <button type="button" onClick={addArutalaOtherEntry} disabled={!arutalaGasRule?.accounts} className="rounded-md px-3 py-2.5 text-left text-xs font-semibold text-slate-100 disabled:opacity-40">Arutala</button>
+                            <button type="button" onClick={addGasEntry} disabled={!arutalaGasRule?.accounts || (activeTransaction.gas ?? []).filter((entry, index) => entry.transactionType === 'gas' || (index === 0 && !entry.transactionType)).length >= 2} className="rounded-md px-3 py-2.5 text-left text-xs font-semibold text-slate-100 disabled:opacity-40">GAS</button>
                             <button type="button" onClick={addOperationalEntry} className="rounded-md px-3 py-2.5 text-left text-xs font-semibold text-slate-100">Lain-lain</button>
                           </div>
                         )}
