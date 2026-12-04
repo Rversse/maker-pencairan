@@ -1,3 +1,4 @@
+import './styles/features/admin.css'
 import { useCallback, useEffect, useState } from 'react'
 import SkeletonRows from './SkeletonRows'
 import { supabase } from './lib/supabase'
