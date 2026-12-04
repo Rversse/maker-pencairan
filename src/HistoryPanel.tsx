@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import SkeletonRows from './SkeletonRows'
 import { DateRangePicker, type DateRangeValue } from './DateRangePicker'
 import { supabase } from './lib/supabase'
 
@@ -415,12 +416,12 @@ export default function HistoryPanel({ token, role, kitchenId, kitchenName, kitc
           {!detail ? (
             <div className="space-y-2">
 
-              {busy && (
+              {busy && (rows.length ? (
                 <div className="mp-history-loading flex items-center gap-2 rounded-xl border border-slate-800/80 px-3 py-3 text-xs">
                   <span className="mp-history-spinner h-3.5 w-3.5 rounded-full border-2 border-slate-600 border-t-teal-300" />
                   Memuat riwayat...
                 </div>
-              )}
+              ) : <SkeletonRows count={4} />)}
 
               {!rows.length && !busy && (
                 <div className="rounded-xl border border-dashed border-slate-700/80 bg-slate-900/25 px-4 py-10 text-center">
