@@ -2206,3 +2206,28 @@ html body #root .mp-app-shell .mp-enterprise-history .mp-history-status {
   cursor: default !important;
 }
 
+/* Shared shell spacing: consistent navigation padding, page width, and safe header edges. */
+:root .mp-command-nav > button {
+  padding: 6px !important;
+}
+:root .mp-command-page-container {
+  max-width: 1280px;
+}
+:root .mp-command-topbar {
+  box-sizing: border-box;
+  padding: 10px 20px !important;
+}
+:root .mp-command-user {
+  gap: 10px;
+}
+:root .mp-command-user-copy {
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  :root .mp-command-topbar {
+    padding: 8px 12px !important;
+  }
+  :root .mp-command-page-container {
+    padding-inline: 8px;
+  }
+}
