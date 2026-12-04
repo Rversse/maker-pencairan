@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import SkeletonRows from './SkeletonRows'
 import { DateRangePicker, type DateRangeValue } from './DateRangePicker'
 import { supabase } from './lib/supabase'
 
@@ -155,7 +156,7 @@ export default function KpmHistoryPanel({ token, kitchenId, kitchenName, kitchen
             <svg viewBox="0 0 24 24" aria-hidden="true" className={`h-4 w-4 ${saving ? 'animate-pulse' : ''}`} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 3h12l4 4v14H3V3h2Z" /><path d="M7 3v6h10V3M7 21v-8h10v8" /></svg>
           </button>
         </div>
-        {busy ? <p className="py-8 text-center text-xs text-slate-400">Memuat riwayat KPM...</p> : rows.length ? (
+        {busy ? <SkeletonRows count={5} className="py-2" /> : rows.length ? (
           <div className="space-y-2">
             {rows.map(row => <div key={row.date} className="grid min-w-0 grid-cols-1 gap-3 rounded-lg border border-slate-800 bg-slate-900/55 p-3 sm:grid-cols-[minmax(150px,1fr)_130px] sm:items-center">
               <div>

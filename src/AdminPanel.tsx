@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import SkeletonRows from './SkeletonRows'
 import { supabase } from './lib/supabase'
 
 type Kitchen = { id: string; name: string; is_active: boolean; sim_sppg_accountant_name?: string | null }
@@ -327,7 +328,7 @@ export default function AdminPanel({ token }: { token: string }) {
           {dailyStatusError ? (
             <p role="alert" className="mt-3 rounded-lg border border-rose-800/50 bg-rose-950/20 px-3 py-2 text-xs text-rose-200">{dailyStatusError}</p>
           ) : dailyStatusLoading ? (
-            <p className="mt-3 text-xs text-slate-500">Memuat status dapur...</p>
+            <SkeletonRows count={3} className="mt-3" />
           ) : dailyStatus.length === 0 ? (
             <p className="mt-3 text-xs text-slate-500">Tidak ada dapur aktif.</p>
           ) : (
@@ -342,7 +343,7 @@ export default function AdminPanel({ token }: { token: string }) {
           )}
         </div>
         <h3 className="font-semibold text-white">Buat Akun</h3>
-        {loading ? <p className="mt-3 text-sm text-slate-400">Memuat daftar dapur...</p> : data.available_kitchens.length === 0 ? (
+        {loading ? <SkeletonRows count={2} className="mt-3" /> : data.available_kitchens.length === 0 ? (
           <p className="mt-3 rounded-lg border border-slate-700 bg-slate-950/60 p-3 text-sm text-slate-400">Semua dapur aktif sudah memiliki akun Akuntan.</p>
         ) : (
           <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-[minmax(150px,0.7fr)_minmax(180px,0.9fr)_minmax(180px,0.9fr)_minmax(230px,1.2fr)_auto_auto] xl:items-end">

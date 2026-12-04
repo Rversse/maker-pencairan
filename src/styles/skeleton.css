@@ -1,0 +1,32 @@
+.mp-skeleton-list {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.mp-skeleton-row {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 12px;
+  border: 1px solid rgb(51 65 85 / 58%);
+  border-radius: 9px;
+  background: rgb(15 23 42 / 42%);
+}
+.mp-skeleton-bar {
+  display: block;
+  height: 9px;
+  border-radius: 999px;
+  background: rgb(100 116 139 / 28%);
+  animation: mp-skeleton-pulse 1.35s ease-in-out infinite alternate;
+}
+.mp-skeleton-bar--primary { width: min(46%, 190px); }
+.mp-skeleton-bar--secondary { width: min(22%, 86px); }
+@keyframes mp-skeleton-pulse {
+  from { opacity: .42; }
+  to { opacity: .82; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mp-skeleton-bar { animation: none; opacity: .62; }
+}
