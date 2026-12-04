@@ -1,5 +1,5 @@
 import type { MakerKitchen, MakerMasterData } from './services/master-data'
-import type { DailyPaymentKind, RabEntry, SimpleEntry } from './App'
+import type { DailyPaymentKind, RabEntry, SimpleEntry, TransactionGroup } from './App'
 
 export type MakerImportGroup = {
   kitchenId: string
