@@ -1,5 +1,5 @@
 import type { MakerKitchen, MakerMasterData } from './services/master-data'
-import type { DailyPaymentEntry, DailyPaymentKind, RabEntry, SimpleEntry, TransactionGroup } from './App'
+import type { DailyPaymentKind, RabEntry, SimpleEntry } from './App'
 
 type ParserHelpers = Pick<typeof import('./App'), 'normalizeTransaction' | 'makeTransaction' | 'formatSupplierAccountName' | 'parseSecurityPeriodLabel' | 'getSecurityPaymentAccount' | 'createSecurityPayrollEntry' | 'getSppgRental' | 'getDailyPaymentMappingForKinds' | 'capitalizeEachWord' | 'emptySimpleEntry' | 'createOperationalEntry' | 'emptyOtherEntry' | 'formatDate'>
 
