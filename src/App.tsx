@@ -1175,9 +1175,7 @@ function parseMakerOutputGroup(
   const rabRules = kitchenRules.filter(rule => rule.flow_type === 'income' && rule.accounts && rule.supplier)
   const gasRules = kitchenRules.filter(rule => rule.flow_type === 'neutral' && rule.accounts)
   const arutalaRule = gasRules.find(rule =>
-    normalizeImportIdentity(rule.accounts?.name ?? '') === 'koperasi arutala' &&
-    (rule.accounts?.bank ?? '').trim().toUpperCase() === 'BNI' &&
-    normalizeImportAccountNumber(rule.accounts?.account_number ?? '') === '1985322260'
+    normalizeImportIdentity(rule.accounts?.name ?? '') === 'koperasi arutala'
   )
   const base = normalizeTransaction(
     makeTransaction(
@@ -1928,9 +1926,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
   }, [masterData, kitchenId])
 
   const arutalaGasRule = gasRules.find((rule) =>
-    (rule.accounts?.name ?? '').trim().toLocaleLowerCase('id-ID') === 'koperasi arutala' &&
-    (rule.accounts?.bank ?? '').trim().toUpperCase() === 'BNI' &&
-    (rule.accounts?.account_number ?? '').replace(/\D/g, '') === '1985322260'
+    (rule.accounts?.name ?? '').trim().toLocaleLowerCase('id-ID') === 'koperasi arutala'
   )
 
   const activeTransaction =
