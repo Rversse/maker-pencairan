@@ -627,6 +627,30 @@ body::before, body::after {
   background: #17191e !important;
   color: #f1f3f5 !important;
 }
+/* Desktop shell must consume the available viewport beside the fixed sidebar. */
+:root .mp-command-main {
+  flex: 1 1 0%;
+  width: 0;
+  min-width: 0;
+}
+
+/* Keep primary navigation stacked and readable in the desktop sidebar. */
+:root .mp-command-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+}
+:root .mp-command-nav > button {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 :root .mp-command-sidebar {
   width: 188px;
   min-width: 188px;
@@ -964,7 +988,7 @@ body::before, body::after {
 :root .mp-command-page-container {
   box-sizing: border-box;
   width: 100%;
-  max-width: 1080px;
+  max-width: 1600px;
   min-width: 0;
   margin-inline: auto;
   padding-inline: 16px;
