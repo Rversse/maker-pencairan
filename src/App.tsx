@@ -2528,9 +2528,13 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
       items.push({
         kind: isGasEntry ? 'gas' : 'operasional_harian',
         bank,
-        line: 'OPS HARIAN : ' + capitalizeEachWord(rawAccountName) +
-          ' - ' + bank + ' / ' + accountNumber +
-          (note ? ' · ' + note : '') + ' · ' + formatNumber(entry.amount),
+        line: isGasEntry
+          ? 'GAS : ' + capitalizeEachWord(rawAccountName) +
+            ' / ' + note + ' - ' + bank + ' / ' + accountNumber +
+            ' · ' + formatNumber(entry.amount)
+          : 'OPS HARIAN : ' + capitalizeEachWord(rawAccountName) +
+            ' - ' + bank + ' / ' + accountNumber +
+            (note ? ' · ' + note : '') + ' · ' + formatNumber(entry.amount),
         index: items.length,
         modeRank: 0
       })
@@ -4453,7 +4457,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
               onChange={(event) => { setImportText(event.target.value); setImportConfirmOpen(false); setImportMessage('') }}
               disabled={importBusy}
               maxLength={500000}
-              placeholder={'Paste output di sini. Contoh:\nCise..., 20-Nov-2026\nRAB : Nama Supplier - BNI / 123456789 · Sayur · 1.000.000\nOPS HARIAN : Koperasi Arutala - BNI / 1985322260 · Gas 12kg (3 tabung) · 270.000'}
+              placeholder={'Paste output di sini. Contoh:\nCise..., 20-Nov-2026\nRAB : Nama Supplier - BNI / 123456789 · Sayur · 1.000.000\nGAS : Koperasi Arutala / Gas 12kg (3 tabung) - BNI / 1985322260 · 270.000\nOPS HARIAN : Koperasi Arutala - BNI / 1985322260 · Belanja operasional · 150.000'}
               className="mp-import-textarea h-40 w-full resize-y rounded-xl border px-3 py-2.5 text-xs leading-5 outline-none sm:h-48"
             />
 
