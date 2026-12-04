@@ -3,8 +3,7 @@ import {
   getMakerMasterData,
   type MakerMasterData,
   type MakerAccountRule,
-  type MakerOperationalRule,
-  type MakerKitchen
+  type MakerOperationalRule
 } from './services/master-data'
 import { supabase } from './lib/supabase'
 const HistoryPanel = lazy(() => import('./HistoryPanel'))
@@ -4053,7 +4052,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
             <textarea
               id="mp-import-output"
               value={importText}
-              onChange={(event) => { const value = event.target.value; setImportText(value); if (!value.trim()) setImportParse({ groups: [], errors: [] }); setImportConfirmOpen(false); setImportMessage('') }}
+              onChange={(event) => { const value = event.target.value; importParseRequestRef.current += 1; setImportText(value); setImportParse({ groups: [], errors: [] }); setImportConfirmOpen(false); setImportMessage('') }}
               disabled={importBusy}
               maxLength={500000}
               placeholder={'Paste output di sini. Contoh:\nCise..., 20-Nov-2026\nRAB : Nama Supplier - BNI / 123456789 · Sayur · 1.000.000\nGAS : Koperasi Arutala / Gas 12kg (3 tabung) - BNI / 1985322260 · 270.000\nOPS HARIAN : Koperasi Arutala - BNI / 1985322260 · Belanja operasional · 150.000'}
