@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   getMakerMasterData,
   type MakerMasterData,
@@ -7,9 +7,16 @@ import {
   type MakerKitchen
 } from './services/master-data'
 import { supabase } from './lib/supabase'
-import HistoryPanel from './HistoryPanel'
-import KpmHistoryPanel from './KpmHistoryPanel'
-import { OpsRealModal, OpsRealHistoryItem } from './OpsReal'
+const HistoryPanel = lazy(() => import('./HistoryPanel'))
+const KpmHistoryPanel = lazy(() => import('./KpmHistoryPanel'))
+const OpsRealModal = lazy(async () => {
+  const module = await import('./OpsReal')
+  return { default: module.OpsRealModal }
+})
+const OpsRealHistoryItem = lazy(async () => {
+  const module = await import('./OpsReal')
+  return { default: module.OpsRealHistoryItem }
+})
 import { DateField, DateRangePicker, type DateRangeValue } from './DateRangePicker'
 
 type RabEntry = {
@@ -3523,15 +3530,17 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
     return (
       <main className="mp-maker-workspace min-h-screen bg-slate-950 p-3 text-white sm:p-5">
         <div className="mx-auto w-full max-w-none">
-          <OpsRealModal
-            token={token}
-            kitchenId={kitchenId}
-            kitchenName={selectedKitchen.name}
-            transactionDate={opsRealEntryDate}
-            onTransactionDateChange={setOpsRealEntryDate}
-            onSaved={() => undefined}
-            showClose={false}
-          />
+          <Suspense fallback={<div role="status" className="px-4 py-6 text-center text-xs text-slate-400">Memuat Ops Real...</div>}>
+            <OpsRealModal
+              token={token}
+              kitchenId={kitchenId}
+              kitchenName={selectedKitchen.name}
+              transactionDate={opsRealEntryDate}
+              onTransactionDateChange={setOpsRealEntryDate}
+              onSaved={() => undefined}
+              showClose={false}
+            />
+          </Suspense>
         </div>
       </main>
     )
@@ -3548,6 +3557,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
             <button type="button" role="tab" aria-selected={historySection === 'ops-real'} onClick={() => setHistorySection('ops-real')} className="mp-history-section-tab rounded-md border px-3 py-2 text-xs font-semibold transition" data-active={historySection === 'ops-real'}>Riwayat Ops Real</button>
             <button type="button" role="tab" aria-selected={historySection === 'kpm'} onClick={() => setHistorySection('kpm')} className="mp-history-section-tab rounded-md border px-3 py-2 text-xs font-semibold transition" data-active={historySection === 'kpm'}>Riwayat KPM</button>
           </div>
+          <Suspense fallback={<div role="status" className="px-4 py-6 text-center text-xs text-slate-400">Memuat riwayat...</div>}>
           {historySection === 'pencairan' ? (
             <HistoryPanel
               key={historyKitchenId}
@@ -3621,6 +3631,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
           ) : (
             <KpmHistoryPanel token={token} role={role} kitchenId={historyKitchenId} kitchenName={historySelectedKitchen.name} kitchens={masterData?.kitchens ?? []} showKitchenSelector={role === 'admin'} onKitchenChange={setHistoryKitchenSelection} />
           )}
+          </Suspense>
         </div>
       </main>
     )
