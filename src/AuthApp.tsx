@@ -325,6 +325,12 @@ export default function AuthApp() {
             </svg>
           </span>
         </button>
+        <nav className="mp-command-nav" aria-label="Navigasi utama">
+          <button type="button" data-active={view === 'workspace'} aria-current={view === 'workspace' ? 'page' : undefined} onClick={() => setView('workspace')}>Pencairan</button>
+          <button type="button" data-active={view === 'ops-real'} aria-current={view === 'ops-real' ? 'page' : undefined} onClick={() => setView('ops-real')}>Operasional Real</button>
+          <button type="button" data-active={view === 'history'} aria-current={view === 'history' ? 'page' : undefined} onClick={() => setView('history')}>Riwayat</button>
+          {isAdmin && <button type="button" data-active={view === 'admin'} aria-current={view === 'admin' ? 'page' : undefined} onClick={() => setView('admin')}>Admin Panel</button>}
+        </nav>
         <div className={`mp-command-version-status is-${versionStatus}`} role="status" aria-live="polite">
           {versionStatus === 'current'
             ? 'Versi Terbaru'
@@ -334,12 +340,6 @@ export default function AuthApp() {
                 ? 'Memeriksa Versi'
                 : 'Status Versi Tidak Tersedia'}
         </div>
-        <nav className="mp-command-nav" aria-label="Navigasi utama">
-          <button type="button" data-active={view === 'workspace'} aria-current={view === 'workspace' ? 'page' : undefined} onClick={() => setView('workspace')}>Pencairan</button>
-          <button type="button" data-active={view === 'ops-real'} aria-current={view === 'ops-real' ? 'page' : undefined} onClick={() => setView('ops-real')}>Operasional Real</button>
-          <button type="button" data-active={view === 'history'} aria-current={view === 'history' ? 'page' : undefined} onClick={() => setView('history')}>Riwayat</button>
-          {isAdmin && <button type="button" data-active={view === 'admin'} aria-current={view === 'admin' ? 'page' : undefined} onClick={() => setView('admin')}>Admin Panel</button>}
-        </nav>
       </aside>
       <div className="mp-command-main">
         <header className="mp-command-topbar">
