@@ -4,6 +4,46 @@ const MakerWorkspace = lazy(() => import('./App'))
 const AdminPanel = lazy(() => import('./AdminPanel'))
 import { supabase } from './lib/supabase'
 
+const APP_BUILD_VERSION = import.meta.env.VITE_APP_VERSION
+
+type VersionStatus = 'checking' | 'current' | 'update' | 'unavailable'
+
+function useAppVersionStatus(): VersionStatus {
+  const [status, setStatus] = useState<VersionStatus>('checking')
+  useEffect(() => {
+    let active = true
+    let checking = false
+    const checkVersion = async () => {
+      if (checking) return
+      checking = true
+      try {
+        const response = await fetch(`${import.meta.env.BASE_URL}version.json?check=${Date.now()}`, { cache: 'no-store', headers: { Accept: 'application/json' } })
+        if (!response.ok) throw new Error(`Version check failed: ${response.status}`)
+        const latest = await response.json() as { version?: string }
+        if (!latest.version || !APP_BUILD_VERSION) throw new Error('Version information is missing')
+        if (active) setStatus(latest.version === APP_BUILD_VERSION ? 'current' : 'update')
+      } catch (error) {
+        console.warn('Tidak dapat memeriksa versi Maker-Pencairan:', error)
+        if (active) setStatus('unavailable')
+      } finally { checking = false }
+    }
+    const checkWhenVisible = () => { if (document.visibilityState === 'visible') void checkVersion() }
+    void checkVersion()
+    const intervalId = window.setInterval(() => void checkVersion(), 60_000)
+    document.addEventListener('visibilitychange', checkWhenVisible)
+    window.addEventListener('pageshow', checkWhenVisible)
+    window.addEventListener('focus', checkWhenVisible)
+    return () => {
+      active = false
+      window.clearInterval(intervalId)
+      document.removeEventListener('visibilitychange', checkWhenVisible)
+      window.removeEventListener('pageshow', checkWhenVisible)
+      window.removeEventListener('focus', checkWhenVisible)
+    }
+  }, [])
+  return status
+}
+
 type MakerUser = { id: string; role: 'admin' | 'accountant'; display_name: string }
 type AuthState = { token: string; user: MakerUser; mustChange: boolean }
 type AuthResponse = {
@@ -271,6 +311,7 @@ export default function AuthApp() {
   if (auth.mustChange) return <ChangePasswordScreen onSave={changePassword} />
 
   const isAdmin = auth.user.role === 'admin'
+  const versionStatus = useAppVersionStatus()
   const displayName = isAdmin ? 'Admin' : auth.user.display_name
 
   return (
@@ -290,6 +331,15 @@ export default function AuthApp() {
           <button type="button" data-active={view === 'history'} aria-current={view === 'history' ? 'page' : undefined} onClick={() => setView('history')}>Riwayat</button>
           {isAdmin && <button type="button" data-active={view === 'admin'} aria-current={view === 'admin' ? 'page' : undefined} onClick={() => setView('admin')}>Admin Panel</button>}
         </nav>
+        <div className={`mp-command-version-status is-${versionStatus}`} role="status" aria-live="polite">
+          {versionStatus === 'current'
+            ? 'Versi Terbaru'
+            : versionStatus === 'update'
+              ? <><span>Versi Terbaru Terdeteksi</span><small>Refresh (CTRL + F5) untuk menggunakan update terbaru</small></>
+              : versionStatus === 'checking'
+                ? 'Memeriksa Versi'
+                : 'Status Versi Tidak Tersedia'}
+        </div>
       </aside>
       <div className="mp-command-main">
         <header className="mp-command-topbar">
