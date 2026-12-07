@@ -257,6 +257,7 @@ function ChangePasswordScreen({ onSave }: { onSave: (password: string, confirmPa
 }
 
 export default function AuthApp() {
+  const versionStatus = useAppVersionStatus()
   const [auth, setAuth] = useState<AuthState | null>(null)
   const [checking, setChecking] = useState(true)
   const [view, setView] = useState<'workspace' | 'ops-real' | 'history' | 'admin'>('workspace')
@@ -311,7 +312,6 @@ export default function AuthApp() {
   if (auth.mustChange) return <ChangePasswordScreen onSave={changePassword} />
 
   const isAdmin = auth.user.role === 'admin'
-  const versionStatus = useAppVersionStatus()
   const displayName = isAdmin ? 'Admin' : auth.user.display_name
 
   return (
