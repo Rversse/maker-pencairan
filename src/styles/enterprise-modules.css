@@ -2234,20 +2234,22 @@ html body #root .mp-app-shell .mp-enterprise-history .mp-history-status {
 
 
 /* Deployment version indicator in the command sidebar. */
-:root .mp-command-version-status {
-  margin: auto 10px 2px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #89929e;
+:root .mp-command-sidebar > .mp-command-version-status {
+  flex: 0 0 auto;
+  margin: 2px 7px 9px;
+  padding: 0 7px;
+  border: 0 !important;
+  background: transparent !important;
+  color: #89929e !important;
   font-size: 11px;
   line-height: 1.4;
+  text-align: left;
 }
-:root .mp-command-version-status.is-current { color: #55c69a; }
-:root .mp-command-version-status.is-update { color: #30bced; }
-:root .mp-command-version-status small {
+:root .mp-command-sidebar > .mp-command-version-status.is-current { color: #55c69a !important; }
+:root .mp-command-sidebar > .mp-command-version-status.is-update { color: #30bced !important; }
+:root .mp-command-sidebar > .mp-command-version-status small {
   display: block;
   margin-top: 3px;
-  color: #a5adb7;
+  color: #a5adb7 !important;
   font-size: 10px;
 }
