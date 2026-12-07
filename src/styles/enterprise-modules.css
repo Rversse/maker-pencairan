@@ -2231,3 +2231,23 @@ html body #root .mp-app-shell .mp-enterprise-history .mp-history-status {
     padding-inline: 8px;
   }
 }
+
+
+/* Deployment version indicator in the command sidebar. */
+:root .mp-command-version-status {
+  margin: auto 10px 2px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #89929e;
+  font-size: 11px;
+  line-height: 1.4;
+}
+:root .mp-command-version-status.is-current { color: #55c69a; }
+:root .mp-command-version-status.is-update { color: #30bced; }
+:root .mp-command-version-status small {
+  display: block;
+  margin-top: 3px;
+  color: #a5adb7;
+  font-size: 10px;
+}
