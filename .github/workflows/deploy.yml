@@ -20,6 +20,7 @@ jobs:
     env:
       VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
       VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+      VITE_APP_VERSION: ${{ github.sha }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -35,6 +36,12 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Prepare deployment version
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '{"version":"%s","deployedAt":"%s"}\n' "$GITHUB_SHA" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > dist/version.json
 
       - name: Setup Pages
         uses: actions/configure-pages@v6
