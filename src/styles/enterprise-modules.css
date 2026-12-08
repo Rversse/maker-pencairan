@@ -1943,9 +1943,9 @@ body::before, body::after {
 /* The root ID deliberately outranks feature-level !important hover selectors.
    All enabled action buttons are covered, including History Load/Salin/Back and nav actions. */
 html body #root .mp-app-shell button:not(.mp-command-brand-icon-only):not(.mp-history-danger-button):not(.mp-row-remove):not(:disabled):hover {
-  border-color: #1682a8 !important;
-  background: #1682a8 !important;
-  background-color: #1682a8 !important;
+  border-color: var(--color-button-hover-bg) !important;
+  background: var(--color-button-hover-bg) !important;
+  background-color: var(--color-button-hover-bg) !important;
   background-image: none !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
@@ -1961,9 +1961,9 @@ html body #root .mp-app-shell .mp-history-dialog .mp-history-secondary-button:no
 html body #root .mp-app-shell .mp-enterprise-history .mp-history-icon-button:not(:disabled):hover,
 html body #root .mp-app-shell .mp-enterprise-history .mp-history-timeline-copy:not(:disabled):hover,
 html body #root .mp-app-shell .mp-enterprise-history .mp-history-timeline-open:not(:disabled):hover {
-  border-color: #1682a8 !important;
-  background: #1682a8 !important;
-  background-color: #1682a8 !important;
+  border-color: var(--color-button-hover-bg) !important;
+  background: var(--color-button-hover-bg) !important;
+  background-color: var(--color-button-hover-bg) !important;
   background-image: none !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
@@ -1977,9 +1977,9 @@ html body #root .mp-app-shell .mp-enterprise-history .mp-history-timeline-open:n
 html body #root .mp-app-shell button:is(.mp-history-danger-button, .mp-row-remove):not(:disabled):hover,
 html body #root .mp-app-shell .mp-enterprise-history button:is(.mp-history-danger-button, .mp-row-remove):not(:disabled):hover,
 html body #root .mp-app-shell .mp-ops-real-dialog button.mp-history-danger-button:not(:disabled):hover {
-  border-color: #fc5130 !important;
-  background: #fc5130 !important;
-  background-color: #fc5130 !important;
+  border-color: var(--color-danger) !important;
+  background: var(--color-danger) !important;
+  background-color: var(--color-danger) !important;
   background-image: none !important;
   color: #050401 !important;
   -webkit-text-fill-color: #050401 !important;
@@ -2125,16 +2125,16 @@ html body #root .mp-app-shell main .mp-custom-field-wrap.mp-ops-bank > select.mp
 /* OPS Real amount: eliminate the transient default border on focus.
    Disable the wrapper transition so the blue focus state appears immediately. */
 html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-form-row > div:has(> input.mp-ops-real-amount-control):focus-within {
-  border-color: #30bced !important;
-  outline: 2px solid rgb(48 188 237 / 18%) !important;
+  border-color: var(--color-accent) !important;
+  outline: 2px solid var(--color-focus-ring) !important;
   outline-offset: 2px !important;
   box-shadow: none !important;
   transition: none !important;
 }
 html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-note-control:focus,
 html body #root .mp-app-shell .mp-ops-real-dialog .mp-ops-real-note-control:focus-visible {
-  border-color: #30bced !important;
-  outline: 2px solid rgb(48 188 237 / 18%) !important;
+  border-color: var(--color-accent) !important;
+  outline: 2px solid var(--color-focus-ring) !important;
   outline-offset: 2px !important;
   background: #1a1e24 !important;
   background-color: #1a1e24 !important;
@@ -2161,8 +2161,8 @@ html body #root .mp-app-shell main .mp-form-stack button.mp-row-remove:not(:disa
   border: 0 !important;
   background: transparent !important;
   background-color: transparent !important;
-  color: #fc5130 !important;
-  -webkit-text-fill-color: #fc5130 !important;
+  color: var(--color-danger) !important;
+  -webkit-text-fill-color: var(--color-danger) !important;
   box-shadow: none !important;
 }
 
@@ -2247,7 +2247,7 @@ html body #root .mp-app-shell .mp-enterprise-history .mp-history-status {
   text-align: center !important;
 }
 :root .mp-command-sidebar > .mp-command-version-status.is-current { color: #55c69a !important; }
-:root .mp-command-sidebar > .mp-command-version-status.is-update { color: #30bced !important; }
+:root .mp-command-sidebar > .mp-command-version-status.is-update { color: var(--color-accent) !important; }
 :root .mp-command-sidebar > .mp-command-version-status small {
   display: block;
   margin-top: 3px;
