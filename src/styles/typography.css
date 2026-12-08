@@ -26,12 +26,10 @@ body {
 main header h1 {
   font-size: 1.7rem;
   line-height: 1.15;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
-  background: linear-gradient(180deg, var(--color-text) 20%, var(--color-accent));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--color-text);
+  -webkit-text-fill-color: currentColor;
 }
 
 
@@ -92,37 +90,13 @@ main header h1 {
   font-size: var(--type-caption) !important;
 }
 
-/* Slow, restrained RGB rim for the three primary payout cards. */
-@property --mp-card-rgb-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-
-@keyframes mp-card-rgb-border-rotate {
-  to { --mp-card-rgb-angle: 360deg; }
-}
-
+/* Cards use the shared surface and border tokens; no animated RGB rim. */
 :root .mp-app-shell main .mp-form-stack .mp-card--rgb-rim {
-  border: 1px solid transparent !important;
-  background:
-    linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
-    conic-gradient(
-      from var(--mp-card-rgb-angle),
-      rgb(48 188 237 / 0.54) 0deg,
-      rgb(102 112 255 / 0.42) 100deg,
-      rgb(174 104 242 / 0.38) 190deg,
-      rgb(72 204 180 / 0.46) 280deg,
-      rgb(48 188 237 / 0.54) 360deg
-    ) border-box !important;
-  animation:
-    mp-rise 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both,
-    mp-card-rgb-border-rotate 32s linear infinite !important;
+  border: 1px solid var(--color-border-strong) !important;
+  background: var(--color-surface) !important;
+  box-shadow: var(--shadow-card) !important;
+  animation: none !important;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :root .mp-app-shell main .mp-form-stack .mp-card--rgb-rim {
-    animation: none !important;
-    --mp-card-rgb-angle: 110deg;
-  }
+
 }
