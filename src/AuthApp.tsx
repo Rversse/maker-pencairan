@@ -335,7 +335,11 @@ export default function AuthApp() {
           {versionStatus === 'current'
             ? 'Versi Terbaru'
             : versionStatus === 'update'
-              ? <><span>Versi Terbaru Terdeteksi</span><small>Refresh (CTRL + F5) untuk menggunakan update terbaru</small></>
+              ? <><span>Update Tersedia</span><button type="button" className="mt-2 rounded-md border border-sky-400/50 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-100 transition-colors hover:bg-sky-500/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300" onClick={() => {
+                  if (window.confirm('Pastikan semua pekerjaan dan transaksi sudah disimpan. Muat ulang aplikasi ke versi terbaru sekarang?')) {
+                    window.location.reload()
+                  }
+                }}>Muat Ulang</button></>
               : versionStatus === 'checking'
                 ? 'Memeriksa Versi'
                 : 'Status Versi Tidak Tersedia'}
