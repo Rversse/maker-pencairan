@@ -25,8 +25,8 @@
   --color-field-border: #344252;
   --color-field-disabled: #151E29;
   --color-text-focus: #FFFFFF;
-  --color-button-hover-bg: #172F50;
-  --color-button-hover-border: #3B82F6;
+  --color-button-hover-bg: #2563EB;
+  --color-button-hover-border: #2563EB;
   --color-button-selected-bg: #172F50;
 
   /* Text */
@@ -42,6 +42,7 @@
   /* Accent */
   --color-accent: var(--palette-electric-blue);
   --color-accent-hover: #2563EB;
+  --color-accent-light: #60A5FA;
   --color-accent-soft: #172F50;
   --color-accent-border: #315F9D;
   --color-on-accent: #FFFFFF;
