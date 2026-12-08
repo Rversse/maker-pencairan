@@ -36,7 +36,7 @@
   cursor: not-allowed;
 }
 
-/* Focus on any form field changes text contrast only. No border, fill or ring. */
+/* Focus uses the shared blue accent to identify the active field. */
 :root :is(.mp-app-shell, .mp-auth-screen, .mp-admin-panel, .mp-history-dialog, .mp-date-range-popover) :is(
   input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='hidden']):not([type='date']),
   select:not(.mp-tag--custom),
@@ -49,10 +49,11 @@
 ):focus-visible {
   color: var(--color-text-focus) !important;
   -webkit-text-fill-color: var(--color-text-focus) !important;
-  font-weight: 650 !important;
+  font-weight: 500 !important;
   caret-color: var(--color-accent) !important;
+  border-bottom-color: var(--color-accent) !important;
   outline: none !important;
-  box-shadow: none !important;
+  box-shadow: 0 2px 0 var(--color-focus-ring) !important;
 }
 
 /* Category tags and tag dropdowns stay muted in every pointer/keyboard state. */
