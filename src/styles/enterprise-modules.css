@@ -1018,7 +1018,9 @@ body::before, body::after {
 }
 :root .mp-command-logout {
   flex: 0 0 auto;
-  margin-left: auto !important;
+  min-height: 32px !important;
+  margin-left: 12px !important;
+  padding: 6px 12px !important;
 }
 @media (max-width: 640px) {
   :root .mp-command-page-container {
