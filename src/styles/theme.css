@@ -165,6 +165,7 @@
   --mp-tag-surface: rgb(241 245 249 / 4%);
   --mp-tag-border: var(--color-border);
   --mp-tag-text: var(--color-text-muted);
+  --color-tag-accent-border: var(--color-accent-border);
   --mp-ambient-a: var(--color-ambient-a);
   --mp-ambient-b: var(--color-ambient-b);
   --mp-ambient-c: transparent;
