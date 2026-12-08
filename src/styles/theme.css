@@ -1,83 +1,94 @@
 /*
- * Maker Pencairan — Bright Sky / Graphite
- * One permanent palette. The RGB tokens are intentionally exposed for
- * alpha-based borders, fills, focus rings and ambient surfaces.
+ * Maker Pencairan — Obsidian Executive Design System v1.0
+ * Single source of truth for the application visual identity.
+ * Feature styles should consume semantic tokens; avoid literal colors.
  */
 :root {
   color-scheme: dark;
 
-  /* Source palette */
-  --palette-bright-sky: #30bced;
-  --palette-graphite: #303036;
-  --palette-ghost-white: #fffaff;
-  --palette-tomato: #fc5130;
-  --palette-black: #050401;
+  /* Brand palette */
+  --palette-obsidian: #0B0F14;
+  --palette-graphite: #151E29;
+  --palette-slate: #1B2633;
+  --palette-electric-blue: #3B82F6;
+  --palette-electric-blue-light: #60A5FA;
+  --palette-white: #F1F5F9;
+  --palette-danger: #F05252;
 
-  /* Semantic colors */
-  --color-page: var(--palette-black);
+  /* Semantic surfaces */
+  --color-page: var(--palette-obsidian);
   --color-surface: var(--palette-graphite);
-  --color-surface-raised: rgb(48 48 54 / 92%);
-  --color-surface-subtle: rgb(48 48 54 / 78%);
-  --color-surface-inset: rgb(5 4 1 / 42%);
-  --color-field: var(--palette-graphite);
-  --color-field-border: var(--color-border-strong);
-  --color-text-focus: #ffffff;
-  --color-button-hover-bg: var(--color-accent-soft);
-  --color-button-hover-border: var(--color-accent-border);
-  --color-button-selected-bg: var(--color-accent-soft);
-  --color-field-disabled: var(--color-field);
+  --color-surface-raised: #182330;
+  --color-surface-subtle: #111923;
+  --color-surface-inset: #0D141D;
+  --color-field: #111923;
+  --color-field-border: #344252;
+  --color-field-disabled: #151E29;
+  --color-text-focus: #FFFFFF;
+  --color-button-hover-bg: #2563EB;
+  --color-button-hover-border: #2563EB;
+  --color-button-selected-bg: #172F50;
 
-  /* Muted category tags: separate from editable field surfaces. */
-  --color-tag-surface: rgb(255 250 255 / 4%);
-  --color-tag-surface-hover: var(--color-tag-surface);
-  --color-tag-border: rgb(255 250 255 / 11%);
-  --color-tag-accent-border: var(--color-tag-border);
-  --color-tag-border-hover: var(--color-tag-border);
-  --color-tag-text: rgb(255 250 255 / 58%);
-  --color-tag-text-hover: var(--color-tag-text);
+  /* Text */
+  --color-text: #F1F5F9;
+  --color-text-muted: #A1ADBC;
+  --color-text-subtle: #718096;
 
-  --color-text: var(--palette-ghost-white);
-  --color-text-muted: rgb(255 250 255 / 68%);
-  --color-text-subtle: rgb(255 250 255 / 48%);
+  /* Borders and dividers */
+  --color-border: #263342;
+  --color-border-strong: #344252;
+  --color-divider: #1D2936;
 
-  --color-border: rgb(255 250 255 / 16%);
-  --color-border-strong: rgb(255 250 255 / 28%);
-  --color-divider: rgb(255 250 255 / 11%);
+  /* Accent */
+  --color-accent: var(--palette-electric-blue);
+  --color-accent-hover: #2563EB;
+  --color-accent-light: #60A5FA;
+  --color-accent-soft: #172F50;
+  --color-accent-border: #315F9D;
+  --color-on-accent: #FFFFFF;
 
-  --color-accent: var(--palette-bright-sky);
-  --color-accent-hover: var(--palette-bright-sky);
-  --color-accent-soft: rgb(48 188 237 / 13%);
-  --color-accent-border: rgb(48 188 237 / 54%);
-  --color-on-accent: var(--palette-black);
+  /* Status colors remain semantically distinct from the brand accent. */
+  --color-danger: #F05252;
+  --color-danger-soft: #351C24;
+  --color-danger-border: #8D3945;
+  --color-warning: #F5B942;
+  --color-warning-soft: #332A18;
+  --color-success: #22C58B;
+  --color-success-soft: #142F29;
+  --color-validation-success: #22C58B;
+  --color-info: #38BDF8;
 
-  --color-danger: var(--palette-tomato);
-  --color-danger-soft: rgb(252 81 48 / 13%);
-  --color-danger-border: rgb(252 81 48 / 48%);
-  --color-warning: var(--palette-tomato);
-  --color-success: var(--palette-bright-sky);
-  --color-validation-success: #34d399;
-  --color-info: var(--palette-bright-sky);
+  /* Focus, overlays and shadows */
+  --color-focus: var(--color-accent);
+  --color-focus-ring: rgb(59 130 246 / 28%);
+  --color-overlay: rgb(3 7 12 / 78%);
+  --color-shadow: rgb(0 0 0 / 28%);
 
-  --color-focus: var(--palette-bright-sky);
-  --color-focus-ring: rgb(48 188 237 / 32%);
-  --color-overlay: rgb(5 4 1 / 82%);
-  --color-shadow: rgb(5 4 1 / 42%);
-
-  --color-accent-rgb: 48 188 237;
-  --color-danger-rgb: 252 81 48;
-  --color-text-rgb: 255 250 255;
-  --color-surface-rgb: 48 48 54;
-  --color-page-rgb: 5 4 1;
+  /* RGB channels for alpha-based component treatments */
+  --color-accent-rgb: 59 130 246;
+  --color-danger-rgb: 240 82 82;
+  --color-text-rgb: 241 245 249;
+  --color-surface-rgb: 21 30 41;
+  --color-page-rgb: 11 15 20;
 
   /* Typography */
-  --font-family-sans: 'IBM Plex Sans', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-family-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+  --font-family-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-family-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --font-size-xs: 0.6875rem;
   --font-size-sm: 0.8125rem;
   --font-size-base: 0.875rem;
   --font-size-lg: 1rem;
   --line-height-base: 1.5;
   --letter-spacing-tight: -0.018em;
+
+  /* Type scale */
+  --type-micro: 0.625rem;
+  --type-caption: 0.6875rem;
+  --type-control: 0.75rem;
+  --type-body: 0.8125rem;
+  --type-card-title: 1rem;
+  --type-subheading: 0.875rem;
+  --type-kpi: 1.4rem;
 
   /* Geometry and spacing */
   --radius-control: 8px;
@@ -92,25 +103,21 @@
   --space-8: 32px;
 
   /* Shadows and motion */
-  --shadow-card: 0 12px 28px var(--color-shadow), inset 0 1px 0 rgb(255 250 255 / 2%);
-  --shadow-card-hover: 0 16px 34px var(--color-shadow), inset 0 1px 0 rgb(255 250 255 / 3%);
-  --shadow-dialog: 0 20px 56px var(--color-shadow);
-  --transition-fast: 130ms ease;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 18%);
+  --shadow-card-hover: 0 8px 24px rgb(0 0 0 / 24%);
+  --shadow-dialog: 0 24px 64px rgb(0 0 0 / 42%);
+  --transition-fast: 150ms ease;
   --transition-normal: 180ms ease;
   --transition-slow: 240ms ease;
 
-  /* Ambient treatment */
-  --color-ambient-a: rgb(48 188 237 / 9%);
-  --color-ambient-b: rgb(48 188 237 / 4%);
-  --color-grid: rgb(255 250 255 / 2%);
+  /* Ambient treatment: restrained, without decorative RGB glow. */
+  --color-ambient-a: rgb(59 130 246 / 7%);
+  --color-ambient-b: rgb(59 130 246 / 3%);
+  --color-grid: transparent;
 
-  /*
-   * Compatibility bridge for existing component CSS.
-   * New styling should consume the semantic tokens above.
-   */
+  /* Compatibility bridge for existing UI and feature styles. */
   --mp-font-sans: var(--font-family-sans);
   --mp-font-mono: var(--font-family-mono);
-
   --mp-page-bg: var(--color-page);
   --mp-surface: var(--color-surface);
   --mp-surface-muted: var(--color-surface-subtle);
@@ -122,52 +129,64 @@
   --mp-accent-strong: var(--color-accent);
   --mp-accent-soft: var(--color-accent-soft);
   --mp-danger: var(--color-danger);
-
   --mp-radius-control: var(--radius-control);
   --mp-radius-card: var(--radius-card);
   --mp-radius-dialog: var(--radius-dialog);
-
   --mp-control-surface: var(--color-field);
-  --mp-control-border: var(--color-border-strong);
+  --mp-control-border: var(--color-field-border);
   --mp-control-focus: var(--color-focus);
   --mp-control-focus-glow: var(--color-focus-ring);
-
   --mp-action-bg: var(--color-surface);
   --mp-action-text: var(--color-text);
   --mp-action-border: var(--color-border-strong);
-  --mp-action-hover-bg: var(--color-accent-soft);
+  --mp-action-hover-bg: var(--color-button-hover-bg);
   --mp-action-hover-text: var(--color-text);
-  --mp-action-hover-border: var(--color-accent-border);
-
+  --mp-action-hover-border: var(--color-button-hover-border);
   --mp-card-top: var(--color-surface);
   --mp-card-bottom: var(--color-surface);
   --mp-card-rim-a: var(--color-border-strong);
-  --mp-card-rim-b: var(--color-accent-border);
-  --mp-card-glow: var(--color-accent-soft);
+  --mp-card-rim-b: var(--color-border-strong);
+  --mp-card-glow: transparent;
   --mp-card-shadow: var(--shadow-card);
   --mp-card-shadow-hover: var(--shadow-card-hover);
-
   --mp-inset-shadow: var(--color-shadow);
   --mp-title-from: var(--color-text);
-  --mp-title-to: var(--color-accent);
+  --mp-title-to: var(--color-text);
   --mp-amount-from: var(--color-text);
-  --mp-amount-to: var(--color-accent);
-  --mp-pre-bg: var(--color-surface);
+  --mp-amount-to: var(--color-text);
+  --mp-pre-bg: var(--color-surface-subtle);
   --mp-pre-border: var(--color-border);
-
-  --mp-field-surface: var(--color-surface-raised);
-  --mp-field-disabled: var(--color-field);
+  --mp-field-surface: var(--color-field);
+  --mp-field-disabled: var(--color-field-disabled);
   --mp-field-border: var(--color-field-border);
-  --mp-field-border-hover: var(--color-field-border);
-  --mp-field-focus: var(--color-field-border);
+  --mp-field-border-hover: var(--color-accent);
+  --mp-field-focus: var(--color-accent);
   --mp-field-placeholder: var(--color-text-subtle);
-
-  --mp-tag-surface: var(--color-tag-surface);
-  --mp-tag-border: var(--color-tag-border);
-  --mp-tag-text: var(--color-tag-text);
-
+  --mp-tag-surface: rgb(241 245 249 / 4%);
+  --mp-tag-border: var(--color-border);
+  --mp-tag-text: var(--color-text-muted);
   --mp-ambient-a: var(--color-ambient-a);
   --mp-ambient-b: var(--color-ambient-b);
   --mp-ambient-c: transparent;
   --mp-grid: var(--color-grid);
+
+  /* Legacy --ui aliases retained while older selectors are migrated. */
+  --ui-bg: var(--color-page);
+  --ui-bg-elevated: var(--color-surface-subtle);
+  --ui-surface: var(--color-surface);
+  --ui-surface-hover: var(--color-surface-raised);
+  --ui-border: var(--color-border);
+  --ui-border-strong: var(--color-border-strong);
+  --ui-text: var(--color-text);
+  --ui-text-secondary: var(--color-text-muted);
+  --ui-text-muted: var(--color-text-subtle);
+  --ui-accent: var(--color-accent);
+  --ui-accent-strong: var(--color-accent-hover);
+  --ui-focus: var(--color-focus-ring);
+  --ui-danger: var(--color-danger);
+  --ui-warning: var(--color-warning);
+  --ui-radius-sm: var(--radius-control);
+  --ui-radius-md: var(--radius-card);
+  --ui-radius-lg: var(--radius-dialog);
+  --ui-shadow: var(--shadow-dialog);
 }
