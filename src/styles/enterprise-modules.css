@@ -2263,7 +2263,7 @@ html body #root .mp-app-shell .mp-enterprise-history .mp-history-status {
    This layer intentionally changes presentation only; layout and behavior
    remain owned by the feature styles above.
    ========================================================================== */
-:root html,
+html,
 :root body,
 :root #root,
 :root .mp-command-shell,
