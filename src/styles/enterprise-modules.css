@@ -559,41 +559,42 @@
    ========================================================================== */
 
 :root {
-  --color-page: #17191e !important;
-  --color-surface: #202329 !important;
-  --color-surface-raised: #252a31 !important;
-  --color-surface-subtle: #2a3038 !important;
-  --color-surface-inset: #191c21 !important;
-  --color-field: #1a1e24 !important;
-  --color-field-border: #3a414b !important;
-  --color-text: #f1f3f5 !important;
-  --color-text-muted: #a5adb7 !important;
-  --color-text-subtle: #78828e !important;
-  --color-text-focus: var(--color-text) !important;
-  --color-border: #343b45 !important;
-  --color-border-strong: #46505c !important;
-  --color-divider: #303741 !important;
-  --color-accent: #30bced !important;
-  --color-accent-hover: #30bced !important;
-  --color-accent-soft: rgb(48 188 237 / 11%) !important;
-  --color-accent-border: rgb(48 188 237 / 42%) !important;
-  --color-on-accent: #101419 !important;
-  --color-danger: #f07870 !important;
-  --color-danger-soft: rgb(240 120 112 / 10%) !important;
-  --color-danger-border: rgb(240 120 112 / 42%) !important;
-  --color-success: #55c69a !important;
-  --color-validation-success: #55c69a !important;
-  --color-tag-surface: #252a31 !important;
-  --color-tag-border: #3b434e !important;
-  --color-tag-text: #b4bdc7 !important;
-  --radius-control: 7px !important;
-  --radius-card: 9px !important;
-  --radius-dialog: 11px !important;
-  --shadow-card: 0 2px 8px rgb(0 0 0 / 12%) !important;
-  --shadow-card-hover: 0 3px 10px rgb(0 0 0 / 16%) !important;
-  --shadow-dialog: 0 16px 44px rgb(0 0 0 / 38%) !important;
-  --color-ambient-a: transparent !important;
-  --color-ambient-b: transparent !important;
+  /* Keep legacy enterprise selectors on the single Obsidian token system. */
+  --color-page: var(--palette-obsidian) !important;
+  --color-surface: var(--palette-graphite) !important;
+  --color-surface-raised: #182330 !important;
+  --color-surface-subtle: #111923 !important;
+  --color-surface-inset: #0d141d !important;
+  --color-field: #111923 !important;
+  --color-field-border: #344252 !important;
+  --color-text: #f1f5f9 !important;
+  --color-text-muted: #a1adbc !important;
+  --color-text-subtle: #718096 !important;
+  --color-text-focus: #ffffff !important;
+  --color-border: #263342 !important;
+  --color-border-strong: #344252 !important;
+  --color-divider: #1d2936 !important;
+  --color-accent: #3b82f6 !important;
+  --color-accent-hover: #2563eb !important;
+  --color-accent-soft: #172f50 !important;
+  --color-accent-border: #315f9d !important;
+  --color-on-accent: #ffffff !important;
+  --color-danger: #f05252 !important;
+  --color-danger-soft: #351c24 !important;
+  --color-danger-border: #8d3945 !important;
+  --color-success: #22c58b !important;
+  --color-validation-success: #22c58b !important;
+  --color-tag-surface: rgb(241 245 249 / 4%) !important;
+  --color-tag-border: var(--color-border) !important;
+  --color-tag-text: var(--color-text-muted) !important;
+  --radius-control: 8px !important;
+  --radius-card: 12px !important;
+  --radius-dialog: 16px !important;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 18%) !important;
+  --shadow-card-hover: 0 8px 24px rgb(0 0 0 / 24%) !important;
+  --shadow-dialog: 0 24px 64px rgb(0 0 0 / 42%) !important;
+  --color-ambient-a: rgb(59 130 246 / 7%) !important;
+  --color-ambient-b: rgb(59 130 246 / 3%) !important;
   --color-grid: transparent !important;
 }
 
@@ -2254,4 +2255,200 @@ html body #root .mp-app-shell .mp-enterprise-history .mp-history-status {
   color: #a5adb7 !important;
   font-size: 10px;
   text-align: center !important;
+}
+
+
+/* ==========================================================================
+   Obsidian Executive — final semantic component layer
+   This layer intentionally changes presentation only; layout and behavior
+   remain owned by the feature styles above.
+   ========================================================================== */
+:root html,
+:root body,
+:root #root,
+:root .mp-command-shell,
+:root .mp-maker-workspace {
+  background-color: var(--color-page) !important;
+  color: var(--color-text) !important;
+}
+
+:root .mp-command-sidebar,
+:root .mp-command-topbar,
+:root .mp-command-sidebar,
+:root .mp-app-header {
+  background-color: var(--color-surface) !important;
+  border-color: var(--color-border) !important;
+  color: var(--color-text) !important;
+}
+
+:root .mp-command-sidebar,
+:root .mp-command-topbar {
+  box-shadow: none !important;
+}
+
+:root .mp-command-nav button {
+  border-color: transparent !important;
+  background: transparent !important;
+  color: var(--color-text-muted) !important;
+  transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast) !important;
+}
+
+:root .mp-command-nav button[data-active="true"] {
+  border-color: var(--color-accent-border) !important;
+  background: var(--color-accent-soft) !important;
+  color: var(--color-accent-light) !important;
+  box-shadow: inset 0 0 0 1px rgb(var(--color-accent-rgb) / 10%) !important;
+}
+
+:root .mp-command-nav-icon,
+:root .mp-command-nav button[data-active="true"] .mp-command-nav-icon,
+:root .mp-command-brand-mark {
+  color: var(--color-accent-light) !important;
+}
+
+:root .mp-command-brand,
+:root .mp-command-breadcrumb strong,
+:root .mp-command-user-copy strong {
+  color: var(--color-text) !important;
+}
+
+:root .mp-command-brand small,
+:root .mp-command-nav-label,
+:root .mp-command-breadcrumb,
+:root .mp-command-user-copy small,
+:root .mp-command-sidebar-foot,
+:root .mp-command-version-status,
+:root .mp-command-version-status small {
+  color: var(--color-text-muted) !important;
+}
+
+:root .mp-maker-controls,
+:root .mp-maker-workspace .mp-card,
+:root .mp-maker-workspace .mp-form-stack > .mp-card,
+:root .mp-card,
+:root .mp-import-dialog,
+:root [role="dialog"] {
+  border-color: var(--color-border-strong) !important;
+  background-color: var(--color-surface) !important;
+  color: var(--color-text) !important;
+}
+
+:root .mp-maker-controls label,
+:root .mp-maker-workspace .mp-form-stack > .mp-card p,
+:root .mp-summary-total-label,
+:root .mp-command-user-copy small {
+  color: var(--color-text-muted) !important;
+}
+
+:root .mp-maker-controls input:not([type="checkbox"]):not([type="radio"]),
+:root .mp-maker-controls select,
+:root .mp-maker-controls textarea,
+:root .mp-maker-workspace .mp-form-stack input:not([type="checkbox"]):not([type="radio"]),
+:root .mp-maker-workspace .mp-form-stack select,
+:root .mp-maker-workspace .mp-form-stack textarea,
+:root .mp-ops-real-dialog input,
+:root .mp-ops-real-dialog select,
+:root .mp-ops-real-dialog textarea,
+:root .mp-auth-password-input,
+:root .mp-auth-kitchen-select,
+:root select.mp-kitchen-select,
+:root select.mp-global-filter-control,
+:root select.mp-gas-size {
+  border-color: var(--color-field-border) !important;
+  background-color: var(--color-field) !important;
+  color: var(--color-text) !important;
+  -webkit-text-fill-color: var(--color-text) !important;
+  color-scheme: dark !important;
+}
+
+:root .mp-maker-controls input::placeholder,
+:root .mp-maker-controls textarea::placeholder,
+:root .mp-maker-workspace input::placeholder,
+:root .mp-maker-workspace textarea::placeholder,
+:root .mp-auth-password-input::placeholder {
+  color: var(--color-text-subtle) !important;
+  -webkit-text-fill-color: var(--color-text-subtle) !important;
+}
+
+:root .mp-maker-controls :is(input, select, textarea):focus,
+:root .mp-maker-controls :is(input, select, textarea):focus-visible,
+:root .mp-maker-workspace :is(input, select, textarea):focus,
+:root .mp-maker-workspace :is(input, select, textarea):focus-visible,
+:root .mp-ops-real-dialog :is(input, select, textarea):focus,
+:root .mp-ops-real-dialog :is(input, select, textarea):focus-visible,
+:root .mp-auth-password-input:focus,
+:root .mp-auth-kitchen-select:focus,
+:root select.mp-kitchen-select:focus,
+:root select.mp-global-filter-control:focus,
+:root select.mp-gas-size:focus {
+  border-color: var(--color-accent) !important;
+  outline: 2px solid var(--color-focus-ring) !important;
+  outline-offset: 1px !important;
+  box-shadow: none !important;
+}
+
+:root .mp-app-shell button[data-button-kind="primary"],
+:root .mp-import-primary,
+:root .mp-auth-submit {
+  border-color: var(--color-accent) !important;
+  background: var(--color-accent) !important;
+  color: var(--color-on-accent) !important;
+  -webkit-text-fill-color: var(--color-on-accent) !important;
+  box-shadow: none !important;
+}
+
+:root .mp-app-shell button:not(:disabled):not([data-button-kind="primary"]):not([data-option-button="true"]):not(.mp-row-remove):not(.mp-history-danger-button):hover,
+:root .mp-command-logout:not(:disabled):hover {
+  border-color: var(--color-accent) !important;
+  background: var(--color-button-hover-bg) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+:root .mp-app-shell button[data-button-kind="primary"]:not(:disabled):hover,
+:root .mp-import-primary:not(:disabled):hover,
+:root .mp-auth-submit:not(:disabled):hover {
+  border-color: var(--color-accent-hover) !important;
+  background: var(--color-accent-hover) !important;
+  color: #ffffff !important;
+}
+
+:root .mp-app-shell button[data-option-button="true"] {
+  border-color: var(--color-border-strong) !important;
+  background: var(--color-surface-raised) !important;
+  color: var(--color-text-muted) !important;
+}
+
+:root .mp-app-shell button[data-option-button="true"][aria-pressed="true"],
+:root .mp-app-shell button[data-option-button="true"][data-selected="true"] {
+  border-color: var(--color-accent-border) !important;
+  background: var(--color-accent-soft) !important;
+  color: var(--color-accent-light) !important;
+}
+
+:root .mp-app-shell .mp-row-remove:not(:disabled):hover,
+:root .mp-app-shell .mp-history-danger-button:not(:disabled):hover,
+:root .mp-app-shell button[class*="danger"]:not(:disabled):hover,
+:root .mp-app-shell button[aria-label*="Hapus"]:not(:disabled):hover {
+  border-color: var(--color-danger) !important;
+  background: var(--color-danger) !important;
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+}
+
+:root .mp-command-avatar {
+  border-color: var(--color-border-strong) !important;
+  background: var(--color-surface-raised) !important;
+  color: var(--color-accent-light) !important;
+}
+
+:root .mp-command-status-dot {
+  background: var(--color-success) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root .mp-command-nav button,
+  :root .mp-app-shell button {
+    transition: none !important;
+  }
 }
