@@ -1,104 +1,136 @@
 @import 'tailwindcss';
 
-
-
-
-:root { font-family: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif; font-synthesis: none; }
-@media (max-width: 900px) {
-}
-@media (max-width: 640px) {
-}
-
-
-/* Global design system v2 — visual foundation only. */
-:root {
+/* Global document baseline. Visual values are owned by styles/theme.css. */
+html {
   color-scheme: dark;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-text);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-base);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --ui-bg: #111820;
-  --ui-bg-elevated: #17212b;
-  --ui-surface: #1b2732;
-  --ui-surface-hover: #22313d;
-  --ui-border: #344553;
-  --ui-border-strong: #465b6b;
-  --ui-text: #edf2f6;
-  --ui-text-secondary: #b0bdc8;
-  --ui-text-muted: #8494a2;
-  --ui-accent: #69b99c;
-  --ui-accent-strong: #39866d;
-  --ui-focus: rgb(105 185 156 / 32%);
-  --ui-danger: #e17b7b;
-  --ui-warning: #e5b76c;
-  --ui-radius-sm: 8px;
-  --ui-radius-md: 12px;
-  --ui-radius-lg: 16px;
-  --ui-shadow: 0 16px 44px rgb(0 0 0 / 22%);
+  -moz-osx-font-smoothing: grayscale;
 }
-html { scroll-behavior: smooth; }
-body {
-  margin: 0;
-  background: #111820;
-  color: var(--ui-text);
-  font-family: inherit;
-  font-size: 14px;
-  line-height: 1.55;
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
 }
-button, input, select, textarea { font: inherit; }
-button, a, input, select, textarea {
+
+button,
+a,
+input,
+select,
+textarea {
   -webkit-tap-highlight-color: transparent;
 }
+
 button {
-  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease, opacity 180ms ease;
+  transition:
+    color var(--transition-fast),
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    opacity var(--transition-fast);
 }
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
-  outline: 3px solid var(--ui-focus);
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
+
 a {
-  color: #83cdb2;
+  color: var(--color-accent-light, #60A5FA);
   text-decoration: none;
   text-underline-offset: 3px;
-  transition: color 160ms ease, text-decoration-color 160ms ease;
+  transition: color var(--transition-fast);
 }
-a:hover { color: #b0ead2; text-decoration: underline; }
-::selection { background: rgb(105 185 156 / 28%); color: #fff; }
-:where(h1,h2,h3,h4) { color: var(--ui-text); text-wrap: balance; }
-:where(p,li,label,small) { text-wrap: pretty; }
+
+a:hover {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}
+
+::selection {
+  background: rgb(var(--color-accent-rgb) / 28%);
+  color: #FFFFFF;
+}
+
+:where(h1, h2, h3, h4) {
+  color: var(--color-text);
+  text-wrap: balance;
+}
+
+:where(p, li, label, small) {
+  text-wrap: pretty;
+}
+
 :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
   min-height: 42px;
-  border-radius: var(--ui-radius-sm);
-  border-color: var(--ui-border);
-  background-color: #121c25;
-  color: var(--ui-text);
-  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+  border-radius: var(--radius-control);
+  border-color: var(--color-field-border);
+  background-color: var(--color-field);
+  color: var(--color-text);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    background-color var(--transition-fast);
 }
-:where(input,select,textarea)::placeholder { color: #8293a1; opacity: 1; }
-:where(input,select,textarea):focus {
-  border-color: var(--ui-accent) !important;
-  box-shadow: 0 0 0 3px var(--ui-focus) !important;
+
+:where(input, select, textarea)::placeholder {
+  color: var(--color-text-subtle);
+  opacity: 1;
 }
-:where(button):disabled { cursor: not-allowed; opacity: .58; }
-:where(button:not(:disabled)):active { transform: translateY(1px); }
-:where([role="dialog"]) { animation: ui-dialog-in 220ms cubic-bezier(.2,.75,.25,1) both; }
-:where([role="alert"], [role="status"]) { animation: ui-feedback-in 180ms ease-out both; }
+
+:where(input, select, textarea):focus-visible {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+
+:where(button):disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
+:where([role="dialog"]) {
+  animation: ui-dialog-in 220ms cubic-bezier(.2, .75, .25, 1) both;
+}
+
+:where([role="alert"], [role="status"]) {
+  animation: ui-feedback-in 180ms ease-out both;
+}
+
 @keyframes ui-dialog-in {
   from { opacity: 0; transform: translateY(8px) scale(.985); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
+
 @keyframes ui-feedback-in {
   from { opacity: 0; transform: translateY(5px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     scroll-behavior: auto !important;
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
   }
-}
-/* Command shell typography and surfaces */
-@media (max-width: 640px) {
 }
