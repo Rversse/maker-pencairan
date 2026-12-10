@@ -311,6 +311,11 @@ Deno.serve(async (request: Request) => {
         const note = typeof body?.note === "string" ? body.note : "";
         if (!note.trim()) return json(request, { error: "Catatan OPS Real wajib diisi" }, 400);
 
+        const existingRecords = await findSharedRecords();
+        if (existingRecords.length > 0) {
+          return json(request, { error: "Sudah ada catatan OPS Real untuk dapur dan tanggal ini. Satu tanggal hanya boleh memiliki satu catatan." }, 409);
+        }
+
         const sourceRecordId = crypto.randomUUID();
         const { data: created, error } = await db.from("transactions").insert({
           transaction_date: transactionDate,
@@ -329,7 +334,7 @@ Deno.serve(async (request: Request) => {
           source_created_role: actorRole,
           ...actor,
         }).select(selectColumns).single();
-        if (error?.code === "23505") return json(request, { error: "Transaksi OPS - Pencairan Real dengan nominal dan catatan yang sama sudah ada untuk dapur dan tanggal ini." }, 409);
+        if (error?.code === "23505") return json(request, { error: "Sudah ada catatan OPS Real untuk dapur dan tanggal ini. Satu tanggal hanya boleh memiliki satu catatan." }, 409);
         if (error) return json(request, { error: "OPS - Pencairan Real gagal disimpan" }, 503);
         const [record] = await withAuditActorNames([created]);
         return json(request, { ok: true, record });
