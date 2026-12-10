@@ -220,13 +220,11 @@ export function OpsRealHistoryItem(props: BaseProps & { onEditingChange?: (editi
     }
     return [...groups.entries()].sort(([left], [right]) => right.localeCompare(left))
   }, [records])
-  useEffect(() => {
-    setExpandedDates(new Set())
-  }, [dateFrom, dateTo, props.kitchenId])
+  const onEditingChange = props.onEditingChange
 
   useEffect(() => () => {
-    props.onEditingChange?.(false)
-  }, [props.onEditingChange])
+    onEditingChange?.(false)
+  }, [onEditingChange])
 
   function openEdit(record: OpsRealRecord) {
     setEditingRecord(record)
