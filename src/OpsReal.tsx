@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
 import { DateField } from './DateRangePicker'
@@ -201,12 +201,38 @@ type OpsRealRecord = {
   edited_name: string | null
 }
 
-export function OpsRealHistoryItem(props: BaseProps) {
+export function OpsRealHistoryItem(props: BaseProps & { onEditingChange?: (editing: boolean) => void }) {
   const [records, setRecords] = useState<OpsRealRecord[]>([])
   const [busy, setBusy] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState('')
   const [editingRecord, setEditingRecord] = useState<OpsRealRecord | null>(null)
+  const [expandedDates, setExpandedDates] = useState<Set<string>>(() => new Set())
+  const dateFrom = props.dateFrom ?? props.transactionDate
+  const dateTo = props.dateTo ?? props.transactionDate
+  const isDateRange = dateFrom !== dateTo
+  const groupedRecords = useMemo(() => {
+    const groups = new Map<string, OpsRealRecord[]>()
+    for (const record of records) {
+      const group = groups.get(record.transaction_date) ?? []
+      group.push(record)
+      groups.set(record.transaction_date, group)
+    }
+    return [...groups.entries()].sort(([left], [right]) => right.localeCompare(left))
+  }, [records])
+  useEffect(() => {
+    setExpandedDates(new Set())
+  }, [dateFrom, dateTo, props.kitchenId])
+
+  function openEdit(record: OpsRealRecord) {
+    setEditingRecord(record)
+    props.onEditingChange?.(true)
+  }
+
+  function closeEdit() {
+    setEditingRecord(null)
+    props.onEditingChange?.(false)
+  }
 
   const load = useCallback(async () => {
     setBusy(true)
@@ -214,8 +240,8 @@ export function OpsRealHistoryItem(props: BaseProps) {
       const data = await request(props.token, {
         action: 'ops_real_list',
         kitchen_id: props.kitchenId,
-        date_from: props.dateFrom ?? props.transactionDate,
-        date_to: props.dateTo ?? props.transactionDate
+        date_from: dateFrom,
+        date_to: dateTo
       })
       setRecords(Array.isArray(data.records) ? data.records : data.record ? [data.record] : [])
       setError('')
@@ -224,7 +250,7 @@ export function OpsRealHistoryItem(props: BaseProps) {
     } finally {
       setBusy(false)
     }
-  }, [props.token, props.kitchenId, props.transactionDate, props.dateFrom, props.dateTo])
+  }, [props.token, props.kitchenId, props.transactionDate, dateFrom, dateTo])
 
   useEffect(() => {
     const timer = window.setTimeout(() => { void load() }, 0)
@@ -294,33 +320,63 @@ export function OpsRealHistoryItem(props: BaseProps) {
     }
   }
 
+  function renderRecord(record: OpsRealRecord) {
+    return (
+      <div key={record.id} className="mp-history-list-item w-full min-w-0 rounded-xl border border-slate-800/90 bg-slate-900/55 px-3.5 py-3 text-left sm:px-4">
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-semibold text-sky-300">{dateLabel(record.transaction_date)}</p>
+          <div className="flex shrink-0 items-center justify-end gap-1.5">
+            <button type="button" disabled={deleting} onClick={() => void copy(record)} className="mp-history-secondary-button rounded-md border border-slate-700/80 px-3 py-2 text-xs font-semibold text-slate-200 disabled:opacity-40">Salin</button>
+            <button type="button" disabled={deleting} onClick={() => openEdit(record)} className="mp-history-secondary-button rounded-md border border-slate-700/80 px-3 py-2 text-xs font-semibold text-slate-200 disabled:opacity-40">Edit</button>
+            <button type="button" disabled={deleting} onClick={() => void remove(record)} className="mp-history-danger-button rounded-md border border-rose-800/70 px-3 py-2 text-xs font-semibold text-rose-200 disabled:opacity-40">Hapus</button>
+          </div>
+        </div>
+        <div className="mt-2 text-xs leading-relaxed">
+          <p className="font-semibold text-slate-400">Nominal:</p>
+          <p className="font-semibold tabular-nums text-slate-100">Rp {money(record.amount)}</p>
+        </div>
+        <div className="mt-2 min-w-0 space-y-1 text-xs leading-relaxed text-slate-300">
+          <p className="font-semibold text-slate-400">Catatan:</p>
+          <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{record.note?.trim() || '-'}</p>
+        </div>
+        <div className="mt-2 space-y-0.5 text-[10px] text-slate-500">
+          <p>Dibuat: {record.source_created_name || (record.source_created_role ? record.source_created_role : 'Nama belum direkam')}</p>
+          <p>Diubah: {record.edited_name || (record.edited_role ? record.edited_role : 'Nama belum direkam')}</p>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="mt-2 space-y-2">
       {busy && records.length === 0 ? <p className="text-xs text-slate-400">Memuat OPS - Pencairan Real...</p> : null}
-      {records.map((record) => (
-        <div key={record.id} className="mp-history-list-item w-full min-w-0 rounded-xl border border-slate-800/90 bg-slate-900/55 px-3.5 py-3 text-left sm:px-4">
-          <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-semibold text-sky-300">{dateLabel(record.transaction_date)}</p>
-            <div className="flex shrink-0 items-center justify-end gap-1.5">
-              <button type="button" disabled={deleting} onClick={() => void copy(record)} className="mp-history-secondary-button rounded-md border border-slate-700/80 px-3 py-2 text-xs font-semibold text-slate-200 disabled:opacity-40">Salin</button>
-              <button type="button" disabled={deleting} onClick={() => setEditingRecord(record)} className="mp-history-secondary-button rounded-md border border-slate-700/80 px-3 py-2 text-xs font-semibold text-slate-200 disabled:opacity-40">Edit</button>
-              <button type="button" disabled={deleting} onClick={() => void remove(record)} className="mp-history-danger-button rounded-md border border-rose-800/70 px-3 py-2 text-xs font-semibold text-rose-200 disabled:opacity-40">Hapus</button>
-            </div>
-          </div>
-          <div className="mt-2 text-xs leading-relaxed">
-            <p className="font-semibold text-slate-400">Nominal:</p>
-            <p className="font-semibold tabular-nums text-slate-100">Rp {money(record.amount)}</p>
-          </div>
-          <div className="mt-2 min-w-0 space-y-1 text-xs leading-relaxed text-slate-300">
-            <p className="font-semibold text-slate-400">Catatan:</p>
-            <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{record.note?.trim() || '-'}</p>
-          </div>
-          <div className="mt-2 space-y-0.5 text-[10px] text-slate-500">
-            <p>Dibuat: {record.source_created_name || (record.source_created_role ? record.source_created_role : 'Nama belum direkam')}</p>
-            <p>Diubah: {record.edited_name || (record.edited_role ? record.edited_role : 'Nama belum direkam')}</p>
-          </div>
-        </div>
-      ))}
+      {isDateRange ? groupedRecords.map(([date, dateRecords]) => {
+        const expanded = expandedDates.has(date)
+        return (
+          <section key={date} className="overflow-hidden rounded-xl border border-slate-700/80 bg-slate-900/30">
+            <button
+              type="button"
+              aria-expanded={expanded}
+              onClick={() => setExpandedDates(current => {
+                const next = new Set(current)
+                if (next.has(date)) next.delete(date)
+                else next.add(date)
+                return next
+              })}
+              className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-slate-800/60"
+            >
+              <span className="flex min-w-0 items-center gap-2">
+                <span aria-hidden="true" className="text-xs text-slate-400">{expanded ? '▼' : '▶'}</span>
+                <span className="text-sm font-semibold text-sky-300">{dateLabel(date)}</span>
+              </span>
+              <span className="shrink-0 text-xs text-slate-400">{dateRecords.length} catatan</span>
+            </button>
+            {expanded ? <div className="space-y-2 border-t border-slate-800/80 p-2.5">
+              {dateRecords.map(renderRecord)}
+            </div> : null}
+          </section>
+        )
+      }) : records.map(renderRecord)}
       {!busy && records.length === 0 && !error ? (
         <div className="rounded-xl border border-dashed border-slate-700/80 bg-slate-900/25 px-4 py-10 text-center">
           <svg viewBox="0 0 24 24" className="mx-auto h-8 w-8 text-slate-600" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
@@ -340,8 +396,8 @@ export function OpsRealHistoryItem(props: BaseProps) {
           initialAmount={String(editingRecord.amount)}
           initialNote={editingRecord.note ?? ''}
           initialVersion={editingRecord.version}
-          onClose={() => setEditingRecord(null)}
-          onSaved={() => { setEditingRecord(null); void load() }}
+          onClose={closeEdit}
+          onSaved={() => { closeEdit(); void load() }}
         />
       ) : null}
     </div>
