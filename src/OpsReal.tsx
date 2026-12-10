@@ -224,6 +224,10 @@ export function OpsRealHistoryItem(props: BaseProps & { onEditingChange?: (editi
     setExpandedDates(new Set())
   }, [dateFrom, dateTo, props.kitchenId])
 
+  useEffect(() => () => {
+    props.onEditingChange?.(false)
+  }, [props.onEditingChange])
+
   function openEdit(record: OpsRealRecord) {
     setEditingRecord(record)
     props.onEditingChange?.(true)
@@ -250,7 +254,7 @@ export function OpsRealHistoryItem(props: BaseProps & { onEditingChange?: (editi
     } finally {
       setBusy(false)
     }
-  }, [props.token, props.kitchenId, props.transactionDate, dateFrom, dateTo])
+  }, [props.token, props.kitchenId, dateFrom, dateTo])
 
   useEffect(() => {
     const timer = window.setTimeout(() => { void load() }, 0)
