@@ -1129,6 +1129,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
   const [historyKitchenSelection, setHistoryKitchenSelection] = useState('')
   const [historySection, setHistorySection] = useState<'pencairan' | 'ops-real' | 'kpm'>('pencairan')
   const [historyOpsRealDateRange, setHistoryOpsRealDateRange] = useState<DateRangeValue>({ startDate: today, endDate: today })
+  const [historyOpsRealEditing, setHistoryOpsRealEditing] = useState(false)
   const [historySaveOpen, setHistorySaveOpen] = useState(false)
   const historySavePreviousFocusRef = useRef<HTMLElement | null>(null)
   useEffect(() => {
@@ -3179,7 +3180,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
                   ) : <strong className="truncate text-sm font-semibold text-slate-100">{historySelectedKitchen.name}</strong>}
                 </div>
                 <div className="ml-auto min-w-0">
-                  <DateRangePicker className="mp-date-width-200" value={historyOpsRealDateRange} onChange={setHistoryOpsRealDateRange} placeholder="Pilih rentang tanggal" active={Boolean(historyOpsRealDateRange.startDate && historyOpsRealDateRange.endDate)} />
+                  <DateRangePicker className="mp-date-width-200" value={historyOpsRealDateRange} onChange={setHistoryOpsRealDateRange} placeholder="Pilih rentang tanggal" active={Boolean(historyOpsRealDateRange.startDate && historyOpsRealDateRange.endDate)} disabled={historyOpsRealEditing} />
                 </div>
               </header>
               <div className="mp-history-body min-w-0 px-4 py-4 sm:px-5">
@@ -3191,6 +3192,7 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
                   transactionDate={today}
                   dateFrom={historyOpsRealDateRange.startDate}
                   dateTo={historyOpsRealDateRange.endDate}
+                  onEditingChange={setHistoryOpsRealEditing}
                 />
               </div>
             </section>
