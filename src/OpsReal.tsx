@@ -393,7 +393,9 @@ export function OpsRealHistoryItem(props: BaseProps & { onEditingChange?: (editi
       {error ? <p role="alert" className="text-[10px] text-rose-300">{error}</p> : null}
       {editingRecord ? (
         <OpsRealModal
-          {...props}
+          token={props.token}
+          kitchenId={props.kitchenId}
+          kitchenName={props.kitchenName}
           transactionDate={editingRecord.transaction_date}
           mode="edit"
           transactionId={editingRecord.id}
