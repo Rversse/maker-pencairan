@@ -84,6 +84,7 @@ function EyeIcon({ visible }: { visible: boolean }) {
 }
 
 export default function AdminPanel({ token }: { token: string }) {
+  const [activeTab, setActiveTab] = useState<'status' | 'accounts'>('status')
   const [data, setData] = useState<AdminList>({ accountants: [], available_kitchens: [] })
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState('')
@@ -296,7 +297,150 @@ export default function AdminPanel({ token }: { token: string }) {
       {error && <div role="alert" className="rounded-xl border border-rose-700/60 bg-rose-950/40 p-3 text-sm text-rose-200">{error}</div>}
       {message && <div role="status" className="rounded-xl border border-emerald-700/50 bg-emerald-950/30 p-3 text-sm text-emerald-200">{message}</div>}
 
-      {notice && (
+      <div role="tablist" aria-label="Bagian Admin Panel" className="grid grid-cols-2 gap-2 rounded-xl border border-slate-700/80 bg-slate-950/45 p-1.5">
+        <button type="button" role="tab" aria-selected={activeTab === 'status'} onClick={() => setActiveTab('status')} className={`rounded-lg border px-3 py-2.5 text-sm font-semibold transition ${activeTab === 'status' ? 'border-blue-500/60 bg-blue-600 text-white' : 'border-transparent bg-transparent text-slate-400 hover:bg-slate-800 hover:text-white'}`}>
+          Status Input Data
+        </button>
+        <button type="button" role="tab" aria-selected={activeTab === 'accounts'} onClick={() => setActiveTab('accounts')} className={`rounded-lg border px-3 py-2.5 text-sm font-semibold transition ${activeTab === 'accounts' ? 'border-blue-500/60 bg-blue-600 text-white' : 'border-transparent bg-transparent text-slate-400 hover:bg-slate-800 hover:text-white'}`}>
+          Manajemen Akun
+        </button>
+      </div>
+      {activeTab === 'status' && (
+                <div className="mp-admin-status-card mb-5 rounded-xl border border-slate-700/75 bg-slate-950/45 p-3 sm:p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <h4 className="text-sm font-semibold text-white">Status Input Data</h4>
+                      <p className="mt-0.5 text-[10px] text-slate-400">{formatDailyDate(dailyStatusDate)} · {dailyStatus.filter(item => item.submitted).length} dari {dailyStatus.length} dapur sudah input</p>
+                    </div>
+                    <button type="button" onClick={() => void loadDailyStatus()} disabled={dailyStatusLoading} aria-label="Muat ulang status input harian" title="Muat ulang status" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-slate-700 bg-slate-800/70 text-sm text-slate-200 disabled:opacity-40">↻</button>
+                  </div>
+                  {dailyStatusError ? (
+                    <p role="alert" className="mt-3 rounded-lg border border-rose-800/50 bg-rose-950/20 px-3 py-2 text-xs text-rose-200">{dailyStatusError}</p>
+                  ) : dailyStatusLoading ? (
+                    <SkeletonRows count={3} className="mt-3" />
+                  ) : dailyStatus.length === 0 ? (
+                    <p className="mt-3 text-xs text-slate-500">Tidak ada dapur aktif.</p>
+                  ) : (
+                    <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-3">
+                      {dailyStatus.map(kitchen => (
+                        <div key={kitchen.id} className="flex min-w-0 items-center gap-2 rounded-lg border border-slate-800/80 bg-slate-900/45 px-3 py-2.5">
+                          <span aria-label={kitchen.submitted ? 'Sudah input' : 'Belum input'} title={kitchen.submitted ? 'Sudah input' : 'Belum input'} className={`h-2.5 w-2.5 shrink-0 rounded-full ${kitchen.submitted ? 'bg-emerald-400' : 'bg-rose-400'}`} />
+                          <span className="truncate text-xs font-medium text-slate-200">{kitchen.name}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+      )}
+      {activeTab === 'accounts' && (
+        <>
+                <div className="mp-admin-card mp-admin-management-card rounded-2xl border border-slate-700/70 bg-slate-900/55 p-4 sm:p-5">
+                  <div className="mb-4 flex items-center justify-between gap-3"><div><h3 className="font-semibold text-white">Manajemen Akuntan</h3><p className="mt-1 text-xs text-slate-400">Buat akun baru dan kelola kredensial dapur.</p></div><button type="button" onClick={() => void load()} disabled={loading || Boolean(busy)} aria-label="Muat ulang daftar akun" title="Muat ulang" className="grid h-9 w-9 place-items-center rounded-lg border border-slate-600 bg-slate-800/70 text-slate-200">↻</button></div>
+          
+                  <h3 className="font-semibold text-white">Buat Akun</h3>
+                  {loading ? <SkeletonRows count={2} className="mt-3" /> : data.available_kitchens.length === 0 ? (
+                    <p className="mt-3 rounded-lg border border-slate-700 bg-slate-950/60 p-3 text-sm text-slate-400">Semua dapur aktif sudah memiliki akun Akuntan.</p>
+                  ) : (
+                    <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-[minmax(150px,0.7fr)_minmax(180px,0.9fr)_minmax(180px,0.9fr)_minmax(230px,1.2fr)_auto_auto] xl:items-end">
+                      <label className="block text-xs font-medium text-slate-300">Dapur
+                        <select value={kitchenId} onChange={(e) => setKitchenId(e.target.value)} className="mt-1.5 h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-white">
+                          {data.available_kitchens.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}
+                        </select>
+                      </label>
+                      <label className="block text-xs font-medium text-slate-300">Sumber Nama Akuntan
+                        <select value={initialAccountantNameSource} onChange={(e) => setInitialAccountantNameSource(e.target.value as 'sim_sppg' | 'manual')} className="mt-1.5 h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-white">
+                          <option value="sim_sppg">Data Rekening SIM-SPPG</option>
+                          <option value="manual">Manual</option>
+                        </select>
+                      </label>
+                      {initialAccountantNameSource === 'manual' ? (
+                        <label className="block text-xs font-medium text-slate-300">Nama Akuntan
+                          <input type="text" maxLength={80} value={initialAccountantName} onChange={(e) => setInitialAccountantName(e.target.value.slice(0, 80))} placeholder="Nama lengkap Akuntan" className="mt-1.5 h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-white placeholder:text-slate-500" />
+                        </label>
+                      ) : (
+                        <label className="block min-w-0 text-xs font-medium text-slate-300">Nama dari SIM-SPPG
+                          <div className="mt-1.5 flex h-11 min-w-0 items-center rounded-lg border border-slate-700 bg-slate-950 px-3">
+                            <span className="truncate text-sm font-semibold text-slate-200">{data.available_kitchens.find(k => k.id === kitchenId)?.sim_sppg_accountant_name ?? 'Belum tersedia · dapat diisi Manual'}</span>
+                          </div>
+                        </label>
+                      )}
+                      <label className="block text-xs font-medium text-slate-300">Password
+                        <div className="mt-1.5 flex gap-2"><div className="relative min-w-0 flex-1"><input type={showInitialPassword ? 'text' : 'password'} autoComplete="new-password" maxLength={16} value={initialPassword} onChange={(e) => setInitialPassword(e.target.value.replace(/\s/g, '').slice(0, 16))} placeholder="Password (16 karakter)" className="h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 pr-12 text-sm text-white placeholder:text-slate-500 outline-none" /><button type="button" onClick={() => setShowInitialPassword((value) => !value)} aria-label={showInitialPassword ? 'Sembunyikan password' : 'Tampilkan password'} className="absolute inset-y-1 right-1 grid w-10 place-items-center rounded-md border-0 text-slate-300 shadow-none"><EyeIcon visible={showInitialPassword} /></button></div><button type="button" onClick={() => setInitialPassword(generatePassword(includeSymbols))} className="h-11 shrink-0 rounded-lg border border-emerald-700/70 px-3 text-xs font-semibold text-emerald-200">Acak</button></div>
+                      </label>
+                      <button type="button" aria-pressed={includeSymbols} onClick={() => setIncludeSymbols((value) => !value)} className={`h-11 rounded-lg border border-slate-600 px-3 text-xs font-semibold text-slate-300 transition ${includeSymbols ? 'bg-emerald-500/15' : 'bg-slate-800/70'}`}><span className="mr-1.5">{includeSymbols ? '✓' : '＋'}</span>Tambah Simbol</button>
+                      <button type="button" data-button-kind="primary" disabled={!kitchenId || (initialAccountantNameSource === 'sim_sppg' && !data.available_kitchens.find(k => k.id === kitchenId)?.sim_sppg_accountant_name) || (initialAccountantNameSource === 'manual' && (initialAccountantName.trim().length < 2 || initialAccountantName.trim().length > 80)) || !PASSWORD_PATTERN.test(initialPassword) || Boolean(busy)} onClick={() => void createAccount()} className="h-11 min-w-24 rounded-lg px-5 text-sm font-semibold disabled:opacity-40">{busy === 'create' ? 'Membuat...' : 'Submit'}</button>
+                    </div>
+                  )}
+                  
+                </div>
+          
+                <div className="mp-admin-card mp-admin-list-card rounded-2xl border border-slate-700/80 bg-slate-900/70 p-4 sm:p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="font-semibold text-white">Daftar Akun</h3>
+                      <p className="mt-1 text-xs text-slate-400">{data.accountants.length} akun terdaftar</p>
+                    </div>
+                  </div>
+                  {loading ? <p className="mt-4 text-sm text-slate-400">Memuat akun...</p> : data.accountants.length === 0 ? (
+                    <p className="mt-4 rounded-lg border border-slate-700 bg-slate-950/60 p-3 text-sm text-slate-400">Belum ada akun Akuntan. Buat akun dari dapur aktif di atas.</p>
+                  ) : (
+                    <div className="mt-4 space-y-3">
+                      <label className="block max-w-sm text-xs font-medium text-slate-300">
+                        <select value={accountKitchenSelection} onChange={event => setAccountKitchenSelection(event.target.value)} aria-label="Dapur untuk melihat akun" className="mp-global-filter-control mp-admin-account-kitchen-select mt-1.5 w-full">
+                          {accountKitchenOptions.map(kitchen => <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>)}
+                        </select>
+                      </label>
+                      <div className="space-y-3">
+                      {filteredAccounts.map((account) => (
+                        <article key={account.user_id} className="rounded-xl border border-slate-700/80 bg-slate-950/55 p-3 sm:p-4">
+                          <div className="flex flex-wrap items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <h4 className="font-semibold text-white">{account.resolved_accountant_name || 'Akuntan'}</h4>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className={account.is_active ? 'rounded-full border border-emerald-700/60 bg-emerald-950/40 px-2.5 py-1 text-[10px] text-emerald-300' : 'rounded-full border border-rose-700/60 bg-rose-950/40 px-2.5 py-1 text-[10px] text-rose-300'}>{account.is_active ? 'Aktif' : 'Nonaktif'}</span>
+                              {account.must_change_credential && <span className="rounded-full border border-amber-700/60 bg-amber-950/30 px-2.5 py-1 text-[10px] text-amber-200">Ganti password</span>}
+                              {account.login_lock?.locked_at && <span className="rounded-full border border-rose-700/70 bg-rose-950/40 px-2.5 py-1 text-[10px] font-semibold text-rose-200">Login diblokir · 5/5</span>}
+                              {!account.login_lock?.locked_at && Boolean(account.login_lock?.failed_attempts) && <span className="rounded-full border border-amber-700/60 bg-amber-950/30 px-2.5 py-1 text-[10px] text-amber-200">Percobaan gagal · {account.login_lock?.failed_attempts}/5</span>}
+                            </div>
+                          </div>
+                          <div className="mt-3 grid gap-2 sm:grid-cols-[minmax(180px,0.8fr)_minmax(220px,1fr)_auto] sm:items-end">
+                            <label className="block text-xs font-medium text-slate-300">Sumber Nama Akuntan
+                              <select value={accountantNameSourceEdits[account.user_id] ?? account.accountant_name_source ?? 'sim_sppg'} onChange={(e) => setAccountantNameSourceEdits(current => ({ ...current, [account.user_id]: e.target.value as 'sim_sppg' | 'manual' }))} className="mt-1.5 h-10 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 text-xs text-white">
+                                <option value="sim_sppg">Data Rekening SIM-SPPG</option>
+                                <option value="manual">Manual</option>
+                              </select>
+                            </label>
+                            {(accountantNameSourceEdits[account.user_id] ?? account.accountant_name_source ?? 'sim_sppg') === 'manual' ? (
+                              <label className="block text-xs font-medium text-slate-300">Nama Akuntan
+                                <input type="text" maxLength={80} value={accountantNameEdits[account.user_id] ?? ''} onChange={(e) => setAccountantNameEdits(current => ({ ...current, [account.user_id]: e.target.value.slice(0, 80) }))} placeholder="Masukkan nama Akuntan" className="mt-1.5 h-10 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 text-xs text-white placeholder:text-slate-500" />
+                              </label>
+                            ) : (
+                              <label className="block min-w-0 text-xs font-medium text-slate-300">Nama dari SIM-SPPG
+                                <div className="mt-1.5 flex h-10 min-w-0 items-center rounded-lg border border-slate-700 bg-slate-900 px-3">
+                                  <span className="truncate text-xs font-semibold text-slate-200">{account.sim_sppg_accountant_name || 'Belum tersedia di Data Rekening'}</span>
+                                </div>
+                              </label>
+                            )}
+                            <button type="button" disabled={Boolean(busy) || ((accountantNameSourceEdits[account.user_id] ?? account.accountant_name_source ?? 'sim_sppg') === 'sim_sppg' && !account.sim_sppg_accountant_name) || ((accountantNameSourceEdits[account.user_id] ?? account.accountant_name_source ?? 'sim_sppg') === account.accountant_name_source && ((accountantNameSourceEdits[account.user_id] ?? account.accountant_name_source) === 'sim_sppg' || (accountantNameEdits[account.user_id] ?? '').trim() === (account.accountant_name ?? ''))) || ((accountantNameSourceEdits[account.user_id] ?? account.accountant_name_source ?? 'sim_sppg') === 'manual' && (accountantNameEdits[account.user_id] ?? '').trim().length < 2)} onClick={() => void updateAccountantName(account)} aria-label={busy === account.user_id ? 'Menyimpan sumber nama' : 'Simpan sumber nama'} title={busy === account.user_id ? 'Menyimpan...' : 'Simpan sumber'} className="grid h-10 w-10 shrink-0 place-items-center self-end rounded-lg border border-cyan-700/70 text-cyan-200 transition hover:bg-cyan-950/40 disabled:opacity-40">
+                              {busy === account.user_id ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent" /> : <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 3h12l4 4v14H3V3h2Z" /><path d="M7 3v6h10V3M7 21v-8h10v8" /></svg>}
+                            </button>
+                          </div>
+                          <div className="mt-3 grid gap-2 sm:grid-cols-[minmax(220px,1fr)_auto_auto]">
+                            <div className="flex min-w-0 gap-1.5"><div className="relative min-w-0 flex-1"><input type={showResetPasswords[account.user_id] ? 'text' : 'password'} autoComplete="new-password" maxLength={16} value={resetPasswords[account.user_id] ?? ''} onChange={(e) => setResetPasswords((current) => ({ ...current, [account.user_id]: e.target.value.replace(/\s/g, '').slice(0, 16) }))} placeholder="Password baru" className="h-10 w-full min-w-0 rounded-lg border border-slate-700 bg-slate-900 px-3 pr-12 text-xs text-white placeholder:text-slate-500 outline-none" /><button type="button" onClick={() => setShowResetPasswords((current) => ({ ...current, [account.user_id]: !current[account.user_id] }))} aria-label={showResetPasswords[account.user_id] ? 'Sembunyikan password' : 'Tampilkan password'} className="mp-admin-password-toggle absolute inset-y-1 right-1 z-10 grid w-9 place-items-center rounded-md border-0 text-slate-300 shadow-none"><EyeIcon visible={Boolean(showResetPasswords[account.user_id])} /></button></div><button type="button" onClick={() => setResetPasswords((current) => ({ ...current, [account.user_id]: generatePassword(true) }))} className="rounded-lg border border-emerald-700/70 px-2.5 text-[10px] font-semibold text-emerald-200">Acak</button></div>
+                            <button type="button" disabled={!PASSWORD_PATTERN.test(resetPasswords[account.user_id] ?? '') || Boolean(busy)} onClick={() => void resetPassword(account)} className="rounded-lg border border-amber-700/70 px-3 py-2 text-xs font-semibold text-amber-200 disabled:opacity-40">{busy === account.user_id ? 'Memproses...' : 'Reset'}</button>
+                            {account.login_lock?.locked_at && <button type="button" disabled={Boolean(busy)} onClick={() => void unlockKitchenLogin(account)} className="rounded-lg border border-rose-700/70 px-3 py-2 text-xs font-semibold text-rose-200 disabled:opacity-40">{busy === account.user_id ? 'Memproses...' : 'Buka blokir login'}</button>}
+                            <button type="button" disabled={Boolean(busy)} onClick={() => void setAccountStatus(account, !account.is_active)} className="rounded-lg border border-slate-600 px-3 py-2 text-xs font-semibold text-slate-200 disabled:opacity-40">{account.is_active ? 'Nonaktifkan' : 'Aktifkan'}</button>
+                          </div>
+                        </article>
+                      ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+        </>
+      )}
+      {activeTab === 'accounts' && notice && (
         <div className="mp-admin-credential-notice rounded-2xl border border-teal-700/55 bg-teal-950/20 p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-semibold text-emerald-100">{notice.title}</h3>
@@ -316,134 +460,7 @@ export default function AdminPanel({ token }: { token: string }) {
         </div>
       )}
 
-      <div className="mp-admin-card mp-admin-management-card rounded-2xl border border-slate-700/70 bg-slate-900/55 p-4 sm:p-5">
-        <div className="mb-4 flex items-center justify-between gap-3"><div><h3 className="font-semibold text-white">Manajemen Akuntan</h3><p className="mt-1 text-xs text-slate-400">Buat akun baru dan kelola kredensial dapur.</p></div><button type="button" onClick={() => void load()} disabled={loading || Boolean(busy)} aria-label="Muat ulang daftar akun" title="Muat ulang" className="grid h-9 w-9 place-items-center rounded-lg border border-slate-600 bg-slate-800/70 text-slate-200">↻</button></div>
-        <div className="mp-admin-status-card mb-5 rounded-xl border border-slate-700/75 bg-slate-950/45 p-3 sm:p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="min-w-0">
-              <h4 className="text-sm font-semibold text-white">Status Input Data</h4>
-              <p className="mt-0.5 text-[10px] text-slate-400">{formatDailyDate(dailyStatusDate)} · {dailyStatus.filter(item => item.submitted).length} dari {dailyStatus.length} dapur sudah input</p>
-            </div>
-            <button type="button" onClick={() => void loadDailyStatus()} disabled={dailyStatusLoading} aria-label="Muat ulang status input harian" title="Muat ulang status" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-slate-700 bg-slate-800/70 text-sm text-slate-200 disabled:opacity-40">↻</button>
-          </div>
-          {dailyStatusError ? (
-            <p role="alert" className="mt-3 rounded-lg border border-rose-800/50 bg-rose-950/20 px-3 py-2 text-xs text-rose-200">{dailyStatusError}</p>
-          ) : dailyStatusLoading ? (
-            <SkeletonRows count={3} className="mt-3" />
-          ) : dailyStatus.length === 0 ? (
-            <p className="mt-3 text-xs text-slate-500">Tidak ada dapur aktif.</p>
-          ) : (
-            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-3">
-              {dailyStatus.map(kitchen => (
-                <div key={kitchen.id} className="flex min-w-0 items-center gap-2 rounded-lg border border-slate-800/80 bg-slate-900/45 px-3 py-2.5">
-                  <span aria-label={kitchen.submitted ? 'Sudah input' : 'Belum input'} title={kitchen.submitted ? 'Sudah input' : 'Belum input'} className={`h-2.5 w-2.5 shrink-0 rounded-full ${kitchen.submitted ? 'bg-emerald-400' : 'bg-rose-400'}`} />
-                  <span className="truncate text-xs font-medium text-slate-200">{kitchen.name}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-        <h3 className="font-semibold text-white">Buat Akun</h3>
-        {loading ? <SkeletonRows count={2} className="mt-3" /> : data.available_kitchens.length === 0 ? (
-          <p className="mt-3 rounded-lg border border-slate-700 bg-slate-950/60 p-3 text-sm text-slate-400">Semua dapur aktif sudah memiliki akun Akuntan.</p>
-        ) : (
-          <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-[minmax(150px,0.7fr)_minmax(180px,0.9fr)_minmax(180px,0.9fr)_minmax(230px,1.2fr)_auto_auto] xl:items-end">
-            <label className="block text-xs font-medium text-slate-300">Dapur
-              <select value={kitchenId} onChange={(e) => setKitchenId(e.target.value)} className="mt-1.5 h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-white">
-                {data.available_kitchens.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}
-              </select>
-            </label>
-            <label className="block text-xs font-medium text-slate-300">Sumber Nama Akuntan
-              <select value={initialAccountantNameSource} onChange={(e) => setInitialAccountantNameSource(e.target.value as 'sim_sppg' | 'manual')} className="mt-1.5 h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-white">
-                <option value="sim_sppg">Data Rekening SIM-SPPG</option>
-                <option value="manual">Manual</option>
-              </select>
-            </label>
-            {initialAccountantNameSource === 'manual' ? (
-              <label className="block text-xs font-medium text-slate-300">Nama Akuntan
-                <input type="text" maxLength={80} value={initialAccountantName} onChange={(e) => setInitialAccountantName(e.target.value.slice(0, 80))} placeholder="Nama lengkap Akuntan" className="mt-1.5 h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-white placeholder:text-slate-500" />
-              </label>
-            ) : (
-              <label className="block min-w-0 text-xs font-medium text-slate-300">Nama dari SIM-SPPG
-                <div className="mt-1.5 flex h-11 min-w-0 items-center rounded-lg border border-slate-700 bg-slate-950 px-3">
-                  <span className="truncate text-sm font-semibold text-slate-200">{data.available_kitchens.find(k => k.id === kitchenId)?.sim_sppg_accountant_name ?? 'Belum tersedia · dapat diisi Manual'}</span>
-                </div>
-              </label>
-            )}
-            <label className="block text-xs font-medium text-slate-300">Password
-              <div className="mt-1.5 flex gap-2"><div className="relative min-w-0 flex-1"><input type={showInitialPassword ? 'text' : 'password'} autoComplete="new-password" maxLength={16} value={initialPassword} onChange={(e) => setInitialPassword(e.target.value.replace(/\s/g, '').slice(0, 16))} placeholder="Password (16 karakter)" className="h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 pr-12 text-sm text-white placeholder:text-slate-500 outline-none" /><button type="button" onClick={() => setShowInitialPassword((value) => !value)} aria-label={showInitialPassword ? 'Sembunyikan password' : 'Tampilkan password'} className="absolute inset-y-1 right-1 grid w-10 place-items-center rounded-md border-0 text-slate-300 shadow-none"><EyeIcon visible={showInitialPassword} /></button></div><button type="button" onClick={() => setInitialPassword(generatePassword(includeSymbols))} className="h-11 shrink-0 rounded-lg border border-emerald-700/70 px-3 text-xs font-semibold text-emerald-200">Acak</button></div>
-            </label>
-            <button type="button" aria-pressed={includeSymbols} onClick={() => setIncludeSymbols((value) => !value)} className={`h-11 rounded-lg border border-slate-600 px-3 text-xs font-semibold text-slate-300 transition ${includeSymbols ? 'bg-emerald-500/15' : 'bg-slate-800/70'}`}><span className="mr-1.5">{includeSymbols ? '✓' : '＋'}</span>Tambah Simbol</button>
-            <button type="button" data-button-kind="primary" disabled={!kitchenId || (initialAccountantNameSource === 'sim_sppg' && !data.available_kitchens.find(k => k.id === kitchenId)?.sim_sppg_accountant_name) || (initialAccountantNameSource === 'manual' && (initialAccountantName.trim().length < 2 || initialAccountantName.trim().length > 80)) || !PASSWORD_PATTERN.test(initialPassword) || Boolean(busy)} onClick={() => void createAccount()} className="h-11 min-w-24 rounded-lg px-5 text-sm font-semibold disabled:opacity-40">{busy === 'create' ? 'Membuat...' : 'Submit'}</button>
-          </div>
-        )}
-        
-      </div>
 
-      <div className="mp-admin-card mp-admin-list-card rounded-2xl border border-slate-700/80 bg-slate-900/70 p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 className="font-semibold text-white">Daftar Akun</h3>
-            <p className="mt-1 text-xs text-slate-400">{data.accountants.length} akun terdaftar</p>
-          </div>
-        </div>
-        {loading ? <p className="mt-4 text-sm text-slate-400">Memuat akun...</p> : data.accountants.length === 0 ? (
-          <p className="mt-4 rounded-lg border border-slate-700 bg-slate-950/60 p-3 text-sm text-slate-400">Belum ada akun Akuntan. Buat akun dari dapur aktif di atas.</p>
-        ) : (
-          <div className="mt-4 space-y-3">
-            <label className="block max-w-sm text-xs font-medium text-slate-300">
-              <select value={accountKitchenSelection} onChange={event => setAccountKitchenSelection(event.target.value)} aria-label="Dapur untuk melihat akun" className="mp-global-filter-control mp-admin-account-kitchen-select mt-1.5 w-full">
-                {accountKitchenOptions.map(kitchen => <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>)}
-              </select>
-            </label>
-            <div className="space-y-3">
-            {filteredAccounts.map((account) => (
-              <article key={account.user_id} className="rounded-xl border border-slate-700/80 bg-slate-950/55 p-3 sm:p-4">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <h4 className="font-semibold text-white">{account.resolved_accountant_name || 'Akuntan'}</h4>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className={account.is_active ? 'rounded-full border border-emerald-700/60 bg-emerald-950/40 px-2.5 py-1 text-[10px] text-emerald-300' : 'rounded-full border border-rose-700/60 bg-rose-950/40 px-2.5 py-1 text-[10px] text-rose-300'}>{account.is_active ? 'Aktif' : 'Nonaktif'}</span>
-                    {account.must_change_credential && <span className="rounded-full border border-amber-700/60 bg-amber-950/30 px-2.5 py-1 text-[10px] text-amber-200">Ganti password</span>}
-                    {account.login_lock?.locked_at && <span className="rounded-full border border-rose-700/70 bg-rose-950/40 px-2.5 py-1 text-[10px] font-semibold text-rose-200">Login diblokir · 5/5</span>}
-                    {!account.login_lock?.locked_at && Boolean(account.login_lock?.failed_attempts) && <span className="rounded-full border border-amber-700/60 bg-amber-950/30 px-2.5 py-1 text-[10px] text-amber-200">Percobaan gagal · {account.login_lock?.failed_attempts}/5</span>}
-                  </div>
-                </div>
-                <div className="mt-3 grid gap-2 sm:grid-cols-[minmax(180px,0.8fr)_minmax(220px,1fr)_auto] sm:items-end">
-                  <label className="block text-xs font-medium text-slate-300">Sumber Nama Akuntan
-                    <select value={accountantNameSourceEdits[account.user_id] ?? account.accountant_name_source ?? 'sim_sppg'} onChange={(e) => setAccountantNameSourceEdits(current => ({ ...current, [account.user_id]: e.target.value as 'sim_sppg' | 'manual' }))} className="mt-1.5 h-10 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 text-xs text-white">
-                      <option value="sim_sppg">Data Rekening SIM-SPPG</option>
-                      <option value="manual">Manual</option>
-                    </select>
-                  </label>
-                  {(accountantNameSourceEdits[account.user_id] ?? account.accountant_name_source ?? 'sim_sppg') === 'manual' ? (
-                    <label className="block text-xs font-medium text-slate-300">Nama Akuntan
-                      <input type="text" maxLength={80} value={accountantNameEdits[account.user_id] ?? ''} onChange={(e) => setAccountantNameEdits(current => ({ ...current, [account.user_id]: e.target.value.slice(0, 80) }))} placeholder="Masukkan nama Akuntan" className="mt-1.5 h-10 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 text-xs text-white placeholder:text-slate-500" />
-                    </label>
-                  ) : (
-                    <label className="block min-w-0 text-xs font-medium text-slate-300">Nama dari SIM-SPPG
-                      <div className="mt-1.5 flex h-10 min-w-0 items-center rounded-lg border border-slate-700 bg-slate-900 px-3">
-                        <span className="truncate text-xs font-semibold text-slate-200">{account.sim_sppg_accountant_name || 'Belum tersedia di Data Rekening'}</span>
-                      </div>
-                    </label>
-                  )}
-                  <button type="button" disabled={Boolean(busy) || ((accountantNameSourceEdits[account.user_id] ?? account.accountant_name_source ?? 'sim_sppg') === 'sim_sppg' && !account.sim_sppg_accountant_name) || ((accountantNameSourceEdits[account.user_id] ?? account.accountant_name_source ?? 'sim_sppg') === account.accountant_name_source && ((accountantNameSourceEdits[account.user_id] ?? account.accountant_name_source) === 'sim_sppg' || (accountantNameEdits[account.user_id] ?? '').trim() === (account.accountant_name ?? ''))) || ((accountantNameSourceEdits[account.user_id] ?? account.accountant_name_source ?? 'sim_sppg') === 'manual' && (accountantNameEdits[account.user_id] ?? '').trim().length < 2)} onClick={() => void updateAccountantName(account)} aria-label={busy === account.user_id ? 'Menyimpan sumber nama' : 'Simpan sumber nama'} title={busy === account.user_id ? 'Menyimpan...' : 'Simpan sumber'} className="grid h-10 w-10 shrink-0 place-items-center self-end rounded-lg border border-cyan-700/70 text-cyan-200 transition hover:bg-cyan-950/40 disabled:opacity-40">
-                    {busy === account.user_id ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent" /> : <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 3h12l4 4v14H3V3h2Z" /><path d="M7 3v6h10V3M7 21v-8h10v8" /></svg>}
-                  </button>
-                </div>
-                <div className="mt-3 grid gap-2 sm:grid-cols-[minmax(220px,1fr)_auto_auto]">
-                  <div className="flex min-w-0 gap-1.5"><div className="relative min-w-0 flex-1"><input type={showResetPasswords[account.user_id] ? 'text' : 'password'} autoComplete="new-password" maxLength={16} value={resetPasswords[account.user_id] ?? ''} onChange={(e) => setResetPasswords((current) => ({ ...current, [account.user_id]: e.target.value.replace(/\s/g, '').slice(0, 16) }))} placeholder="Password baru" className="h-10 w-full min-w-0 rounded-lg border border-slate-700 bg-slate-900 px-3 pr-12 text-xs text-white placeholder:text-slate-500 outline-none" /><button type="button" onClick={() => setShowResetPasswords((current) => ({ ...current, [account.user_id]: !current[account.user_id] }))} aria-label={showResetPasswords[account.user_id] ? 'Sembunyikan password' : 'Tampilkan password'} className="mp-admin-password-toggle absolute inset-y-1 right-1 z-10 grid w-9 place-items-center rounded-md border-0 text-slate-300 shadow-none"><EyeIcon visible={Boolean(showResetPasswords[account.user_id])} /></button></div><button type="button" onClick={() => setResetPasswords((current) => ({ ...current, [account.user_id]: generatePassword(true) }))} className="rounded-lg border border-emerald-700/70 px-2.5 text-[10px] font-semibold text-emerald-200">Acak</button></div>
-                  <button type="button" disabled={!PASSWORD_PATTERN.test(resetPasswords[account.user_id] ?? '') || Boolean(busy)} onClick={() => void resetPassword(account)} className="rounded-lg border border-amber-700/70 px-3 py-2 text-xs font-semibold text-amber-200 disabled:opacity-40">{busy === account.user_id ? 'Memproses...' : 'Reset'}</button>
-                  {account.login_lock?.locked_at && <button type="button" disabled={Boolean(busy)} onClick={() => void unlockKitchenLogin(account)} className="rounded-lg border border-rose-700/70 px-3 py-2 text-xs font-semibold text-rose-200 disabled:opacity-40">{busy === account.user_id ? 'Memproses...' : 'Buka blokir login'}</button>}
-                  <button type="button" disabled={Boolean(busy)} onClick={() => void setAccountStatus(account, !account.is_active)} className="rounded-lg border border-slate-600 px-3 py-2 text-xs font-semibold text-slate-200 disabled:opacity-40">{account.is_active ? 'Nonaktifkan' : 'Aktifkan'}</button>
-                </div>
-              </article>
-            ))}
-            </div>
-          </div>
-        )}
-      </div>
     </section>
   )
 }
