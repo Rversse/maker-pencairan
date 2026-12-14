@@ -316,7 +316,7 @@ export default function AdminPanel({ token }: { token: string }) {
       </div>
       {activeTab === 'status' && (
         <div className="space-y-4">
-          <div className="mp-admin-status-card rounded-xl border border-slate-700/75 bg-slate-950/45 p-3 sm:p-4">
+          <div className="rounded-xl border border-slate-700/75 bg-slate-950/45 p-3 sm:p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
                 <h4 className="text-sm font-semibold text-white">Status Input Data</h4>
