@@ -39,6 +39,14 @@ type DailyStatusResponse = {
   transaction_date: string
   kitchens: Array<{ id: string; name: string }>
   submitted_kitchen_ids: string[]
+  monitoring: Array<{
+    kitchen_id: string
+    kpm_submitted: boolean
+    ops_disbursement_count: number
+    ops_disbursement_amount: number
+    ops_real_submitted: boolean
+    ops_real_amount: number
+  }>
 }
 
 async function historyAdminRequest<T>(token: string, body: Record<string, unknown>): Promise<T> {
@@ -107,6 +115,7 @@ export default function AdminPanel({ token }: { token: string }) {
   const [dailyStatusDate, setDailyStatusDate] = useState(localDateIso())
   const [dailyStatusLoading, setDailyStatusLoading] = useState(true)
   const [dailyStatusError, setDailyStatusError] = useState('')
+  const [monitoringStatus, setMonitoringStatus] = useState<DailyStatusResponse['monitoring']>([])
 
   const load = useCallback(async () => {
     await Promise.resolve()
@@ -139,7 +148,7 @@ export default function AdminPanel({ token }: { token: string }) {
   const loadDailyStatus = useCallback(async () => {
     setDailyStatusLoading(true)
     setDailyStatusError('')
-    const transactionDate = localDateIso()
+    const transactionDate = dailyStatusDate
     try {
       const result = await historyAdminRequest<DailyStatusResponse>(token, {
         action: 'admin_daily_status',
@@ -150,13 +159,13 @@ export default function AdminPanel({ token }: { token: string }) {
         ...kitchen,
         submitted: submittedIds.has(kitchen.id)
       })))
-      setDailyStatusDate(result.transaction_date)
+      setMonitoringStatus(result.monitoring ?? [])
     } catch (err) {
       setDailyStatusError(err instanceof Error ? err.message : 'Gagal memuat status input harian.')
     } finally {
       setDailyStatusLoading(false)
     }
-  }, [token])
+  }, [token, dailyStatusDate])
 
   useEffect(() => {
     const timer = window.setTimeout(() => { void loadDailyStatus() }, 0)
@@ -306,31 +315,85 @@ export default function AdminPanel({ token }: { token: string }) {
         </button>
       </div>
       {activeTab === 'status' && (
-                <div className="mp-admin-status-card mb-5 rounded-xl border border-slate-700/75 bg-slate-950/45 p-3 sm:p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <h4 className="text-sm font-semibold text-white">Status Input Data</h4>
-                      <p className="mt-0.5 text-[10px] text-slate-400">{formatDailyDate(dailyStatusDate)} · {dailyStatus.filter(item => item.submitted).length} dari {dailyStatus.length} dapur sudah input</p>
-                    </div>
-                    <button type="button" onClick={() => void loadDailyStatus()} disabled={dailyStatusLoading} aria-label="Muat ulang status input harian" title="Muat ulang status" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-slate-700 bg-slate-800/70 text-sm text-slate-200 disabled:opacity-40">↻</button>
+        <div className="space-y-4">
+          <div className="mp-admin-status-card rounded-xl border border-slate-700/75 bg-slate-950/45 p-3 sm:p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h4 className="text-sm font-semibold text-white">Status Input Data</h4>
+                <p className="mt-0.5 text-[10px] text-slate-400">{formatDailyDate(dailyStatusDate)} · {dailyStatus.filter(item => item.submitted).length} dari {dailyStatus.length} dapur sudah menyimpan Snapshot Maker</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <input type="date" aria-label="Tanggal monitoring" value={dailyStatusDate} onChange={event => setDailyStatusDate(event.target.value)} className="h-9 rounded-lg border border-slate-700 bg-slate-900 px-2 text-xs text-white" />
+                <button type="button" onClick={() => void loadDailyStatus()} disabled={dailyStatusLoading} aria-label="Muat ulang status input" title="Muat ulang status" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-700 bg-slate-800/70 text-sm text-slate-200 disabled:opacity-40">↻</button>
+              </div>
+            </div>
+            {dailyStatusError ? (
+              <p role="alert" className="mt-3 rounded-lg border border-rose-800/50 bg-rose-950/20 px-3 py-2 text-xs text-rose-200">{dailyStatusError}</p>
+            ) : dailyStatusLoading ? (
+              <SkeletonRows count={3} className="mt-3" />
+            ) : dailyStatus.length === 0 ? (
+              <p className="mt-3 text-xs text-slate-500">Tidak ada dapur aktif.</p>
+            ) : (
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-3">
+                {dailyStatus.map(kitchen => (
+                  <div key={kitchen.id} className="flex min-w-0 items-center gap-2 rounded-lg border border-slate-800/80 bg-slate-900/45 px-3 py-2.5">
+                    <span aria-label={kitchen.submitted ? 'Sudah simpan Snapshot Maker' : 'Belum simpan Snapshot Maker'} title={kitchen.submitted ? 'Sudah simpan Snapshot Maker' : 'Belum simpan Snapshot Maker'} className={`h-2.5 w-2.5 shrink-0 rounded-full ${kitchen.submitted ? 'bg-emerald-400' : 'bg-rose-400'}`} />
+                    <span className="truncate text-xs font-medium text-slate-200">{kitchen.name}</span>
                   </div>
-                  {dailyStatusError ? (
-                    <p role="alert" className="mt-3 rounded-lg border border-rose-800/50 bg-rose-950/20 px-3 py-2 text-xs text-rose-200">{dailyStatusError}</p>
-                  ) : dailyStatusLoading ? (
-                    <SkeletonRows count={3} className="mt-3" />
-                  ) : dailyStatus.length === 0 ? (
-                    <p className="mt-3 text-xs text-slate-500">Tidak ada dapur aktif.</p>
-                  ) : (
-                    <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-3">
-                      {dailyStatus.map(kitchen => (
-                        <div key={kitchen.id} className="flex min-w-0 items-center gap-2 rounded-lg border border-slate-800/80 bg-slate-900/45 px-3 py-2.5">
-                          <span aria-label={kitchen.submitted ? 'Sudah input' : 'Belum input'} title={kitchen.submitted ? 'Sudah input' : 'Belum input'} className={`h-2.5 w-2.5 shrink-0 rounded-full ${kitchen.submitted ? 'bg-emerald-400' : 'bg-rose-400'}`} />
-                          <span className="truncate text-xs font-medium text-slate-200">{kitchen.name}</span>
-                        </div>
-                      ))}
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="rounded-xl border border-slate-700/75 bg-slate-950/45 p-3 sm:p-4">
+            <div className="mb-3">
+              <h4 className="text-sm font-semibold text-white">Status KPM</h4>
+              <p className="mt-0.5 text-[10px] text-slate-400">Pengisian KPM berdiri sendiri dan tidak bergantung pada OPS – Pencairan.</p>
+            </div>
+            {dailyStatusLoading ? <SkeletonRows count={3} /> : (
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                {dailyStatus.map(kitchen => {
+                  const item = monitoringStatus.find(status => status.kitchen_id === kitchen.id)
+                  const weekend = [0, 6].includes(new Date(dailyStatusDate + 'T00:00:00Z').getUTCDay())
+                  const filled = Boolean(item?.kpm_submitted)
+                  return <div key={kitchen.id} className="flex items-center justify-between gap-3 rounded-lg border border-slate-800 bg-slate-900/45 px-3 py-2.5">
+                    <span className="truncate text-xs font-medium text-slate-200">{kitchen.name}</span>
+                    <span className={`shrink-0 rounded-md px-2 py-1 text-[10px] font-semibold ${weekend ? 'bg-slate-800 text-slate-400' : filled ? 'bg-emerald-950/70 text-emerald-300' : 'bg-rose-950/60 text-rose-300'}`}>{weekend ? 'Akhir pekan' : filled ? 'Sudah diisi' : 'Belum diisi'}</span>
+                  </div>
+                })}
+              </div>
+            )}
+          </div>
+
+          <div className="rounded-xl border border-slate-700/75 bg-slate-950/45 p-3 sm:p-4">
+            <div className="mb-3">
+              <h4 className="text-sm font-semibold text-white">OPS – Pencairan vs OPS – Pencairan Real</h4>
+              <p className="mt-0.5 text-[10px] text-slate-400">Hanya transaksi SIM-SPPG bertipe OPS dengan rekening mapping OPS HARIAN (Akuntan, Aslap, PIC Yayasan) yang menjadi pemicu Ops Real.</p>
+            </div>
+            {dailyStatusLoading ? <SkeletonRows count={3} /> : (
+              <div className="space-y-2">
+                {dailyStatus.map(kitchen => {
+                  const item = monitoringStatus.find(status => status.kitchen_id === kitchen.id)
+                  const hasDisbursement = (item?.ops_disbursement_count ?? 0) > 0
+                  const hasReal = Boolean(item?.ops_real_submitted)
+                  const statusLabel = hasDisbursement ? (hasReal ? 'Real tersedia' : 'Perlu diperiksa') : (hasReal ? 'Real tanpa pemicu' : 'Tidak ada pemicu')
+                  const statusClass = hasDisbursement ? (hasReal ? 'bg-emerald-950/70 text-emerald-300' : 'bg-amber-950/60 text-amber-200') : (hasReal ? 'bg-amber-950/60 text-amber-200' : 'bg-slate-800 text-slate-400')
+                  return <div key={kitchen.id} className="rounded-lg border border-slate-800 bg-slate-900/45 px-3 py-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-slate-200">{kitchen.name}</span>
+                      <span className={`rounded-md px-2 py-1 text-[10px] font-semibold ${statusClass}`}>{statusLabel}</span>
                     </div>
-                  )}
-                </div>
+                    <div className="mt-2 grid grid-cols-2 gap-2 text-[10px] text-slate-400 sm:grid-cols-4">
+                      <div><span className="block">OPS – Pencairan</span><strong className="mt-0.5 block text-xs text-slate-200">{item?.ops_disbursement_count ?? 0} transaksi</strong><strong className="block text-xs text-slate-200">Rp {new Intl.NumberFormat('id-ID').format(item?.ops_disbursement_amount ?? 0)}</strong></div>
+                      <div><span className="block">OPS – Pencairan Real</span><strong className="mt-0.5 block text-xs text-slate-200">{hasReal ? 'Sudah diisi' : 'Belum diisi'}</strong><strong className="block text-xs text-slate-200">{hasReal ? 'Rp ' + new Intl.NumberFormat('id-ID').format(item?.ops_real_amount ?? 0) : '—'}</strong></div>
+                    </div>
+                    {hasDisbursement && !hasReal && <p className="mt-2 text-[10px] text-amber-200/90">Pengingat Admin: periksa apakah realisasi memang belum diisi atau memang tidak ada real.</p>}
+                  </div>
+                })}
+              </div>
+            )}
+          </div>
+        </div>
       )}
       {activeTab === 'accounts' && (
         <>

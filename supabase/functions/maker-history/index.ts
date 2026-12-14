@@ -95,30 +95,74 @@ Deno.serve(async (request: Request) => {
       if (!validDate(transactionDate)) {
         return json(request, { error: "Tanggal status input tidak valid" }, 400);
       }
-      const [kitchensResult, draftsResult] = await Promise.all([
-        db.from("kitchens")
-          .select("id,name")
-          .eq("is_active", true)
-          .order("name"),
-        db.from("maker_drafts")
-          .select("kitchen_id")
-          .eq("transaction_date", transactionDate)
-          .is("deleted_at", null),
+      const [kitchensResult, draftsResult, kpmResult, rulesResult, opsDisbursementResult, opsRealResult] = await Promise.all([
+        db.from("kitchens").select("id,name").eq("is_active", true).order("name"),
+        db.from("maker_drafts").select("kitchen_id").eq("transaction_date", transactionDate).is("deleted_at", null),
+        db.from("maker_kpm_daily").select("kitchen_id").eq("kpm_date", transactionDate),
+        db.from("kitchen_operational_account_rules").select("kitchen_id,target_role")
+          .eq("rule_type", "ops_harian").eq("is_active", true).eq("mapping_status", "active"),
+        db.from("transactions").select("kitchen_id,amount,destination_label")
+          .eq("transaction_date", transactionDate).eq("source_system", "sim")
+          .eq("flow_type", "ops_disbursement").eq("category", "OPS"),
+        db.from("transactions").select("kitchen_id,amount")
+          .eq("transaction_date", transactionDate).eq("source_system", "maker")
+          .eq("flow_type", "ops_disbursement_real").eq("category", "OPS"),
       ]);
-      if (kitchensResult.error || draftsResult.error) {
-        return json(request, { error: "Status input harian tidak dapat dimuat" }, 503);
+      if (kitchensResult.error || draftsResult.error || kpmResult.error || rulesResult.error || opsDisbursementResult.error || opsRealResult.error) {
+        return json(request, { error: "Status monitoring data tidak dapat dimuat" }, 503);
       }
-      const activeKitchenIds = new Set((kitchensResult.data ?? []).map((kitchen) => kitchen.id));
+      const kitchens = kitchensResult.data ?? [];
+      const activeKitchenIds = new Set(kitchens.map((kitchen) => kitchen.id));
       const submittedKitchenIds = [...new Set(
-        (draftsResult.data ?? [])
-          .map((draft) => draft.kitchen_id)
-          .filter((kitchenId) => activeKitchenIds.has(kitchenId))
+        (draftsResult.data ?? []).map((draft) => draft.kitchen_id).filter((kitchenId) => activeKitchenIds.has(kitchenId))
       )];
+      const kpmKitchenIds = new Set(
+        (kpmResult.data ?? []).map((record) => record.kitchen_id).filter((kitchenId) => activeKitchenIds.has(kitchenId))
+      );
+      const expectedLabels = new Map<string, Set<string>>();
+      for (const rule of rulesResult.data ?? []) {
+        if (!activeKitchenIds.has(rule.kitchen_id)) continue;
+        const kitchen = kitchens.find((item) => item.id === rule.kitchen_id);
+        if (!kitchen) continue;
+        const role = String(rule.target_role ?? "").toLowerCase();
+        const prefix = role === "akuntan" ? "Akuntan" : role === "aslap" ? "Aslap" : role === "pic_yayasan" ? "PIC Yayasan" : "";
+        if (!prefix) continue;
+        const labels = expectedLabels.get(rule.kitchen_id) ?? new Set<string>();
+        labels.add(prefix + " " + kitchen.name);
+        expectedLabels.set(rule.kitchen_id, labels);
+      }
+      const opsByKitchen = new Map<string, { count: number; amount: number }>();
+      for (const row of opsDisbursementResult.data ?? []) {
+        const labels = expectedLabels.get(row.kitchen_id);
+        if (!labels || !labels.has(String(row.destination_label ?? ""))) continue;
+        const current = opsByKitchen.get(row.kitchen_id) ?? { count: 0, amount: 0 };
+        current.count += 1;
+        current.amount += Number(row.amount) || 0;
+        opsByKitchen.set(row.kitchen_id, current);
+      }
+      const realByKitchen = new Map<string, number>();
+      for (const row of opsRealResult.data ?? []) {
+        if (!activeKitchenIds.has(row.kitchen_id)) continue;
+        realByKitchen.set(row.kitchen_id, (realByKitchen.get(row.kitchen_id) ?? 0) + (Number(row.amount) || 0));
+      }
+      const monitoring = kitchens.map((kitchen) => {
+        const ops = opsByKitchen.get(kitchen.id) ?? { count: 0, amount: 0 };
+        const hasReal = realByKitchen.has(kitchen.id);
+        return {
+          kitchen_id: kitchen.id,
+          kpm_submitted: kpmKitchenIds.has(kitchen.id),
+          ops_disbursement_count: ops.count,
+          ops_disbursement_amount: ops.amount,
+          ops_real_submitted: hasReal,
+          ops_real_amount: realByKitchen.get(kitchen.id) ?? 0,
+        };
+      });
       return json(request, {
         ok: true,
         transaction_date: transactionDate,
-        kitchens: kitchensResult.data ?? [],
+        kitchens,
         submitted_kitchen_ids: submittedKitchenIds,
+        monitoring,
       });
     }
 
