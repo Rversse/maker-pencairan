@@ -1384,9 +1384,10 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
     let refreshTimer: number | undefined
     let refreshInFlight = false
     let refreshQueued = false
+    let hasConnected = false
 
     const refreshMasterData = async () => {
-      if (cancelled) return
+      if (cancelled || document.visibilityState !== 'visible') return
       if (refreshInFlight) {
         refreshQueued = true
         return
@@ -1411,9 +1412,17 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
       }
       refreshTimer = window.setTimeout(() => {
         refreshTimer = undefined
-        void refreshMasterData()
+        if (document.visibilityState === 'visible') {
+          void refreshMasterData()
+        }
       }, 250)
     }
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') scheduleRefresh()
+    }
+
+    const handleWindowFocus = () => scheduleRefresh()
 
     const channel = supabase
       .channel('maker-master-data-version-live')
@@ -1427,13 +1436,24 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
         scheduleRefresh
       )
       .subscribe((status) => {
-        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+        if (status === 'SUBSCRIBED') {
+          if (hasConnected) {
+            // Re-fetch after every Realtime reconnect; events may have been missed offline.
+            scheduleRefresh()
+          }
+          hasConnected = true
+        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
           console.warn('[Maker master-data Realtime]', status)
         }
       })
 
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    window.addEventListener('focus', handleWindowFocus)
+
     return () => {
       cancelled = true
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+      window.removeEventListener('focus', handleWindowFocus)
       if (refreshTimer !== undefined) {
         window.clearTimeout(refreshTimer)
       }
