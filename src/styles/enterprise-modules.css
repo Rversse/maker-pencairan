@@ -2550,3 +2550,17 @@ html,
   :root .mp-update-banner { flex-wrap: wrap; }
   :root .mp-update-banner-action { width: 100%; }
 }
+
+
+/* Keep the history workspace focused and centered on wide screens. */
+:root .mp-enterprise-history.mp-history-dialog {
+  width: min(960px, 100%) !important;
+  max-width: 960px !important;
+  margin-inline: auto !important;
+}
+@media (max-width: 639px) {
+  :root .mp-enterprise-history.mp-history-dialog {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}

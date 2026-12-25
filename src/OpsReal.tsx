@@ -238,7 +238,7 @@ export function OpsRealModal({ token, kitchenId, kitchenName, kitchenOptions, on
       {frequentAmountsError && mode === 'create' && <p role="status" className="mx-auto mt-1 max-w-[410px] text-[10px] text-slate-500">{frequentAmountsError}</p>}
       {error && <p role="alert" className="mx-auto mt-2 max-w-[410px] text-xs text-rose-300">{error}</p>}
       {success && <p role="status" className="mx-auto mt-2 max-w-[410px] text-xs text-emerald-300">{success}</p>}
-      <div className="mx-auto mt-3 flex max-w-[410px] justify-end gap-2">
+      <div className="mx-auto mt-3 flex w-full max-w-[480px] justify-end gap-2">
         <button type="button" data-button-kind="primary" disabled={busy} onClick={() => void save()} className="h-8 min-w-[81px] rounded-lg px-2.5 text-xs font-semibold disabled:opacity-40">{busy ? 'Menyimpan...' : 'Simpan'}</button>
       </div>
     </section>
