@@ -166,7 +166,7 @@ export function OpsRealModal({ token, kitchenId, kitchenName, kitchenOptions, on
   }
 
   return (
-    <section aria-label="Form OPS Real" className="mp-ops-real-dialog mx-auto w-full max-w-[520px] !shadow-none rounded-xl border border-slate-700 bg-[#111b2a] p-4">
+    <section aria-label="Form OPS Real" className="mp-ops-real-dialog mx-auto w-full max-w-[620px] !shadow-none rounded-xl border border-slate-700 bg-[#111b2a] p-4">
       <div className="mp-ops-real-form-row mx-auto mb-4 grid w-full max-w-[480px] min-w-0 grid-cols-2 min-[420px]:grid-cols-3 items-center gap-2.5">
         <DateField
           value={transactionDate}
