@@ -190,9 +190,9 @@
   backdrop-filter: blur(5px);
 }
 .mp-ops-real-dialog {
-  width: min(620px, calc(100vw - 36px)) !important;
-  max-width: 620px !important;
-  padding: 22px !important;
+  width: min(520px, calc(100vw - 24px)) !important;
+  max-width: 520px !important;
+  padding: 12px !important;
   border: 1px solid var(--color-border-strong) !important;
   border-radius: 10px !important;
   background: #111a22 !important;
