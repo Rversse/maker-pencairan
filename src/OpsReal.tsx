@@ -33,6 +33,25 @@ async function request(token: string, body: Record<string, unknown>) {
 
 type OpsRealModalMode = 'create' | 'edit'
 
+
+type OpsRealDetail = { id: string; note: string; amount: string }
+
+function createOpsRealDetail(note = '', amount = ''): OpsRealDetail {
+  return { id: String(Date.now()) + String(Math.random()), note, amount }
+}
+
+function parseOpsRealDetails(note: string, total: string): OpsRealDetail[] {
+  const lines = note.split(/\r?\n/).map(line => line.trim()).filter(Boolean)
+  const parsed = lines.map(line => {
+    const match = line.match(/^(.*?)\s*:\s*Rp\s*([\d.]+)$/i)
+    return match ? { note: match[1].trim(), amount: digits(match[2]) } : null
+  })
+  if (lines.length > 0 && parsed.every((item): item is { note: string; amount: string } => Boolean(item))) {
+    return parsed.map(item => createOpsRealDetail(item.note, item.amount))
+  }
+  return [createOpsRealDetail(note, total)]
+}
+
 export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionDateChange, onClose, onSaved, initialAmount = '', initialNote = '', initialVersion = 0, transactionId, mode = 'create', showClose = mode === 'edit' }: BaseProps & {
   onClose?: () => void
   onSaved: () => void
@@ -44,14 +63,15 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
   transactionId?: string
   mode?: OpsRealModalMode
 }) {
-  const [amount, setAmount] = useState(initialAmount)
-  const [note, setNote] = useState(initialNote)
-  const noteRef = useRef<HTMLTextAreaElement>(null)
+  const [details, setDetails] = useState<OpsRealDetail[]>(() =>
+    mode === 'edit' ? parseOpsRealDetails(initialNote, initialAmount) : [createOpsRealDetail()]
+  )
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [frequentAmounts, setFrequentAmounts] = useState<Array<{ amount: number; frequency: number }>>([])
   const [frequentAmountsError, setFrequentAmountsError] = useState('')
+  const total = details.reduce((sum, item) => sum + (Number(digits(item.amount)) || 0), 0)
 
   const loadFrequentAmounts = useCallback(async () => {
     if (mode !== 'create') return
@@ -74,26 +94,46 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
     return () => window.clearTimeout(timer)
   }, [loadFrequentAmounts])
 
-  useEffect(() => {
-    const field = noteRef.current
-    if (!field) return
-    field.style.height = 'auto'
-    field.style.height = `${Math.max(field.scrollHeight, 40)}px`
-  }, [note])
+  function updateDetail(id: string, patch: Partial<Pick<OpsRealDetail, 'note' | 'amount'>>) {
+    setDetails(current => current.map(item => item.id === id ? { ...item, ...patch } : item))
+    setError('')
+  }
+
+  function addDetail() {
+    setDetails(current => [...current, createOpsRealDetail()])
+  }
+
+  function removeDetail(id: string) {
+    setDetails(current => current.length > 1 ? current.filter(item => item.id !== id) : current)
+    setError('')
+  }
+
+  function setLatestDetailAmount(value: number) {
+    setDetails(current => current.map((item, index) =>
+      index === current.length - 1 ? { ...item, amount: String(value) } : item
+    ))
+    setError('')
+  }
+
   async function save() {
-    const value = digits(amount)
-    if (!value || Number(value) <= 0) {
-      setError('Masukkan nominal lebih dari Rp 0.')
+    const normalized = details.map(item => ({
+      note: item.note.trim(),
+      amount: digits(item.amount)
+    }))
+    if (normalized.some(item => !item.note || !item.amount || Number(item.amount) <= 0)) {
+      setError('Setiap rincian wajib memiliki catatan dan nominal lebih dari Rp 0.')
       return
     }
-    if (Number(value) > 999999999) {
-      setError('Maksimum nominal OPS Real Rp999.999.999.')
+    if (normalized.some(item => Number(item.amount) > 999999999) || total > 999999999 || !Number.isSafeInteger(total)) {
+      setError('Total OPS Real maksimal Rp999.999.999.')
       return
     }
-    if (!note.trim()) {
-      setError('Catatan wajib diisi.')
+    if (total <= 0) {
+      setError('Masukkan nominal rincian lebih dari Rp 0.')
       return
     }
+
+    const note = normalized.map(item => item.note + ' : Rp ' + money(item.amount)).join('\n')
     setBusy(true)
     setError('')
     setSuccess('')
@@ -103,13 +143,12 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
         kitchen_id: kitchenId,
         transaction_date: transactionDate,
         ...(mode === 'edit' ? { transaction_id: transactionId } : {}),
-        amount: value,
+        amount: String(total),
         note,
         expected_version: initialVersion
       })
       if (mode === 'create') {
-        setAmount('')
-        setNote('')
+        setDetails([createOpsRealDetail()])
         setSuccess('Transaksi OPS Real berhasil disimpan.')
       }
       if (mode === 'create') void loadFrequentAmounts()
@@ -120,72 +159,55 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
       setBusy(false)
     }
   }
+
   return (
-      <section aria-label="Form OPS Real" className={`mp-ops-real-dialog w-full !max-w-none !shadow-none rounded-xl border border-slate-700 bg-[#111b2a] p-4 ${error === 'Catatan wajib diisi.' ? 'mp-ops-real-note-error' : ''}`}>
-        <div className={`mp-ops-real-form-row mb-3 grid min-w-0 items-center gap-3 ${showClose ? "grid-cols-[170px_minmax(150px,220px)_minmax(220px,1fr)_36px]" : "grid-cols-[170px_minmax(150px,220px)_minmax(220px,1fr)]"}`}>
-          <DateField
-            value={transactionDate}
-            onChange={value => onTransactionDateChange?.(value)}
-            ariaLabel="Tanggal input OPS Real"
-            disabled={!onTransactionDateChange || busy}
-            className="mp-date-width-170"
-          />
-          <div className="flex h-10 min-w-0 items-center gap-3 rounded-lg border border-slate-700 bg-slate-950 px-3 transition focus-within:border-slate-700">
-            <span className="shrink-0 text-xs font-semibold text-slate-500">Rp</span>
-            <input
-              id="mp-ops-real-amount"
-              inputMode="numeric"
-              value={amount ? money(digits(amount)) : ''}
-              onChange={event => {
-                const next = digits(event.target.value)
-                if (next.length > 9) {
-                  setAmount(next.slice(0, 9))
-                  setError('Maksimum nominal OPS Real Rp999.999.999.')
-                  return
-                }
-                setAmount(next)
-                setError('')
-              }}
-              onKeyDown={event => { if (event.key === 'Enter') void save() }}
-              aria-label="Nominal OPS Real"
-              className="mp-ops-real-amount-control h-full min-h-0 min-w-0 w-full border-0 bg-transparent p-0 text-right text-sm font-semibold tabular-nums text-white outline-none shadow-none placeholder:text-slate-500"
-            />
-          </div>
-          <textarea
-            ref={noteRef}
-            id="mp-ops-real-note"
-            rows={1}
-            value={note}
-            onChange={event => setNote(event.target.value)}
-            placeholder="Catatan wajib diisi"
-            aria-label="Catatan OPS Real"
-            className="mp-ops-real-note-control block min-h-[40px] w-full min-w-0 max-w-full box-border resize-none overflow-hidden rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm font-normal leading-relaxed text-white outline-none placeholder:text-slate-500 focus:border-slate-700 [overflow-wrap:anywhere]"
-          />
-          {showClose && <button type="button" onClick={onClose} disabled={busy} aria-label="Tutup" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-700 bg-slate-900 text-base text-slate-300 transition hover:border-slate-500 hover:text-white disabled:opacity-50">×</button>}
+    <section aria-label="Form OPS Real" className="mp-ops-real-dialog w-full !max-w-none !shadow-none rounded-xl border border-slate-700 bg-[#111b2a] p-4">
+      <div className="mp-ops-real-form-row mb-3 flex min-w-0 flex-wrap items-center gap-3">
+        <DateField
+          value={transactionDate}
+          onChange={value => onTransactionDateChange?.(value)}
+          ariaLabel="Tanggal input OPS Real"
+          disabled={!onTransactionDateChange || busy}
+          className="mp-date-width-170"
+        />
+        <label className="flex h-10 min-w-[180px] flex-1 items-center gap-3 rounded-lg border border-slate-700 bg-slate-950 px-3">
+          <span className="shrink-0 text-xs font-semibold text-slate-500">Total</span>
+          <span className="shrink-0 text-xs font-semibold text-slate-500">Rp</span>
+          <input value={total ? money(total) : '0'} readOnly disabled aria-label="Total nominal OPS Real" className="h-full min-w-0 w-full border-0 bg-transparent p-0 text-right text-sm font-semibold tabular-nums text-slate-300 opacity-100 outline-none" />
+        </label>
+        {showClose && <button type="button" onClick={onClose} disabled={busy} aria-label="Tutup" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-700 bg-slate-900 text-base text-slate-300 transition hover:border-slate-500 hover:text-white disabled:opacity-50">×</button>}
+      </div>
+      <div className="space-y-3">
+        {details.map((item, index) => (
+          <section key={item.id} className="rounded-lg border border-slate-700/90 bg-slate-900/40 p-3">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <p className="text-xs font-semibold text-slate-300">Rincian {index + 1}</p>
+              {details.length > 1 && <button type="button" onClick={() => removeDetail(item.id)} disabled={busy} className="rounded-md border border-rose-800/70 px-2.5 py-1 text-[11px] font-semibold text-rose-200 disabled:opacity-40">Hapus</button>}
+            </div>
+            <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(150px,220px)]">
+              <textarea rows={2} value={item.note} onChange={event => updateDetail(item.id, { note: event.target.value })} placeholder="Catatan wajib diisi" aria-label={'Catatan rincian ' + (index + 1)} disabled={busy} className="block min-h-[64px] w-full min-w-0 resize-y rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm leading-relaxed text-white outline-none placeholder:text-slate-500 focus:border-sky-700" />
+              <div className="flex h-10 min-w-0 items-center gap-2 rounded-lg border border-slate-700 bg-slate-950 px-3">
+                <span className="shrink-0 text-xs font-semibold text-slate-500">Rp</span>
+                <input inputMode="numeric" value={item.amount ? money(digits(item.amount)) : ''} onChange={event => updateDetail(item.id, { amount: digits(event.target.value).slice(0, 9) })} aria-label={'Nominal rincian ' + (index + 1)} placeholder="Nominal" disabled={busy} className="h-full min-w-0 w-full border-0 bg-transparent p-0 text-right text-sm font-semibold tabular-nums text-white outline-none placeholder:text-slate-500" />
+              </div>
+            </div>
+          </section>
+        ))}
+      </div>
+      <button type="button" onClick={addDetail} disabled={busy} className="mt-3 rounded-lg border border-dashed border-slate-600 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:border-sky-600 hover:text-white disabled:opacity-40">+ Tambah Rincian</button>
+      {mode === 'create' && frequentAmounts.length > 0 && (
+        <div className="mt-3 flex min-w-0 flex-wrap items-center gap-2" aria-label="Nominal OPS Real yang sering digunakan">
+          <span className="text-[11px] font-medium text-slate-400">Nominal sering digunakan (rincian terakhir):</span>
+          {frequentAmounts.map(item => <button key={item.amount} type="button" onClick={() => setLatestDetailAmount(item.amount)} title={item.frequency + ' kali tersimpan'} className="rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold tabular-nums text-slate-200 transition hover:border-sky-600 hover:text-white">Rp {money(item.amount)}</button>)}
         </div>
-        {mode === 'create' && frequentAmounts.length > 0 && (
-          <div className="mt-2 flex min-w-0 flex-wrap items-center gap-2" aria-label="Nominal OPS Real yang sering digunakan">
-            <span className="text-[11px] font-medium text-slate-400">Sering digunakan:</span>
-            {frequentAmounts.map(item => (
-              <button
-                key={item.amount}
-                type="button"
-                onClick={() => { setAmount(String(item.amount)); setError('') }}
-                title={item.frequency + ' kali tersimpan'}
-                className="rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold tabular-nums text-slate-200 transition hover:border-sky-600 hover:text-white"
-              >
-                Rp {money(item.amount)}
-              </button>
-            ))}
-          </div>
-        )}
-        {frequentAmountsError && mode === 'create' && <p role="status" className="mt-1 text-[10px] text-slate-500">{frequentAmountsError}</p>}
-        {error && <p role="alert" className="mt-2 text-xs text-rose-300">{error}</p>}
-        {success && <p role="status" className="mt-2 text-xs text-emerald-300">{success}</p>}
-        <div className="mt-3 flex justify-end gap-2">
-          <button type="button" data-button-kind="primary" disabled={busy} onClick={() => void save()} className="h-8 min-w-[81px] rounded-lg px-2.5 text-xs font-semibold disabled:opacity-40">{busy ? 'Menyimpan...' : 'Simpan'}</button>
-        </div>
-      </section>
+      )}
+      {frequentAmountsError && mode === 'create' && <p role="status" className="mt-1 text-[10px] text-slate-500">{frequentAmountsError}</p>}
+      {error && <p role="alert" className="mt-2 text-xs text-rose-300">{error}</p>}
+      {success && <p role="status" className="mt-2 text-xs text-emerald-300">{success}</p>}
+      <div className="mt-3 flex justify-end gap-2">
+        <button type="button" data-button-kind="primary" disabled={busy} onClick={() => void save()} className="h-8 min-w-[81px] rounded-lg px-2.5 text-xs font-semibold disabled:opacity-40">{busy ? 'Menyimpan...' : 'Simpan'}</button>
+      </div>
+    </section>
   )
 }
 
@@ -334,7 +356,7 @@ export function OpsRealHistoryItem(props: BaseProps & { onEditingChange?: (editi
           </div>
         </div>
         <div className="mt-2 text-xs leading-relaxed">
-          <p className="font-semibold text-slate-400">Nominal:</p>
+          <p className="font-semibold text-slate-400">Total:</p>
           <p className="font-semibold tabular-nums text-slate-100">Rp {money(record.amount)}</p>
         </div>
         <div className="mt-2 min-w-0 space-y-1 text-xs leading-relaxed text-slate-300">
