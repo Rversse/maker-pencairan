@@ -2465,7 +2465,7 @@ html,
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  width: min(100% - 32px, 960px);
+  width: min(100% - 32px, 760px);
   margin: 16px auto 4px;
   padding: 14px 16px;
   border: 1px solid rgb(56 189 248 / 42%);
