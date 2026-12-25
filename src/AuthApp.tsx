@@ -332,20 +332,28 @@ export default function AuthApp() {
           {isAdmin && <button type="button" data-active={view === 'admin'} aria-current={view === 'admin' ? 'page' : undefined} onClick={() => setView('admin')}>Admin Panel</button>}
         </nav>
         <div className={`mp-command-version-status is-${versionStatus}`} role="status" aria-live="polite">
-          {versionStatus === 'current'
-            ? 'Versi Terbaru'
-            : versionStatus === 'update'
-              ? <><span>Update Tersedia</span><button type="button" className="mt-2 rounded-md border border-sky-400/50 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-100 transition-colors hover:bg-sky-500/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300" onClick={() => {
-                  if (window.confirm('Pastikan semua pekerjaan dan transaksi sudah disimpan. Muat ulang aplikasi ke versi terbaru sekarang?')) {
-                    window.location.reload()
-                  }
-                }}>Muat Ulang</button></>
-              : versionStatus === 'checking'
-                ? 'Memeriksa Versi'
-                : 'Status Versi Tidak Tersedia'}
+          {versionStatus === 'current' ? 'Versi Terbaru' : versionStatus === 'checking' ? 'Memeriksa Versi' : versionStatus === 'unavailable' ? 'Status Versi Tidak Tersedia' : null}
         </div>
       </aside>
       <div className="mp-command-main">
+        {versionStatus === 'update' && (
+          <section className="mp-update-banner" role="status" aria-live="polite">
+            <div className="mp-update-banner-copy">
+              <span className="mp-update-banner-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 7v5h-5" /><path d="M4.9 9a7.5 7.5 0 0 1 12.6-3L20 8M4 17v-5h5" /><path d="M19.1 15a7.5 7.5 0 0 1-12.6 3L4 16" /></svg>
+              </span>
+              <span className="mp-update-banner-text">
+                <strong>Ada update dikit yak..</strong>
+                <small>Versi baru sudah tersedia. Simpan pekerjaan sebelum memperbarui aplikasi.</small>
+              </span>
+            </div>
+            <button type="button" className="mp-update-banner-action" onClick={() => {
+              if (window.confirm('Pastikan semua pekerjaan dan transaksi sudah disimpan. Perbarui aplikasi ke versi terbaru sekarang?')) {
+                window.location.reload()
+              }
+            }}>Update <span aria-hidden="true">→</span></button>
+          </section>
+        )}
         <header className="mp-command-topbar">
           <div className={`mp-command-user ${isAdmin ? "mp-command-user--admin" : ""}`}>
             <span className="mp-command-avatar" aria-hidden="true">
