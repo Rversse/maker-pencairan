@@ -95,11 +95,13 @@ export default function AdminPanel({ token }: { token: string }) {
   const [activeTab, setActiveTab] = useState<'status' | 'accounts'>('status')
   const [data, setData] = useState<AdminList>({ accountants: [], available_kitchens: [] })
   const [loading, setLoading] = useState(true)
+  const [refreshing, setRefreshing] = useState(false)
+  const [lastRefreshedAt, setLastRefreshedAt] = useState<string | null>(null)
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [kitchenId, setKitchenId] = useState('')
-  const [accountKitchenSelection, setAccountKitchenSelection] = useState('')
+  const [accountKitchenSelection, setAccountKitchenSelection] = useState('all')
   const [initialPassword, setInitialPassword] = useState('')
   const [initialAccountantName, setInitialAccountantName] = useState('')
   const [initialAccountantNameSource, setInitialAccountantNameSource] = useState<'sim_sppg' | 'manual'>('sim_sppg')
@@ -119,16 +121,17 @@ export default function AdminPanel({ token }: { token: string }) {
 
   const load = useCallback(async () => {
     await Promise.resolve()
-    setLoading(true)
+    setRefreshing(true)
     setError('')
     try {
       const result = await adminRequest<AdminList & { ok: boolean }>(token, { action: 'list' })
       setData({ accountants: result.accountants ?? [], available_kitchens: result.available_kitchens ?? [] })
+      setLastRefreshedAt(new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }))
       setAccountantNameEdits(Object.fromEntries((result.accountants ?? []).map(account => [account.user_id, account.accountant_name ?? ''])))
       setAccountantNameSourceEdits(Object.fromEntries((result.accountants ?? []).map(account => [account.user_id, account.accountant_name_source ?? 'sim_sppg'])))
       setAccountKitchenSelection(current => {
         const accountKitchenIds = (result.accountants ?? []).map(account => account.kitchen?.id ?? 'unassigned')
-        return current && accountKitchenIds.includes(current) ? current : accountKitchenIds[0] ?? ''
+        return current === 'all' || (current && accountKitchenIds.includes(current)) ? current : 'all'
       })
       setKitchenId((current) => current && result.available_kitchens.some((k) => k.id === current)
         ? current
@@ -137,6 +140,7 @@ export default function AdminPanel({ token }: { token: string }) {
       setError(err instanceof Error ? err.message : 'Gagal memuat daftar akun.')
     } finally {
       setLoading(false)
+      setRefreshing(false)
     }
   }, [token])
 
@@ -297,7 +301,7 @@ export default function AdminPanel({ token }: { token: string }) {
     })
   ).values())
   const filteredAccounts = data.accountants.filter(account =>
-    (account.kitchen?.id ?? 'unassigned') === accountKitchenSelection
+    accountKitchenSelection === 'all' || (account.kitchen?.id ?? 'unassigned') === accountKitchenSelection
   )
 
   return (
@@ -398,7 +402,7 @@ export default function AdminPanel({ token }: { token: string }) {
       {activeTab === 'accounts' && (
         <>
                 <div className="mp-admin-card mp-admin-management-card rounded-2xl border border-slate-700/70 bg-slate-900/55 p-4 sm:p-5">
-                  <div className="mb-4 flex items-center justify-between gap-3"><div><h3 className="font-semibold text-white">Manajemen Akuntan</h3><p className="mt-1 text-xs text-slate-400">Buat akun baru dan kelola kredensial dapur.</p></div><button type="button" onClick={() => void load()} disabled={loading || Boolean(busy)} aria-label="Muat ulang daftar akun" title="Muat ulang" className="grid h-9 w-9 place-items-center rounded-lg border border-slate-600 bg-slate-800/70 text-slate-200">↻</button></div>
+                  <div className="mb-4 flex items-center justify-between gap-3"><div><h3 className="font-semibold text-white">Manajemen Akuntan</h3><p className="mt-1 text-xs text-slate-400">Buat akun baru dan kelola kredensial dapur.</p>{lastRefreshedAt && <p className="mt-1 text-[10px] text-slate-500">Data diperbarui pukul {lastRefreshedAt}</p>}</div><button type="button" onClick={() => void load()} disabled={refreshing || Boolean(busy)} aria-label="Muat ulang daftar akun" title={refreshing ? "Memperbarui daftar akun" : "Muat ulang daftar akun"} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-600 bg-slate-800/70 text-slate-200 disabled:opacity-50">{refreshing ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent" /> : "↻"}</button></div>
           
                   <h3 className="font-semibold text-white">Buat Akun</h3>
                   {loading ? <SkeletonRows count={2} className="mt-3" /> : data.available_kitchens.length === 0 ? (
@@ -449,7 +453,8 @@ export default function AdminPanel({ token }: { token: string }) {
                   ) : (
                     <div className="mt-4 space-y-3">
                       <label className="block max-w-sm text-xs font-medium text-slate-300">
-                        <select value={accountKitchenSelection} onChange={event => setAccountKitchenSelection(event.target.value)} aria-label="Dapur untuk melihat akun" className="mp-global-filter-control mp-admin-account-kitchen-select mt-1.5 w-full">
+                        <select value={accountKitchenSelection} onChange={event => setAccountKitchenSelection(event.target.value)} aria-label="Filter akun berdasarkan dapur" className="mp-global-filter-control mp-admin-account-kitchen-select mt-1.5 w-full">
+                          <option value="all">Semua Dapur ({data.accountants.length})</option>
                           {accountKitchenOptions.map(kitchen => <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>)}
                         </select>
                       </label>
@@ -458,7 +463,9 @@ export default function AdminPanel({ token }: { token: string }) {
                         <article key={account.user_id} className="rounded-xl border border-slate-700/80 bg-slate-950/55 p-3 sm:p-4">
                           <div className="flex flex-wrap items-start justify-between gap-2">
                             <div className="min-w-0">
-                              <h4 className="font-semibold text-white">{account.resolved_accountant_name || 'Akuntan'}</h4>
+                              <h4 className="font-semibold text-white">{account.resolved_accountant_name || 'Akuntan belum terpetakan'}</h4>
+                              <p className="mt-0.5 text-[10px] text-slate-400">{account.kitchen?.name ?? 'Dapur belum ditetapkan'}</p>
+                              {!account.resolved_accountant_name && account.accountant_name_source === 'sim_sppg' && <p className="mt-1 text-[10px] text-amber-300">Nama belum tersedia dari SIM-SPPG · periksa mapping rekening Gaji Akuntan.</p>}
                             </div>
                             <div className="flex flex-wrap items-center gap-2">
                               <span className={account.is_active ? 'rounded-full border border-emerald-700/60 bg-emerald-950/40 px-2.5 py-1 text-[10px] text-emerald-300' : 'rounded-full border border-rose-700/60 bg-rose-950/40 px-2.5 py-1 text-[10px] text-rose-300'}>{account.is_active ? 'Aktif' : 'Nonaktif'}</span>
