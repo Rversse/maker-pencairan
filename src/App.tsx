@@ -4,8 +4,7 @@ import {
   getMakerMasterData,
   type MakerMasterData,
   type MakerAccountRule,
-  type MakerOperationalRule,
-  type MakerKitchen
+  type MakerOperationalRule
 } from './services/master-data'
 import { supabase } from './lib/supabase'
 const HistoryPanel = lazy(() => import('./HistoryPanel'))
