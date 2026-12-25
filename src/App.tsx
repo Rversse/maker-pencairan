@@ -3122,6 +3122,8 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
               token={token}
               kitchenId={kitchenId}
               kitchenName={selectedKitchen.name}
+              kitchenOptions={role === 'admin' ? (masterData?.kitchens ?? []) : undefined}
+              onKitchenChange={role === 'admin' ? handleKitchenChange : undefined}
               transactionDate={opsRealEntryDate}
               onTransactionDateChange={setOpsRealEntryDate}
               onSaved={() => undefined}

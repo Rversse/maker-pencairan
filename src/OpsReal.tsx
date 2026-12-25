@@ -52,7 +52,9 @@ function parseOpsRealDetails(note: string, total: string): OpsRealDetail[] {
   return [createOpsRealDetail(note, total)]
 }
 
-export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionDateChange, onClose, onSaved, initialAmount = '', initialNote = '', initialVersion = 0, transactionId, mode = 'create', showClose = mode === 'edit' }: BaseProps & {
+export function OpsRealModal({ token, kitchenId, kitchenName, kitchenOptions, onKitchenChange, transactionDate, onTransactionDateChange, onClose, onSaved, initialAmount = '', initialNote = '', initialVersion = 0, transactionId, mode = 'create', showClose = mode === 'edit' }: BaseProps & {
+  kitchenOptions?: Array<{ id: string; name: string }>
+  onKitchenChange?: (kitchenId: string) => void
   onClose?: () => void
   onSaved: () => void
   showClose?: boolean
@@ -165,7 +167,7 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
 
   return (
     <section aria-label="Form OPS Real" className="mp-ops-real-dialog mx-auto w-full max-w-[520px] !shadow-none rounded-xl border border-slate-700 bg-[#111b2a] p-4">
-      <div className="mp-ops-real-form-row mx-auto mb-4 grid w-full max-w-[410px] min-w-0 grid-cols-2 items-center gap-2.5">
+      <div className="mp-ops-real-form-row mx-auto mb-4 grid w-full max-w-[480px] min-w-0 grid-cols-2 min-[420px]:grid-cols-3 items-center gap-2.5">
         <DateField
           value={transactionDate}
           onChange={value => onTransactionDateChange?.(value)}
@@ -173,7 +175,23 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
           disabled={!onTransactionDateChange || busy}
           className="mp-date-width-170 !w-full min-w-0"
         />
-        <label className="flex h-10 w-full min-w-0 items-center gap-2 rounded-lg border border-slate-700 bg-slate-950 px-3">
+        {kitchenOptions && onKitchenChange ? (
+          <select
+            value={kitchenId}
+            onChange={event => onKitchenChange(event.target.value)}
+            disabled={busy}
+            aria-label="Pilih dapur OPS Real"
+            className="mp-kitchen-select mp-control-surface h-10 w-full min-w-0 px-2.5 text-xs font-semibold text-white"
+          >
+            <option value="">Pilih dapur</option>
+            {kitchenOptions.map(kitchen => <option key={kitchen.id} value={kitchen.id}>{kitchen.name}</option>)}
+          </select>
+        ) : (
+          <div title={kitchenName} className="flex h-10 min-w-0 items-center rounded-lg border border-slate-700 bg-slate-950 px-3 text-xs font-semibold text-slate-200">
+            <span className="truncate">{kitchenName}</span>
+          </div>
+        )}
+        <label className="col-span-2 min-[420px]:col-span-1 flex h-10 w-full min-w-0 items-center gap-2 rounded-lg border border-slate-700 bg-slate-950 px-3">
           <span className="shrink-0 text-xs font-semibold text-slate-500">Total</span>
           <span className="shrink-0 text-xs font-semibold text-slate-500">Rp</span>
           <input value={total ? money(total) : '0'} readOnly disabled aria-label="Total nominal OPS Real" className="h-full min-h-0 min-w-0 w-full !border-0 !rounded-none !bg-transparent !p-0 text-right text-sm font-semibold tabular-nums text-slate-300 !shadow-none opacity-100 outline-none" />
@@ -181,14 +199,14 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
         {showClose && <button type="button" onClick={onClose} disabled={busy} aria-label="Tutup" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-700 bg-slate-900 text-base text-slate-300 transition hover:border-slate-500 hover:text-white disabled:opacity-50">×</button>}
       </div>
 
-      <div className="mx-auto w-full max-w-[410px] space-y-2.5">
+      <div className="mx-auto w-full max-w-[480px] space-y-2.5">
         {details.map((item, index) => (
           <section key={item.id} className="rounded-lg border border-slate-700/90 bg-slate-900/40 p-3">
             <div className="mb-2 flex items-center justify-between gap-2">
               <p className="text-xs font-semibold text-slate-300">Catatan {index + 1}</p>
               {details.length > 1 && <button type="button" onClick={() => removeDetail(item.id)} disabled={busy} className="rounded-md border border-rose-800/70 px-2.5 py-1 text-[11px] font-semibold text-rose-200 disabled:opacity-40">Hapus</button>}
             </div>
-            <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="grid min-w-0 grid-cols-1 gap-2 min-[420px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_40px]">
               <div className="min-w-0">
                 <div className={'flex h-10 min-w-0 w-full items-center rounded-lg border ' + (showValidation && !item.note.trim() ? 'border-rose-500' : 'border-slate-700') + ' bg-slate-950 px-3'}>
                   <input type="text" value={item.note} onChange={event => updateDetail(item.id, { note: event.target.value })} placeholder="Catatan wajib diisi" aria-label={'Catatan ' + (index + 1)} aria-invalid={showValidation && !item.note.trim()} disabled={busy} className="h-full min-h-0 min-w-0 w-full !border-0 !rounded-none !bg-transparent !p-0 text-sm text-white !shadow-none outline-none placeholder:text-slate-500 focus:!border-0" />
@@ -202,15 +220,17 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
                 </div>
                 {showValidation && (!digits(item.amount) || Number(digits(item.amount)) <= 0) && <p className="mt-1 text-[10px] text-rose-400">Nominal wajib diisi.</p>}
               </div>
+              <button type="button" onClick={addDetail} disabled={busy} title="Tambah catatan" aria-label="Tambah catatan" className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-700 bg-slate-900 text-lg font-medium text-slate-300 transition hover:border-sky-600 hover:bg-slate-800 hover:text-white disabled:opacity-40">
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+              </button>
             </div>
           </section>
         ))}
 
-        <button type="button" onClick={addDetail} disabled={busy} className="rounded-lg border border-dashed border-slate-600 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:border-sky-600 hover:text-white disabled:opacity-40">+ Tambah Catatan</button>
       </div>
 
       {mode === 'create' && frequentAmounts.length > 0 && (
-        <div className="mx-auto mt-3 flex max-w-[410px] min-w-0 flex-wrap items-center gap-2" aria-label="Nominal OPS Real yang sering digunakan">
+        <div className="mx-auto mt-3 flex max-w-[480px] min-w-0 flex-wrap items-center gap-2" aria-label="Nominal OPS Real yang sering digunakan">
           <span className="text-[11px] font-medium text-slate-400">Nominal sering digunakan:</span>
           {frequentAmounts.map(item => <button key={item.amount} type="button" onClick={() => setLatestDetailAmount(item.amount)} title={item.frequency + ' kali tersimpan'} className="rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold tabular-nums text-slate-200 transition hover:border-sky-600 hover:text-white">Rp {money(item.amount)}</button>)}
         </div>
