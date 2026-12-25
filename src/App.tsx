@@ -3140,8 +3140,8 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
     }
     return (
       <main className="mp-maker-workspace min-h-screen bg-slate-950 p-3 text-white sm:p-5">
-        <div className="mx-auto w-full max-w-none space-y-3">
-          <div role="tablist" aria-label="Jenis riwayat" className="mp-history-section-tabs inline-flex max-w-full flex-wrap gap-1 rounded-lg border border-slate-800 bg-slate-900/60 p-1">
+        <div className="mx-auto w-full max-w-[960px] space-y-3">
+          <div role="tablist" aria-label="Jenis riwayat" className="mp-history-section-tabs mx-auto flex w-fit max-w-full flex-wrap justify-center gap-1 rounded-lg border border-slate-800 bg-slate-900/60 p-1">
             <button type="button" role="tab" aria-selected={historySection === 'pencairan'} onClick={() => setHistorySection('pencairan')} className="mp-history-section-tab rounded-md border px-3 py-2 text-xs font-semibold transition" data-active={historySection === 'pencairan'}>Riwayat Pencairan</button>
             <button type="button" role="tab" aria-selected={historySection === 'ops-real'} onClick={() => setHistorySection('ops-real')} className="mp-history-section-tab rounded-md border px-3 py-2 text-xs font-semibold transition" data-active={historySection === 'ops-real'}>Riwayat Ops Real</button>
             <button type="button" role="tab" aria-selected={historySection === 'kpm'} onClick={() => setHistorySection('kpm')} className="mp-history-section-tab rounded-md border px-3 py-2 text-xs font-semibold transition" data-active={historySection === 'kpm'}>Riwayat KPM</button>
