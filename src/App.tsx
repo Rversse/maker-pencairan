@@ -4,7 +4,8 @@ import {
   getMakerMasterData,
   type MakerMasterData,
   type MakerAccountRule,
-  type MakerOperationalRule
+  type MakerOperationalRule,
+  type MakerKitchen
 } from './services/master-data'
 import { supabase } from './lib/supabase'
 const HistoryPanel = lazy(() => import('./HistoryPanel'))
@@ -3122,6 +3123,8 @@ function MakerWorkspace({ fixedKitchen = false, token, role = 'admin', page = 'w
               token={token}
               kitchenId={kitchenId}
               kitchenName={selectedKitchen.name}
+              kitchenOptions={role === 'admin' ? (masterData?.kitchens ?? []) : undefined}
+              onKitchenChange={role === 'admin' ? handleKitchenChange : undefined}
               transactionDate={opsRealEntryDate}
               onTransactionDateChange={setOpsRealEntryDate}
               onSaved={() => undefined}
