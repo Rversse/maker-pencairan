@@ -68,6 +68,7 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
   )
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [showValidation, setShowValidation] = useState(false)
   const [success, setSuccess] = useState('')
   const [frequentAmounts, setFrequentAmounts] = useState<Array<{ amount: number; frequency: number }>>([])
   const [frequentAmountsError, setFrequentAmountsError] = useState('')
@@ -116,6 +117,7 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
   }
 
   async function save() {
+    setShowValidation(true)
     const normalized = details.map(item => ({
       note: item.note.trim(),
       amount: digits(item.amount)
@@ -149,6 +151,7 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
       })
       if (mode === 'create') {
         setDetails([createOpsRealDetail()])
+        setShowValidation(false)
         setSuccess('Transaksi OPS Real berhasil disimpan.')
       }
       if (mode === 'create') void loadFrequentAmounts()
@@ -168,9 +171,9 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
           onChange={value => onTransactionDateChange?.(value)}
           ariaLabel="Tanggal input OPS Real"
           disabled={!onTransactionDateChange || busy}
-          className="mp-date-width-170"
+          className="mp-date-width-170 !w-full min-w-0"
         />
-        <label className="flex h-10 w-[190px] max-w-full shrink-0 items-center gap-2 rounded-lg border border-slate-700 bg-slate-950 px-3">
+        <label className="flex h-10 w-full min-w-0 items-center gap-2 rounded-lg border border-slate-700 bg-slate-950 px-3">
           <span className="shrink-0 text-xs font-semibold text-slate-500">Total</span>
           <span className="shrink-0 text-xs font-semibold text-slate-500">Rp</span>
           <input value={total ? money(total) : '0'} readOnly disabled aria-label="Total nominal OPS Real" className="h-full min-h-0 min-w-0 w-full !border-0 !rounded-none !bg-transparent !p-0 text-right text-sm font-semibold tabular-nums text-slate-300 !shadow-none opacity-100 outline-none" />
@@ -186,12 +189,18 @@ export function OpsRealModal({ token, kitchenId, transactionDate, onTransactionD
               {details.length > 1 && <button type="button" onClick={() => removeDetail(item.id)} disabled={busy} className="rounded-md border border-rose-800/70 px-2.5 py-1 text-[11px] font-semibold text-rose-200 disabled:opacity-40">Hapus</button>}
             </div>
             <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
-              <div className="flex h-10 min-w-0 w-full items-center rounded-lg border border-slate-700 bg-slate-950 px-3">
-                <input type="text" value={item.note} onChange={event => updateDetail(item.id, { note: event.target.value })} placeholder="Catatan wajib diisi" aria-label={'Catatan ' + (index + 1)} disabled={busy} className="h-full min-h-0 min-w-0 w-full !border-0 !rounded-none !bg-transparent !p-0 text-sm text-white !shadow-none outline-none placeholder:text-slate-500 focus:!border-0" />
+              <div className="min-w-0">
+                <div className={'flex h-10 min-w-0 w-full items-center rounded-lg border ' + (showValidation && !item.note.trim() ? 'border-rose-500' : 'border-slate-700') + ' bg-slate-950 px-3'}>
+                  <input type="text" value={item.note} onChange={event => updateDetail(item.id, { note: event.target.value })} placeholder="Catatan wajib diisi" aria-label={'Catatan ' + (index + 1)} aria-invalid={showValidation && !item.note.trim()} disabled={busy} className="h-full min-h-0 min-w-0 w-full !border-0 !rounded-none !bg-transparent !p-0 text-sm text-white !shadow-none outline-none placeholder:text-slate-500 focus:!border-0" />
+                </div>
+                {showValidation && !item.note.trim() && <p className="mt-1 text-[10px] text-rose-400">Catatan wajib diisi.</p>}
               </div>
-              <div className="flex h-10 min-w-0 w-full items-center gap-2 rounded-lg border border-slate-700 bg-slate-950 px-3">
-                <span className="shrink-0 text-xs font-semibold text-slate-500">Rp</span>
-                <input inputMode="numeric" value={item.amount ? money(digits(item.amount)) : ''} onChange={event => updateDetail(item.id, { amount: digits(event.target.value).slice(0, 9) })} aria-label={'Nominal catatan ' + (index + 1)} placeholder="Nominal" disabled={busy} className="h-full min-h-0 min-w-0 w-full !border-0 !rounded-none !bg-transparent !p-0 text-right text-sm font-semibold tabular-nums text-white !shadow-none outline-none placeholder:text-slate-500 focus:!border-0" />
+              <div className="min-w-0">
+                <div className={'flex h-10 min-w-0 w-full items-center gap-2 rounded-lg border ' + (showValidation && (!digits(item.amount) || Number(digits(item.amount)) <= 0) ? 'border-rose-500' : 'border-slate-700') + ' bg-slate-950 px-3'}>
+                  <span className="shrink-0 text-xs font-semibold text-slate-500">Rp</span>
+                  <input inputMode="numeric" value={item.amount ? money(digits(item.amount)) : ''} onChange={event => updateDetail(item.id, { amount: digits(event.target.value).slice(0, 9) })} aria-label={'Nominal catatan ' + (index + 1)} aria-invalid={showValidation && (!digits(item.amount) || Number(digits(item.amount)) <= 0)} placeholder="Nominal" disabled={busy} className="h-full min-h-0 min-w-0 w-full !border-0 !rounded-none !bg-transparent !p-0 text-right text-sm font-semibold tabular-nums text-white !shadow-none outline-none placeholder:text-slate-500 focus:!border-0" />
+                </div>
+                {showValidation && (!digits(item.amount) || Number(digits(item.amount)) <= 0) && <p className="mt-1 text-[10px] text-rose-400">Nominal wajib diisi.</p>}
               </div>
             </div>
           </section>
