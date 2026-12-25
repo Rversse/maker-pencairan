@@ -2564,3 +2564,24 @@ html,
     max-width: 100% !important;
   }
 }
+
+
+/* Keep the Admin Panel focused; let its cards and fields adapt to the narrower frame. */
+:root .mp-command-page-container.mp-command-admin {
+  max-width: 1000px !important;
+}
+:root .mp-command-page-container .mp-admin-panel {
+  width: 100% !important;
+  max-width: 960px !important;
+  padding: 16px 12px 32px !important;
+  margin-inline: auto !important;
+}
+@media (max-width: 640px) {
+  :root .mp-command-page-container.mp-command-admin {
+    max-width: 100% !important;
+  }
+  :root .mp-command-page-container .mp-admin-panel {
+    max-width: 100% !important;
+    padding: 12px 4px 24px !important;
+  }
+}
