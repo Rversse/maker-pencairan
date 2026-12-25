@@ -175,11 +175,11 @@ export function OpsRealModal({ token, kitchenId, kitchenName, kitchenOptions, on
           disabled={!onTransactionDateChange || busy}
           className="mp-date-width-170 !w-full min-w-0"
         />
-        {kitchenOptions && onKitchenChange ? (
+        {kitchenOptions ? (
           <select
             value={kitchenId}
-            onChange={event => onKitchenChange(event.target.value)}
-            disabled={busy}
+            onChange={event => onKitchenChange?.(event.target.value)}
+            disabled={busy || !onKitchenChange}
             aria-label="Pilih dapur OPS Real"
             className="mp-kitchen-select mp-control-surface h-10 w-full min-w-0 px-2.5 text-xs font-semibold text-white"
           >
