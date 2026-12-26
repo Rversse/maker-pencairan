@@ -139,10 +139,16 @@ Deno.serve(async (request: Request) => {
 
       if (role === "admin") {
         const { data, error } = await db.from("maker_credentials")
-          .select("maker_user_id,credential_type,credential_hash,hash_algorithm,must_change_credential")
+          .select("maker_user_id,credential_type,credential_hash,hash_algorithm,must_change_credential,failed_attempts,locked_until")
           .eq("login_identifier", "admin@internal.com").maybeSingle();
         if (error) return json(request, { error: "Authentication temporarily unavailable" }, 503);
         credential = data;
+        if (credential?.locked_until && new Date(credential.locked_until).getTime() > Date.now()) {
+          return json(request, {
+            error: "Login Admin dikunci sementara setelah beberapa percobaan gagal. Coba lagi setelah 15 menit.",
+            code: "ADMIN_LOGIN_LOCKED",
+          }, 423);
+        }
       } else if (role === "accountant") {
         const selectedKitchenId = String(body?.kitchen_id ?? "");
         if (!/^[0-9a-f-]{36}$/i.test(selectedKitchenId)) return json(request, { error: "Pilih dapur terlebih dahulu" }, 400);
@@ -210,9 +216,23 @@ Deno.serve(async (request: Request) => {
           }, 423);
           return json(request, { error: "Password salah", attempts_remaining: Math.max(0, 5 - lockResult.attempts) }, 401);
         }
+        if (role === "admin" && credential) {
+          const { data: lockResultRaw, error: rateError } = await db.rpc("maker_register_admin_login_failure").maybeSingle();
+          const lockResult = lockResultRaw as { is_locked: boolean; attempts: number } | null;
+          if (rateError || !lockResult) return json(request, { error: "Login protection service unavailable" }, 503);
+          if (lockResult.is_locked) return json(request, {
+            error: "Login Admin dikunci sementara setelah lima percobaan gagal. Coba lagi setelah 15 menit.",
+            code: "ADMIN_LOGIN_LOCKED",
+          }, 423);
+          return json(request, { error: "Password Admin salah", attempts_remaining: Math.max(0, 5 - lockResult.attempts) }, 401);
+        }
         return json(request, { error: role === "admin" ? "Password Admin salah" : "Akun dapur tidak ditemukan atau tidak aktif" }, 401);
       }
 
+      if (role === "admin") {
+        const { error: clearAdminError } = await db.rpc("maker_clear_admin_login_failures");
+        if (clearAdminError) return json(request, { error: "Login protection service unavailable" }, 503);
+      }
       if (role === "accountant" && kitchenId) {
         const { error: clearKitchenError } = await db.rpc("maker_clear_kitchen_login_failures", { p_kitchen_id: kitchenId });
         if (clearKitchenError) return json(request, { error: "Login protection service unavailable" }, 503);
